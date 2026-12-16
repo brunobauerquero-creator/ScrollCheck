@@ -1,10 +1,10 @@
 # ScrollWell: what to do instead of scrolling
 
-**Live:** https://brunobauerquero-creator.github.io/scrollcheck/
+**Live:** https://brunobauerquero-creator.github.io/ScrollCheck/
 
 ScrollWell starts with the Scroll Check, a 3-minute self-check on how social media treats you. Then it becomes a personal agent: tell it who you want to become, and whenever you reach for your phone it has the next good thing ready. It does not block apps. It gives you something better to do.
 
-The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-creator.github.io/scrollcheck/v1/).
+The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-creator.github.io/ScrollCheck/v1/).
 
 ## What's inside
 
@@ -41,7 +41,7 @@ Everything is stored in the browser on this device (localStorage). No account, n
 
 ## Set up the scroll catcher
 
-- **iPhone:** Shortcuts, Automation, New Automation, App, pick Instagram, Is Opened, Run Immediately, action Open URLs with `https://brunobauerquero-creator.github.io/scrollcheck/?from=instagram`.
+- **iPhone:** Shortcuts, Automation, New Automation, App, pick Instagram, Is Opened, Run Immediately, action Open URLs with `https://brunobauerquero-creator.github.io/ScrollCheck/?from=instagram`.
 - **Android:** an automation app such as MacroDroid: trigger App launched, action Open website with the same link.
 
 ## Files
