@@ -1,0 +1,16 @@
+{
+  "name": "ScrollWell: what to do instead of scrolling",
+  "short_name": "ScrollWell",
+  "description": "The Scroll Check plus a personal agent that gives you something better to do whenever you reach for social media.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "portrait",
+  "background_color": "#F7F0F5",
+  "theme_color": "#F7F0F5",
+  "icons": [
+    { "src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png" },
+    { "src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png" },
+    { "src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable" }
+  ]
+}
