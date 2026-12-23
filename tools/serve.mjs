@@ -1,11 +1,11 @@
 /* Local static server: npm start, then open http://localhost:4173/ */
 import { createServer } from "node:http";
 import { readFile } from "node:fs/promises";
-import { extname, join, normalize } from "node:path";
+import { extname, join, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
 import { gzipSync } from "node:zlib";
 
-const ROOT = process.env.SCROLLWELL_ROOT || fileURLToPath(new URL("..", import.meta.url));
+const ROOT = resolve(process.env.SCROLLWELL_ROOT || fileURLToPath(new URL("..", import.meta.url)));
 const TYPES = { ".html":"text/html; charset=utf-8", ".js":"text/javascript; charset=utf-8", ".css":"text/css; charset=utf-8", ".json":"application/json", ".webmanifest":"application/manifest+json",
   ".png":"image/png", ".svg":"image/svg+xml", ".woff2":"font/woff2", ".mp4":"video/mp4", ".webm":"video/webm", ".md":"text/plain; charset=utf-8" };
 
@@ -13,8 +13,8 @@ export function serve(port = 4173) {
   const server = createServer(async (req, res) => {
     let path = decodeURIComponent(new URL(req.url, "http://x").pathname);
     if (path.endsWith("/")) path += "index.html";
-    const file = normalize(join(ROOT, path));
-    if (!file.startsWith(ROOT)) { res.writeHead(403).end(); return; }
+    const file = resolve(join(ROOT, path));
+    if (!file.startsWith(ROOT + sep)) { res.writeHead(403).end(); return; }
     try {
       const body = await readFile(file), type = TYPES[extname(file)] || "application/octet-stream";
       const zip = /text|json|javascript|svg/.test(type) && /gzip/.test(req.headers["accept-encoding"] || "");

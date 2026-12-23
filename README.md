@@ -4,6 +4,8 @@
 
 ScrollWell starts with the Scroll Check, a 3-minute self-check on how social media treats you. Then it becomes a personal agent: tell it who you want to become, and whenever you reach for your phone it has the next good thing ready. It does not block apps. It gives you something better to do.
 
+**Trailer:** [35 seconds, no sound](https://brunobauerquero-creator.github.io/ScrollCheck/media/trailer.mp4). **Gallery of every living part:** [/lab/](https://brunobauerquero-creator.github.io/ScrollCheck/lab/).
+
 The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-creator.github.io/ScrollCheck/v1/).
 
 ## What's inside
@@ -14,11 +16,13 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 | Now | The next good thing for this moment: free time, energy, place, weather, daylight, your paths, promises, deadlines and events. "Why this?" shows the reasons. After you finish something, the app rests |
 | Players | "Do it" opens help with the thing itself: breathing with the tide, someone to move with, words out loud, a beat with chord shapes, a sketch pad, a sheet of paper, the first line of a hard call, or phone-down mode where the sun sets over exactly your time |
 | The finish | Press and hold, it lands on your island, the app says goodbye and goes dark |
-| Paths | Any goal becomes a path of small steps: 70 ready-made interests across 16 path types, plus anything typed in your own words |
+| Paths | Any goal becomes a path of small steps: 70 ready-made interests across 16 path types, plus anything typed in your own words. "Walk into your future" turns your picture of 5, 10 and 20 years into a landscape you scroll through |
 | Day | What is left of your day, in the light of your city, with ideas for the gaps. Exportable to any calendar app |
-| Scroll catcher | Opening Instagram or TikTok opens ScrollWell first |
-| Scroll Check | 16 questions from our 2026 survey (n = 51), four profiles and a 4-week plan of small actions |
+| Scroll catcher | Opening Instagram or TikTok opens ScrollWell first: the feed slows down, stops, and one good idea is left. The app you opened is always one tap away |
+| Scroll Check | 16 questions from our 2026 survey (n = 51), four patterns and a 4-week plan of small actions. Your day is drawn to scale, and so is what one quarter hour of it becomes |
 | Good news | Five true, sourced stories a day, then it ends |
+| Nights | A lighthouse that breathes with you until the screen is dark, and quiet ideas for people who are awake for a reason |
+| Films | Four short explainers drawn in code, with captions, and a twenty second film of your own week |
 | You | Weekly life satisfaction, connections, data export and delete |
 | Sample people | Five different lives (student, engineer, nurse on shifts, apprentice, parent) to explore without touching your own data |
 
@@ -41,6 +45,8 @@ Everything is stored in the browser on this device (localStorage). No account, n
 | `?profile=lena` (or jonas, sofia, adam, claire) | A sample profile |
 | `?time=07:40` | Pretends it's that time, to show how ideas change through the day |
 | `?from=instagram` | The scroll catcher, as if Instagram was just opened |
+| `?day=sunday` | Pretends it's the coming Sunday. After 15:00 the week's film is offered on Now |
+| `?away=23` | Coming back after 23 days |
 
 ## Set up the scroll catcher
 
@@ -64,6 +70,7 @@ js/do.js              which player helps with what, the finish, the goodbye
 js/ui.js, now.js, setup.js, views.js, boot.js   screens and navigation
 lab/                  the gallery
 vendor/, fonts/, img/ shipped libraries, fonts and still pictures
+media/                the trailer (rendered by tools/trailer.mjs)
 sw.js                 offline support
 tools/                local server, checks, screenshots (not needed by the site)
 docs/                 vision, progress, check results

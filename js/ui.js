@@ -56,7 +56,7 @@ function paint(v, html, enter = true) {
   const main = $("#main");
   if (enter) { main.className = "view enter"; main.innerHTML = html; } else { main.classList.remove("enter"); morph(main, html); }
   chrome(v); Stage.sync(main);
-  if (v === "now" || v === "welcome" || v === "catch" && APP.catch?.phase === "still") Place.show("now"); else if (v === "place") Place.show("explore"); else Place.hide();
+  if (v === "now" || v === "welcome" || v === "catch" && APP.catch?.phase === "still") Place.show("now"); else if (v === "place") Place.show("explore"); else if (v === "setup" || v === "quiz") Place.show(route().view === "setup" && SETUP[+route().params[0] || 0]?.id === "build" ? "now" : "peek"); else Place.hide();
   AFTER[v]?.();
 }
 const AFTER = {};

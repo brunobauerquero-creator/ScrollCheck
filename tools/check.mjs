@@ -14,7 +14,7 @@ const flat = await launch({ args:["--disable-gpu", "--disable-webgl", "--disable
 async function check(group, name, fn) {
   if (only && !`${group} ${name}`.includes(only)) return;
   const at = Date.now(); let ok = true, note = "";
-  try { note = (await fn()) || ""; } catch (e) { ok = false; note = e.message.split("\n").slice(0, 3).join(" ").slice(0, 400); }
+  try { note = (await fn()) || ""; } catch (e) { ok = false; note = e.message.split("\n").slice(0, 3).join(" ").slice(0, 900); }
   results.push({ group, name, ok, note, ms:Date.now() - at }); console.log(`${ok ? "  ok  " : " FAIL "} ${group}: ${name}${note ? `  (${note})` : ""}`);
 }
 const must = (v, msg) => { if (!v) throw new Error(msg); };
@@ -39,7 +39,15 @@ const layout = () => {
     if (r.right > W + 1 || r.left < -1) out.push(`off screen: "${e.textContent.trim().slice(0, 40)}"`);
     if ((s.overflowX === "hidden" || s.overflowX === "clip") && e.scrollWidth > e.clientWidth + 1) out.push(`cut off: "${e.textContent.trim().slice(0, 40)}"`);
   }
-  return out.slice(0, 4);
+  // readable contrast on plain backgrounds (text on pictures is checked by eye), and controls big enough for a thumb
+  const rgb = (c) => { const m = c.match(/[\d.]+/g)?.map(Number); return m ? [m[0], m[1], m[2], m[3] ?? 1] : null; }, lum = (c) => { const f = c.slice(0, 3).map(v => { v /= 255; return v <= .03928 ? v / 12.92 : ((v + .055) / 1.055) ** 2.4; }); return .2126 * f[0] + .7152 * f[1] + .0722 * f[2]; };
+  for (const e of document.querySelectorAll("main *, #tabs *, #sheet *, #player *")) {
+    if (e.closest("svg, .sr, [hidden], canvas") || ![...e.childNodes].some(n => n.nodeType === 3 && n.nodeValue.trim())) continue; const s = getComputedStyle(e), r = e.getBoundingClientRect(); if (!r.width || s.visibility === "hidden" || +s.opacity < .9 || e.closest(":disabled, .off")) continue;
+    let bg = null, seen = true; for (let p = e; p; p = p.parentElement) { const q = getComputedStyle(p), b = rgb(q.backgroundColor); if (+q.opacity < .9 || q.backgroundImage !== "none") { seen = false; break; } if (b && b[3] > .9) { bg = b; break; } } if (!seen || !bg || bg[3] < .9) continue;
+    const a = lum(rgb(s.color)), b = lum(bg), k = (Math.max(a, b) + .05) / (Math.min(a, b) + .05), big = parseFloat(s.fontSize) >= 24 || parseFloat(s.fontSize) >= 18.6 && +s.fontWeight >= 700; if (k < (big ? 3 : 4.5)) out.push(`contrast ${k.toFixed(1)}: "${e.textContent.trim().slice(0, 30)}"`);
+  }
+  for (const b of document.querySelectorAll("main button:not(.linkbtn), #tabs button, #player button:not(.linkbtn), .bar button")) { const r = b.getBoundingClientRect(); if (r.width && r.height < 39.5) out.push(`small target ${Math.round(r.height)} px: "${(b.textContent || b.ariaLabel || "").trim().slice(0, 30)}"`); }
+  return [...new Set(out)].slice(0, 9);
 };
 
 /* ------------------------------------------------------------ files */
@@ -96,8 +104,8 @@ jobs.push(() => check("flows", "phone-down time survives a reload and ends by th
 jobs.push(() => check("flows", "first visit: from the welcome to a first good thing", async () => {
   const p = await open(flat, "?time=16:20"), { page } = p, next = () => page.click("[data-act=setup-next]"); await page.click("[data-act=start-setup]"); await page.fill("#in-name", "Robin"); await page.click('[data-act=pick-age] >> nth=2'); await next(); await page.click("[data-act=pick-stage] >> nth=1"); await next(); await page.click('[data-act=pick-city][data-v=vienna], [data-act=pick-city] >> nth=0'); await next();
   await page.click("[data-act=quiz-start]"); await page.waitForSelector(".quiz"); for (let i = 0; i < 40 && await page.locator(".quiz").count(); i++) { if (await page.locator("#qnext").count()) await page.click("#qnext"); else await page.locator("[data-act=quiz-opt]").nth(1).click(); await page.waitForTimeout(210); }
-  must(await page.locator(".setup").count(), "the check did not return to the setup"); await next(); await page.fill("#in-y5", "Living by the sea"); await next(); await page.click("[data-act=toggle-interest] >> nth=1"); await next(); await page.click("[data-act=setup-skip]"); await page.click("[data-act=toggle-value] >> nth=2"); await next(); await next(); await next(); await next(); await page.waitForTimeout(400); await page.evaluate(() => ACTS["setup-finish"]()); await page.waitForSelector(".now .hero-card");
-  must(await page.evaluate(() => APP.state.place.length === 0 && APP.state.user.name === "Robin"), "a new place should start empty"); p.clean(); await p.close();
+  must(await page.locator(".setup").count(), "the check did not return to the setup"); await next(); await page.fill("#in-y5", "Living by the sea"); await next(); await page.click("[data-act=toggle-interest] >> nth=1"); await next(); await page.click("[data-act=setup-skip]"); await page.click("[data-act=toggle-value] >> nth=2"); await next(); await next(); await next(); await next(); await page.click("[data-act=setup-finish]"); await page.waitForSelector(".now .hero-card");
+  for (let i = 0; i < 12; i++) { await nav(page, `#/setup/${i}`); const bad = await page.evaluate(layout); must(!bad.length, `setup ${i}: ${bad.join("; ")}`); } await nav(page, "#/now"); must(await page.evaluate(() => APP.state.place.length === 0 && APP.state.user.name === "Robin"), "a new place should start empty"); p.clean(); await p.close();
 }));
 jobs.push(() => check("flows", "typing survives an update of the page", async () => { const p = await open(flat, "?profile=lena&time=16:20"), { page } = p; await page.fill("#in-ask", "tired and"); await page.focus("#in-ask"); await page.evaluate(() => { window.keep = $("#in-ask"); refresh(); }); must(await page.evaluate(() => window.keep === $("#in-ask") && window.keep.value === "tired and" && document.activeElement === window.keep), "the field was rebuilt"); await page.keyboard.press("Enter"); await page.waitForSelector(".agent"); p.clean(); await p.close(); }));
 jobs.push(() => check("flows", "data saved by the version before still loads", async () => {
@@ -128,6 +136,7 @@ jobs.push(() => check("flows", "the check story adds up", async () => { const p 
 jobs.push(() => check("flows", "a sleepless night: the lighthouse, then darkness", async () => { const p = await open(flat, "?profile=sofia&time=02:30"), { page } = p; await page.click("[data-act=cant-sleep]"); await page.click("[data-act=night-lamp]"); await page.waitForSelector(".mod-lamp, .pl-lamp [data-state=running]"); await page.keyboard.press("Escape"); await page.waitForFunction(() => $("#player").hidden); p.clean(); await p.close(); }));
 jobs.push(() => check("flows", "awake for a reason at 02:30: quiet ideas, nobody woken up", async () => { const p = await open(flat, "?profile=sofia&time=02:30"), { page } = p; await page.click("[data-act=awake]"); await page.waitForSelector("[data-act=do]"); const cats = await page.evaluate(() => APP.list.map(c => c.cat + ":" + c.where)); must(!cats.some(c => /social|:out/.test(c)), cats.join()); must(/Hello, Sofia/.test(await page.innerText(".hello")), "odd greeting"); p.clean(); await p.close(); return cats.join(", "); }));
 jobs.push(() => check("flows", "letting a worry go ends with the boat and stores nothing", async () => { const p = await open(flat, "?profile=lena&time=19:20", { reducedMotion:"reduce" }), { page } = p; await page.evaluate(() => Player.start({ id:"g_mind", t:"Write it down", d:"", cat:"calm", min:5, kind:"act" })); await page.fill(".wr-paper textarea", "zebra landlord"); await page.click("[data-w=go]"); await page.waitForSelector(".bye h2"); must(!(await page.locator(".hold-b").count()), "a second ending after the boat"); must(!(await page.evaluate(() => JSON.stringify(localStorage))).includes("zebra"), "the words were stored"); p.clean(); await p.close(); }));
+jobs.push(() => check("flows", "Sunday: the week as a film, with an end", async () => { const p = await open(flat, "?profile=lena&time=17:20&day=sunday"), { page } = p; await page.click(".shore [data-act=week-film]"); await page.waitForSelector(".wk-cap li"); const n = await page.locator(".wk-cap li").count(); await page.click(".wk-cap .btn"); await page.waitForFunction(() => $("#player").hidden); p.clean(); await p.close(); const w = await open(flat, "?profile=lena&time=17:20&day=wednesday"); must(!(await w.page.locator(".shore [data-act=week-film]").count()), "offered in the middle of the week"); await w.close(); return `${n} things`; }));
 jobs.push(() => check("flows", "good night is calm and dark", async () => { const p = await open(flat, "?profile=sofia&time=02:30"), { page } = p; await page.click("[data-act=cant-sleep]"); must(/112/.test(await page.innerText("body")), "the support line is missing"); await page.reload(); await page.evaluate(() => { APP.demoTime = "02:30"; go("now"); }); await page.click("[data-act=good-night]"); await page.waitForSelector(".bye h2"); must(/Good night, Sofia/.test(await page.innerText(".bye")), "no good night"); p.clean(); await p.close(); }));
 
 /* ------------------------------------------------------------ every module alone */
@@ -163,6 +172,13 @@ jobs.push(() => check("place", "growing with time only: older things are bigger,
 jobs.push(() => check("offline", "everything works without a connection after the first visit", async () => {
   const p = await open(full, "?profile=lena&time=16:20&sw=1"), { page, ctx } = p; await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(async () => (await (await caches.open((await caches.keys())[0])).keys()).length > 30, null, { timeout:20000 }); await ctx.setOffline(true); p.bad.length = 0; await page.goto(url + "?profile=lena&time=16:20"); await page.waitForSelector(".hero-card"); await page.waitForFunction(() => Place.api, null, { timeout:20000 });
   must(await page.evaluate(() => document.fonts.load("600 20px Fredoka").then(f => f.length > 0)), "the font is missing offline"); await page.evaluate(() => Player.start({ id:"g_breathe", t:"Breathe", cat:"calm", min:2, kind:"act" })); await page.waitForSelector(".mod-breathe[data-state=running]"); const bad = p.bad.filter(b => !/open-meteo|ERR_INTERNET|Failed to load/.test(b)); must(!bad.length, bad.join(" | ")); await p.close();
+}));
+jobs.push(() => check("webkit", "the main way through in the engine iPhones use, with the 3D place", async () => {
+  const { webkit, devices } = await import("playwright"); if (!existsSync(webkit.executablePath())) return "skipped, not installed (npx playwright install webkit)";
+  const b = await webkit.launch(); try {
+    const p = await open(b, "?profile=lena&time=16:20", { ...devices["iPhone 15"], deviceScaleFactor:1 }), { page } = p; page.setDefaultTimeout(20000); await page.waitForFunction(() => Place.api, null, { timeout:30000 }); must(!(await page.evaluate(layout)).length, `layout: ${await page.evaluate(layout)}`); await page.click("[data-act=do]"); await page.waitForSelector(".player:not([hidden]) [data-state=running]"); if (await page.locator(".tm-go").count()) await page.click(".tm-go"); await page.evaluate(() => Player.finish()); await page.waitForSelector(".hold-b"); await page.waitForTimeout(400); await hold(page); await page.waitForSelector(".bye h2"); await page.click(".bye-stay"); await page.waitForSelector(".hero-card.rest");
+    for (const v of ["future", "check/profile", "you", "paths", "catch/Instagram"]) { await nav(page, "#/" + v); await page.waitForTimeout(300); } p.clean(); await p.close(); return "iPhone 15 size";
+  } finally { await b.close(); }
 }));
 await Promise.all(Array.from({ length:7 }, async () => { while (jobs.length) await jobs.shift()(); }));
 

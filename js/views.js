@@ -186,8 +186,6 @@ function checkProfile() {
 }
 const PROFILE_SAYS = { overloaded:"The feed pulls hard, and it doesn't leave you alone.", autopilot:"Your thumb opens it before you decide.", comparer:"It isn't the time. It's what it does to you.", intentional:"You use it more than it uses you." };
 ACTS["check-example"] = () => { const st = APP.state, s = score(EXAMPLE_CHECK); st.check.result = { answers:{ ...EXAMPLE_CHECK }, scores:s, date:ymd(now()), example:true }; st.check.plan = recommend(EXAMPLE_CHECK, s); save(); refresh(); };
-const LEVELHTML = (done, total) => { const li = total ? clamp(Math.floor(done / total * 5), 0, 4) : 0; return `<div class="card levelcard"><div class="meter-top"><b>Level ${li + 1}: ${LEVELS[li]}</b><small>${done} of ${total} done</small></div>
-  <div class="track big"><i style="width:${total ? done / total * 100 : 0}%"></i></div><div class="lv">${LEVELS.map((l, i) => `<span class="${i < li ? "done" : i === li ? "now" : ""}"><i></i>${l}</span>`).join("")}</div></div>`; };
 function actHTML(a, done, inPlan) {
   const effort = ["", "Easy", "Medium", "Bigger step"][a.e];
   const tags = `<div class="am"><span class="tag">${CATS[a.cat]}</span><span class="tag fit">${effort}</span>${a.yes != null ? `<span class="tag q">${a.yes}% said Yes in our survey</span>` : ""}</div>`;
@@ -203,8 +201,7 @@ function checkPlan() {
   if (!R || !plan) return `<div class="card"><h2 class="h3">Your plan starts with the check</h2><p class="muted">Answer 16 quick questions and get about ten small actions over four weeks.</p><div class="btn-row">${btn("Start the check", "quiz-start", "btn-primary", 'data-from="check"')}</div></div>`;
   const inPlan = new Set(plan.weeks.flat()), total = inPlan.size, done = [...inPlan].filter(id => plan.done[id]).length, wk = planWeek();
   const pool = ACTIONS.filter(x => !inPlan.has(x.id) && (!APP.pcat || APP.pcat === "all" || x.cat === APP.pcat));
-  return `<p class="muted">Picked for <b>${PROFILES[R.scores.profile].name}</b> and your goal. This week's actions also show up on Now. Swap anything you like.</p>
-    ${LEVELHTML(done, total)}
+  return `<p class="muted">Small things, picked from your answers. ${done ? `You've tried ${done === total ? "all of them" : `${done} of ${total}`} so far.` : ""} This week's also show up on Now. Swap anything you like.</p>
     ${plan.weeks.map((ids, w) => `<div class="week ${w === wk ? "cur" : ""}"><div class="week-h"><h2>Week ${w + 1}: ${WEEKS[w].name}</h2><span>${w === wk ? "this week" : WEEKS[w].sub}</span></div>
       ${ids.length ? `<ul class="acts">${ids.map(id => actHTML(ACT[id], !!plan.done[id], true)).join("")}</ul>` : `<p class="empty">Nothing this week yet. Add one from the list below.</p>`}</div>`).join("")}
     <div class="week pool"><div class="week-h"><h2>More actions</h2><span>${ACTIONS.length - total} to choose from</span></div>
@@ -222,7 +219,7 @@ ACTS["plan-add"] = (el) => { APP.state.check.plan.weeks[+el.dataset.w].push(el.d
 ACTS["plan-cat"] = (el) => { APP.pcat = el.dataset.v; refresh(); };
 ACTS["copy-plan"] = async () => {
   const st = APP.state, plan = st.check.plan, R = st.check.result;
-  const txt = [`My Scroll Check plan (${PROFILES[R.scores.profile].name})`, "", ...plan.weeks.flatMap((ids, w) => [`Week ${w + 1}: ${WEEKS[w].name}`, ...ids.map(id => `[${plan.done[id] ? "x" : " "}] ${ACT[id].title}`), ""])].join("\n");
+  const txt = ["My Scroll Check plan", "", ...plan.weeks.flatMap((ids, w) => [`Week ${w + 1}: ${WEEKS[w].name}`, ...ids.map(id => `[${plan.done[id] ? "x" : " "}] ${ACT[id].title}`), ""])].join("\n");
   try { await navigator.clipboard.writeText(txt); toast("Copied. Paste it into your notes."); }
   catch { openSheet(`<h2>Your plan as text</h2><textarea class="field fb" readonly>${esc(txt)}</textarea>`, { label:"Plan as text" }); }
 };
@@ -291,11 +288,11 @@ function viewYou() {
       <div class="btn-row two">${btn(`${icon("users", 18)}Sample profiles`, "sheet-personas", "btn-ghost")}${btn(`${icon("smartphone", 18)}Open Instagram`, "catch-demo", "btn-ghost")}</div></div>
 
     <details class="card rules"><summary>About ScrollWell</summary><div class="prose">
-      <p>ScrollWell helps you scroll less by giving you something better to do, at the moment the feed calls. It is a working prototype.</p>
-      <p><b>Real in this prototype:</b> the Scroll Check and its profiles (built on our 2026 survey of 51 young Europeans), the 4-week plan, paths for any goal, sunrise and sunset, live weather, calendar file import and export, the scroll catcher link, and everything you log.</p>
+      <p>ScrollWell helps you scroll less by giving you something better to do, at the moment the feed calls. It is a working prototype. <a href="media/trailer.mp4" target="_blank" rel="noopener">Watch the trailer, 35 seconds, no sound</a>.</p>
+      <p><b>Real in this prototype:</b> the Scroll Check and its profiles (built on our 2026 survey of 51 young Europeans), the 4-week plan, paths for any goal, sunrise and sunset, live weather, calendar file import and export, the scroll catcher link, and everything you do and the island it builds.</p>
       <p><b>Simulated:</b> the AI agent is rule-based, and app connections use realistic sample data. The real app would connect through approved connectors (MCP) and keep processing on your phone.</p>
       <p><b>Not a diagnosis.</b> Scores describe patterns, not conditions. If you are struggling, talk to someone you trust. Emergency anywhere in the EU: <span class="num">112</span>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Youth helplines by country</a>.</p>
-      <p class="small muted">Icons by Lucide (ISC). Weather by Open-Meteo. Daylight after SunCalc. The first Scroll Check is kept at <a href="./v1/">/v1</a>.</p></div></details>
+      <p class="small muted">3D by three.js (MIT). Icons by Lucide (ISC). Weather by Open-Meteo. Daylight after SunCalc. The first Scroll Check is kept at <a href="./v1/">/v1</a>.</p></div></details>
   </section>`;
 }
 document.addEventListener("mod:answer", (ev) => { const st = APP.state, wk = isoWeek(now()), v = +ev.detail.v, e = st.ls.find(x => x.wk === wk); if (e) e.v = v; else st.ls.push({ wk, v }); st.ls = st.ls.slice(-26); save(); refresh(); });

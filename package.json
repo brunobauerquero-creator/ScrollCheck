@@ -8,7 +8,8 @@
     "check": "node tools/check.mjs",
     "vendor": "node tools/vendor.mjs",
     "posters": "node tools/posters.mjs",
-    "live": "node tools/live.mjs"
+    "live": "node tools/live.mjs",
+    "trailer": "node tools/trailer.mjs"
   },
   "devDependencies": {
     "@fontsource-variable/fredoka": "^5.3.1",

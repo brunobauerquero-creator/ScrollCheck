@@ -47,9 +47,8 @@ function setupBar(i) {
   }).join("");
   return `<div class="sbar">
     <button class="iconbtn" data-act="setup-back" aria-label="Back">${icon("chevron-left")}</button>
-    <div class="sbar-m"><div class="segs5" aria-hidden="true">${segs}</div>
-      <div class="segl5" aria-hidden="true">${CHAPTERS.map((c, k) => `<span class="${k === ch ? "on" : ""}">${c}</span>`).join("")}</div></div>
-    ${APP.editing ? `<button class="linkbtn" data-act="setup-done-edit">Done</button>` : `<span class="sstep">${i + 1}/${SETUP.length}</span>`}
+    <div class="sbar-m"><div class="segs5" role="img" aria-label="Part ${ch + 1} of ${CHAPTERS.length}: ${CHAPTERS[ch]}">${segs}</div></div>
+    ${APP.editing ? `<button class="linkbtn" data-act="setup-done-edit">Done</button>` : `<span class="sstep">${esc(CHAPTERS[ch] || "")}</span>`}
   </div>`;
 }
 function viewSetup(i) {
@@ -70,7 +69,7 @@ const SETUP_OK = { name:(u) => u.name.trim().length > 0 && !!u.age, stage:(u) =>
 const SETUP_CTA = { check:(u, st) => st.check.result ? "Continue" : "Skip for now", connect:(u, st) => Object.values(st.conn).some(c => c.on) ? "Build my plan" : "Continue without apps" };
 
 const SETUP_VIEWS = {
-  name:(u) => `${agentSays("Hi, I'm your ScrollWell agent. I'll find you something better to do than the feed. First, a little about you.")}
+  name:(u) => `${agentSays("Hi. I'll find you something better to do than the feed. That small island up there is yours. First, a little about you.")}
     <h1 class="sq">What should I call you?</h1>
     <label class="lbl" for="in-name">Your first name</label>
     <input id="in-name" class="field" data-in="name" value="${esc(u.name)}" autocomplete="given-name" placeholder="Your name" maxlength="30">
@@ -80,7 +79,7 @@ const SETUP_VIEWS = {
     <div class="cards1">${LIFE_STAGES.map(s => `<button class="opt big" data-act="pick-stage" data-v="${s.id}" aria-pressed="${u.stage === s.id}">${tile(s.ic, u.stage === s.id ? "t-coral" : "t-sky")}<span><b>${s.label}</b><span>${s.sub}</span></span></button>`).join("")}</div>`,
   city:(u) => `<h1 class="sq">Where do you live?</h1><p class="muted">For real sunrise and sunset times, the weather and places near you.</p>
     <div class="chips">${Object.entries(CITIES).map(([k, c]) => chip(c.name, u.city === k, "pick-city", k, "map-pin")).join("")}</div>
-    ${u.city ? `<p class="note">${icon("sunset", 16)} In ${esc(CITIES[u.city].name)} the sun sets at <b>${hm(sunLocal(now(), CITIES[u.city]).set)}</b> today.</p>` : ""}`,
+    ${u.city ? `<p class="note">${icon("sunset", 16)}<span>In ${esc(CITIES[u.city].name)} the sun sets at <b>${hm(sunLocal(now(), CITIES[u.city]).set)}</b> today. That's the light on your island up there.</span></p>` : ""}`,
   check:(u, st) => st.check.result ? checkMini(st) : `<span class="tile t-coral xl">${icon("heart-pulse")}</span>
     <h1 class="sq">First, how is scrolling treating you?</h1>
     <p class="muted">The Scroll Check: 16 quick taps, about 3 minutes. Built on our survey of young Europeans. You get one of four profiles, and I learn which moments to look out for.</p>
@@ -130,7 +129,7 @@ INS.sleep = (el) => { if (el.value) APP.state.user.rhythm.sleep = el.value; save
 function syncNext() { const i = +route().params[0] || 0, ok = SETUP_OK[SETUP[i]?.id]; const b = $('.snav [data-act="setup-next"]'); if (b && ok) b.disabled = !ok(APP.state.user, APP.state); }
 ACTS["pick-age"] = (el) => { APP.state.user.age = el.dataset.v; save(); refresh(); };
 ACTS["pick-stage"] = (el) => { APP.state.user.stage = el.dataset.v; save(); refresh(); };
-ACTS["pick-city"] = (el) => { APP.state.user.city = el.dataset.v; APP.state.weather = null; save(); refresh(); };
+ACTS["pick-city"] = (el) => { APP.state.user.city = el.dataset.v; APP.state.weather = null; save(); refresh(); Place.sync(); }; // the island steps into that city's light
 ACTS.idea = (el) => { const k = el.dataset.k; APP.state.user.future[k] = el.dataset.v; save(); refresh(); };
 ACTS.icat = (el) => { SETUP_UI.icat = el.dataset.v; refresh(); };
 ACTS["toggle-interest"] = (el) => {
@@ -198,27 +197,14 @@ function viewBuild(st) {
   const u = st.user, conns = CONNECTORS.filter(c => isOn(c.id));
   syncPaths(); save();
   const prof = st.check.result ? PROFILES[st.check.result.scores.profile] : null;
-  const lines = [
-    `profile.read() → ${esc(u.name)}, ${esc((LIFE_STAGES.find(s => s.id === u.stage) || {}).label || "")}, ${esc((CITIES[u.city] || CITIES.other).name)}`,
-    prof ? `scroll_check.profile() → ${prof.short}, trigger: ${esc(TRIGGER_LABEL[st.check.result.answers.TRIGGER]?.toLowerCase() || "")}` : "scroll_check.profile() → not taken yet, using defaults",
-    ...conns.slice(0, 5).map(c => c.mcp ? `${c.mcp.server}.${c.mcp.tools[0]}() → connected${c.real ? "" : " (sample data)"}` : `${c.id === "weather" ? "open-meteo.forecast" : "calendar_file.read"}() → live`),
-    ...st.paths.slice(0, 5).map(p => `paths.create("${esc(p.label)}") → ${p.steps.length} steps, first: ${esc(p.steps[0].t)}`),
-    st.check.plan ? `habits.plan() → ${st.check.plan.weeks.flat().length} actions over 4 weeks` : `habits.plan() → after the Scroll Check`,
-    `agent.next_good_thing(now) → ready`,
-  ];
-  return `<section class="build">
-    <div class="build-av">${LOGO}</div>
-    <h1 class="sq center" id="b-title">Building your plan…</h1>
-    <ol class="log" id="b-log">${lines.map((l, i) => `<li style="--d:${i * 260}ms">${icon("circle-check", 16)}<code>${l}</code></li>`).join("")}</ol>
-    <div class="build-done" id="b-done" style="--d:${lines.length * 260 + 200}ms">
-      <div class="card">
-        <b class="h3">Ready${u.name ? `, ${esc(u.name)}` : ""}.</b>
-        <div class="sumrow">${tile("route", "t-sky")}<span><b>${plural(st.paths.length, "path")}</b><span>${st.paths.map(p => esc(p.label)).join(", ") || "Add one any time"}</span></span></div>
-        <div class="sumrow">${tile("heart-pulse", "t-coral")}<span><b>${prof ? prof.name : "Scroll Check later"}</b><span>${prof ? "Your 4-week plan is ready in Check" : "Take it any time in the Check tab"}</span></span></div>
-        <div class="sumrow">${tile("plug", "t-sun")}<span><b>${plural(conns.length, "app")} connected</b><span>${conns.map(c => esc(c.name)).join(", ") || "Works without, with simpler ideas"}</span></span></div>
-      </div>
+  const first = st.paths[0] && todayMicro(st.paths[0]), sum = [["route", st.paths.length ? `${plural(st.paths.length, "path")}: ${st.paths.map(p => p.label).join(", ")}` : "No path yet. Add one any time"], ["heart-pulse", prof ? "Your check, and four weeks of small actions" : "The Scroll Check, whenever you like"], ["plug", conns.length ? `${plural(conns.length, "connection")}: ${conns.map(c => c.name).join(", ")}` : "No connections. It works without"]];
+  return `<section class="welcome builtv">
+    <div class="w-sky"><h1>This is yours${u.name ? `,<br>${esc(u.name)}` : ""}.</h1></div>
+    <div class="place-window" data-place data-place-window></div>
+    <div class="now-side"><article class="hero-card">
+      <p class="hc-d big-d">It's small on purpose. ${first ? `Your first step could be this: ${esc(first.t.charAt(0).toLowerCase() + first.t.slice(1))}. It would put ${esc((THING[st.paths[0].cat] || THING.outside).a)} here.` : "Every good thing you do puts something here that stays."}</p>
       ${btn("Show me what to do now", "setup-finish")}
-    </div></section>`;
+      <details class="rules"><summary>What I set up for you</summary><ul class="reasons">${sum.map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${esc(t)}</span></li>`).join("")}</ul></details></article></div></section>`;
 }
 ACTS["setup-finish"] = () => { const st = APP.state; st.onboard.done = true; st.onboard.step = 0; syncPaths(); save(); go("now"); };
 
@@ -226,8 +212,7 @@ ACTS["setup-finish"] = () => { const st = APP.state; st.onboard.done = true; st.
 const QZ = { qi:0, answers:null, from:"check", advancing:false };
 function checkMini(st) {
   const s = st.check.result.scores, P = PROFILES[s.profile];
-  return `<div class="pcard" style="background:${P.bg}">${eyebrow("Your Scroll Check")}<div class="row">${tile(P.ic, "t-white")}<h1>${P.name}</h1></div><p>${P.agent}</p>
-    <div class="twin mini"><div><b>${s.pull.toFixed(1)}</b><span>pull of the apps, of 5</span></div><div><b>${s.comp.toFixed(1)}</b><span>comparing, of 5</span></div></div></div>
+  return `<div class="pcard" style="background:${P.bg}">${tile(P.ic, "t-white")}<h1>${esc(PROFILE_SAYS[s.profile])}</h1><p>${P.agent}</p></div>
     <button class="linkbtn" data-act="quiz-start" data-from="${route().view === "setup" ? "setup" : "check"}">Retake the check</button>`;
 }
 ACTS["quiz-start"] = (el) => { QZ.from = el?.dataset.from || "check"; QZ.answers = { TIME:120, APPS:[] }; QZ.qi = 0; go("quiz"); };
@@ -248,8 +233,7 @@ function viewQuiz() {
   const needsNext = q.type === "time" || q.type === "multi";
   return `<section class="quiz">
     <div class="qhead"><div class="qmeta"><span>Question ${QZ.qi + 1} of ${QUESTIONS.length}</span><button class="linkbtn" data-act="quiz-exit">Exit</button></div>
-      <div class="segs" aria-hidden="true">${segs}</div>
-      <div class="segl" aria-hidden="true">${BLOCKS.map(b => `<span class="${b.id === q.b ? "on" : ""}">${b.label}</span>`).join("")}</div></div>
+      <div class="segs" aria-hidden="true">${segs}</div></div>
     <div data-key="q${QZ.qi}" class="qcard ${QZ.dir > 0 ? "in-fwd" : QZ.dir < 0 ? "in-back" : ""}">
       <div class="qtop">${tile(q.ic, q.b === "comp" ? "t-coral" : q.b === "you" ? "t-sun" : "t-sky")}${q.stem ? `<p class="qstem">${esc(q.stem)}</p>` : ""}</div>
       <p class="qtext">${esc(q.text)}</p>${q.hint ? `<p class="qhint">${esc(q.hint)}</p>` : ""}${body}</div>

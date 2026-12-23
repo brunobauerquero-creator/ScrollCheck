@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T13:53",
- "seconds": 45,
- "passed": 65,
+ "when": "2026-12-23T14:04",
+ "seconds": 46,
+ "passed": 66,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -41,12 +41,12 @@
   },
   {
    "group": "flows",
-   "name": "jonas: do it, finish it, goodbye, rest",
+   "name": "lena: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "lena: do it, finish it, goodbye, rest",
+   "name": "jonas: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -131,12 +131,12 @@
   },
   {
    "group": "flows",
-   "name": "good night is calm and dark",
+   "name": "letting a worry go ends with the boat and stores nothing",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "letting a worry go ends with the boat and stores nothing",
+   "name": "good night is calm and dark",
    "status": "pass"
   },
   {
@@ -147,15 +147,15 @@
   },
   {
    "group": "flows",
-   "name": "adam: caught opening Instagram",
-   "status": "pass",
-   "note": "Make a weekend plan with a friend"
-  },
-  {
-   "group": "flows",
    "name": "sofia: caught opening Instagram",
    "status": "pass",
    "note": "Write down what's on your mind"
+  },
+  {
+   "group": "flows",
+   "name": "adam: caught opening Instagram",
+   "status": "pass",
+   "note": "Make a weekend plan with a friend"
   },
   {
    "group": "flows",
@@ -175,7 +175,7 @@
   },
   {
    "group": "modules",
-   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -185,17 +185,17 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -255,12 +255,12 @@
   },
   {
    "group": "modules",
-   "name": "beat: ends by itself",
+   "name": "lamp: ends by itself",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "lamp: ends by itself",
+   "name": "beat: ends by itself",
    "status": "pass"
   },
   {
@@ -317,12 +317,6 @@
   },
   {
    "group": "screens",
-   "name": "claire: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "48 screens"
-  },
-  {
-   "group": "screens",
    "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
@@ -335,7 +329,7 @@
   },
   {
    "group": "screens",
-   "name": "lena: every screen at 360, 390 and desktop width",
+   "name": "claire: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
   },
@@ -346,16 +340,28 @@
    "note": "48 screens"
   },
   {
+   "group": "screens",
+   "name": "lena: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
+  },
+  {
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 1907 ms, place after 1944 ms, 0.48 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 2009 ms, place after 2047 ms, 0.59 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.06, moves 0.06, beat 0.01 ms"
+   "note": "breathe 0.06, moves 0.1, beat 0 ms"
+  },
+  {
+   "group": "webkit",
+   "name": "the main way through in the engine iPhones use, with the 3D place",
+   "status": "pass",
+   "note": "iPhone 15 size"
   }
  ]
 }

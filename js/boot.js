@@ -4,6 +4,7 @@
   const q = new URLSearchParams(location.search);
   const t = q.get("time");
   if (/^\d{2}:\d{2}$/.test(t || "")) APP.demoTime = t;
+  const day = DAYS.findIndex(d => d.toLowerCase() === (q.get("day") || "").toLowerCase()); if (day >= 0) APP.demoDay = day; // ?day=sunday, to see the end of a week
   loadMode(store.get(KEY_MODE) || "own");
   const pid = q.get("profile");
   if (pid && PERSONAS.some(p => p.id === pid)) loadMode(pid);

@@ -30,7 +30,7 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 15 | **Your drawing becomes a sail,** and a worry you wrote down leaves as a paper boat | Things you make live on, things that weigh on you leave | live |
 | 16 | **Films made in code:** how a feed pulls, what ScrollWell does, setting up the catcher on iPhone and Android | Explains without a wall of text | live |
 | 17 | **The Sunday film.** Twenty seconds in your place from what you did this week | A real ending to the week | live |
-| 18 | **Trailer** as a video file | Shows it to others | planned |
+| 18 | **Trailer** as a video file | Shows it to others | live |
 | 19 | **Welcome back** after time away | Being away was good | live |
 | 20 | **Day opens on now,** not on the faded morning | Fix | live |
 | 21 | **Fonts ship with the app,** works offline in full | Keeps the privacy promise | live |

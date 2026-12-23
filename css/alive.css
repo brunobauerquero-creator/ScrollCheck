@@ -536,3 +536,27 @@ body[data-view="future"]::before{display:none}
 .dark .sk-sheet{filter:brightness(.88)}
 .dark .mv-stage{filter:brightness(.72)}
 .pl-write:has(.sailing) .pl-bottom{visibility:hidden}.pl-write:has(.sailing){grid-template-rows:auto minmax(0,1fr) 0}
+
+/* ---------------------------------------------------------- the first visit happens in front of your island */
+body[data-view="setup"],body[data-view="quiz"]{background:#58B4E4}
+body[data-view="setup"]::before,body[data-view="quiz"]::before,body[data-view="setup"] .bar,body[data-view="quiz"] .bar{display:none}
+body[data-view="setup"] main,body[data-view="quiz"] main{padding-top:21vh;padding-top:21dvh}
+body[data-view="setup"] .app,body[data-view="quiz"] .app{padding-bottom:0}
+.setup,.quiz{background:var(--blush);border-radius:32px 32px 0 0;margin-inline:-16px;padding:16px 16px 20px;min-height:79vh;min-height:79dvh;align-content:start}
+.setup .snav{align-self:end}
+.builtv{margin-top:calc(-21vh + 14px);margin-top:calc(-21dvh + 14px + env(safe-area-inset-top,0px));min-height:calc(100dvh - 30px)}
+.view.enter>section.builtv>.place-window{animation:none}
+.twin:has(.timecard){grid-template-columns:1fr}
+.timecard{grid-template-columns:28px 1fr auto;align-items:center;justify-items:start}
+.timecard .field{width:auto;min-width:0}
+.calmnote{display:block}
+.pcard h1{font-size:28px}
+.rules .reasons{margin-top:8px;padding:0}
+.filt button,.ideas button{min-height:40px}
+.ideas button{font-size:14px}
+@media (max-height:699px){body[data-view="setup"] main,body[data-view="quiz"] main{padding-top:13vh}.setup,.quiz{min-height:87vh}.builtv{margin-top:-10vh}}
+@media (min-width:960px){body[data-view="setup"] .app,body[data-view="quiz"] .app{max-width:640px}.setup,.quiz{padding-inline:28px;min-height:70dvh;border-radius:32px;margin-bottom:30px}.builtv{grid-template-columns:minmax(0,1fr)}.builtv .now-side,.builtv .place-window{grid-column:1!important;grid-row:auto!important;position:static!important;margin:0}.builtv .place-window{height:38dvh!important}}
+.lock{min-height:44px}
+.pchip,.segc button,.smile,.filt button,.ideas button,.cx,.askchips button{min-height:42px}
+.backlink{min-height:44px}
+body.sky-dark[data-view="now"],body.sky-dark[data-view="place"],body.sky-dark[data-view="welcome"],body.sky-dark[data-view="catch"],body.sky-dark[data-view="setup"],body.sky-dark[data-view="quiz"]{background:#1B2C5C}

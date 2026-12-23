@@ -35,6 +35,7 @@ const APP = { mode:"own", state:null, demoTime:null, sheet:null, lastAsk:null, a
 /* The clock: real by default; demos and tests can pin a time of day with ?time=HH:MM or the demo tools. */
 function now() {
   const d = new Date();
+  if (APP.demoDay != null) d.setDate(d.getDate() + (APP.demoDay - d.getDay() + 7) % 7);
   if (APP.demoTime) { const [h, m] = APP.demoTime.split(":").map(Number); d.setHours(h, m, 0, 0); }
   return d;
 }

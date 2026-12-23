@@ -30,7 +30,7 @@ function layout(things) {
     const kind = it.kind || KIND[it.cat] || "tree", h = hash(it.id), R = reach(i);
     if (kind === "boat" || kind === "paperboat") {
       const a = 1.05 + boats * 2.39996 * .62, r = R * 1.28 + (boats % 4) * 1.5 + (h % 10) * .06; boats++;
-      out.set(it.id, { x:Math.cos(a) * r, z:Math.sin(a) * r * .92, kind, ry:(h % 628) / 100 }); return;
+      const x = Math.cos(a) * r, z = Math.sin(a) * r * .92; out.set(it.id, { x, z, kind, ry:it.art ? Math.atan2(x, z) + Math.PI / 2 : (h % 628) / 100 }); return; // a drawn sail faces outwards, so you see it when you go there
     }
     let best = null, top = -1e9;
     for (const tight of [1, .72, .45]) {
@@ -144,7 +144,7 @@ export default {
       const grp = new T.Group(), r = rng(hash(it.id)); let tick = null;
       const paint = (geo, color) => { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color, side:T.DoubleSide, emissive:color, emissiveIntensity:.18 })); if (it.art) { const img = new Image(); img.onload = () => { const tx = new T.CanvasTexture(img); tx.colorSpace = T.SRGBColorSpace; m.material.map = tx; m.material.color.set("#fff"); m.material.emissive.set("#000"); m.material.needsUpdate = true; kick(); }; img.src = it.art; } m.castShadow = true; return m; };
       if (sp.kind === "boat") {
-        const b = MOVERS.boat(g), k = .8 + g * .35, big = it.art ? 1.25 : 1; grp.add(mesh(b.still));
+        const b = MOVERS.boat(g), k = .8 + g * .35, big = it.art ? 1.5 : 1; grp.add(mesh(b.still));
         const sail = paint(cloth([[0, .68, -.95 * big], [0, .68, .02], [0, 2.1 * big, .02], [0, 2.1 * big, -.3 * big]].map(([x, y, z]) => [z, y, x])), it.art ? "#fff" : [CREAM, "#FFE1DB", "#FFF1B8"][hash(it.id) % 3]); sail.rotation.y = -Math.PI / 2 + .35; grp.add(sail);
         const jib = paint(cloth([[.12, .68, 0], [.85, .55, 0], [.12, 1.9, 0]]), [CORAL, SUN, SKY][hash(it.id) % 3]); jib.rotation.y = -Math.PI / 2; grp.add(jib);
         grp.scale.setScalar(k); grp.position.set(sp.x, 0, sp.z); grp.rotation.y = sp.ry; const ph = r() * 6;
