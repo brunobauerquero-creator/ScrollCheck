@@ -75,7 +75,7 @@ function chrome(v) {
 
 /* ------------------------------------------------------------ sheets (bottom sheets) and toasts */
 function openSheet(html, opts = {}) {
-  const el = $("#sheet");
+  const el = $("#sheet"); Voice.leave(el);
   el.innerHTML = `<div class="backdrop" data-act="close-sheet"></div><div class="sheet ${opts.cls || ""}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Details")}">
     <div class="grab" aria-hidden="true"></div><button class="sheet-x" data-act="close-sheet" aria-label="Close">${icon("x", 20)}</button>${html}</div>`;
   el.classList.remove("closing"); clearTimeout(sheetTimer); el.hidden = false; document.body.classList.add("sheet-open"); Stage.sync(el);
@@ -84,7 +84,7 @@ function openSheet(html, opts = {}) {
 }
 let sheetTimer = 0;
 function closeSheet() {
-  const el = $("#sheet"); if (el.hidden) return;
+  const el = $("#sheet"); if (el.hidden) return; Voice.leave(el);
   el.classList.add("closing"); APP.sheet = null;
   sheetTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ""; Stage.sync(el); el.classList.remove("closing"); document.body.classList.remove("sheet-open"); }, 180);
 }
@@ -111,7 +111,7 @@ document.addEventListener("input", (e) => { const el = e.target.closest("[data-i
 document.addEventListener("change", (e) => { const el = e.target.closest("[data-change]"); if (el && INS[el.dataset.change]) INS[el.dataset.change](el, e); });
 document.addEventListener("submit", (e) => { const f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); FORMS[f.dataset.form]?.(f, e); } });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { if (Voice.on) Voice.quit(); else if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
+  if (e.key === "Escape") { if (Voice.on || Voice.asking) Voice.quit(); else if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
   // "return" on the phone keyboard puts it away, so the button underneath can be reached
   if (e.key === "Enter" && e.target.matches?.("input") && !e.target.form && !e.isComposing) e.target.blur();
   if (!Player.open() && QUIZKEYS(e)) e.preventDefault();

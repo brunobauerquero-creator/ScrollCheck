@@ -392,7 +392,7 @@ ACTS.export = async () => {
 INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = async () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything
+  r.onload = async () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); next.voice = next.voiceOk = null; loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything; a yes to the microphone is given on this device, not in a file
     go("now"); toast("Welcome back. Your data is restored."); await Clips.unpack(j.voices).catch(() => toast("Everything is back except your recordings.")); } catch { toast("That doesn't look like a ScrollWell export."); } };
   r.readAsText(f);
 };

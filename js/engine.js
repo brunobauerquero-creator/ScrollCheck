@@ -56,7 +56,7 @@ function blankState() {
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
-    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false, voice:null, voiceOk:false, voiceLang:null };
+    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false, voice:null, voiceOk:null, voiceLang:null };
 }
 
 /* People who used the first Scroll Check on this device keep their result and plan. */
@@ -110,7 +110,7 @@ function tidyState(s, b) {
   s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ id:str(l.id, 120), cid:str(l.cid, 120), t:str(l.t), cat:l.cat, min:num(l.min), at:l.at, date:day(l.date, ymd(new Date(l.at))), src:str(l.src, 20), path:str(l.path, 60) || null, golden:!!l.golden }));
   if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(arr(p.voice).some(Clips.valid) ? { voice:arr(p.voice).filter(Clips.valid).slice(0, 6).map(v => ({ id:v.id, sec:v.sec })) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
   s.skips = Object.fromEntries(Object.entries(obj(s.skips)).filter(([k]) => day(k)).map(([k, v]) => [k, strs(v, 120)])); s.catches = Object.fromEntries(Object.entries(obj(s.catches)).filter(([k, v]) => day(k) && Number.isFinite(v)));
-  s.voice = ["write", "keep"].includes(s.voice) ? s.voice : null; s.voiceOk = s.voiceOk === true; s.voiceLang = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(s.voiceLang || "") ? s.voiceLang : null;
+  s.voice = ["write", "keep"].includes(s.voice) ? s.voice : null; s.voiceOk = ["local", "remote"].includes(s.voiceOk) ? s.voiceOk : null; s.voiceLang = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(s.voiceLang || "") ? s.voiceLang : null;
   s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && Number.isFinite(x.v) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:x.v }));
   const x = obj(s.ctx); s.ctx = { minutes:Number.isFinite(x.minutes) ? x.minutes : null, energy:Number.isFinite(x.energy) ? x.energy : null, where:["home", "any", "commute", "out"].includes(x.where) ? x.where : null };
   const d = obj(s.doing); s.doing = Number.isFinite(d.start) && CATS_OK.includes(d.cat) ? { id:str(d.id, 120), t:str(d.t), d:str(d.d, 300), cat:d.cat, min:num(d.min, 10), ic:pic(d.ic), kind:str(d.kind, 20), path:str(d.path, 60) || null, planId:ACT[d.planId] ? d.planId : null, golden:!!d.golden, where:str(d.where, 10) || null, start:d.start, runs:Number.isFinite(d.runs) ? d.runs : null, mod:str(d.mod, 20) || null } : null;

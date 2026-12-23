@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T17:34",
- "seconds": 72,
- "passed": 95,
+ "when": "2026-12-23T17:39",
+ "seconds": 73,
+ "passed": 97,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -77,7 +77,7 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 226 KB, place 159 KB, compressed"
+   "note": "first screen 227 KB, place 159 KB, compressed"
   },
   {
    "group": "flows",
@@ -118,12 +118,12 @@
   },
   {
    "group": "flows",
-   "name": "sofia: do it, finish it, goodbye, rest",
+   "name": "adam: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "adam: do it, finish it, goodbye, rest",
+   "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -177,15 +177,15 @@
   },
   {
    "group": "flows",
-   "name": "sofia: caught opening Instagram",
-   "status": "pass",
-   "note": "Write down what's on your mind"
-  },
-  {
-   "group": "flows",
    "name": "Sunday: the week as a film, with an end",
    "status": "pass",
    "note": "5 things"
+  },
+  {
+   "group": "flows",
+   "name": "sofia: caught opening Instagram",
+   "status": "pass",
+   "note": "Write down what's on your mind"
   },
   {
    "group": "flows",
@@ -195,14 +195,14 @@
   },
   {
    "group": "flows",
-   "name": "letting a worry go ends with the boat and stores nothing",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
    "name": "claire: caught opening Instagram",
    "status": "pass",
    "note": "Stretch for 5 minutes"
+  },
+  {
+   "group": "flows",
+   "name": "letting a worry go ends with the boat and stores nothing",
+   "status": "pass"
   },
   {
    "group": "flows",
@@ -211,14 +211,14 @@
   },
   {
    "group": "flows",
-   "name": "a good thing within a minute, without any questions",
-   "status": "pass",
-   "note": "\"Write down what's on your mind\""
+   "name": "your figure: offered after the setup, never asked for, kept and taken back",
+   "status": "pass"
   },
   {
    "group": "flows",
-   "name": "your figure: offered after the setup, never asked for, kept and taken back",
-   "status": "pass"
+   "name": "a good thing within a minute, without any questions",
+   "status": "pass",
+   "note": "\"Write down what's on your mind\""
   },
   {
    "group": "flows",
@@ -279,17 +279,17 @@
   },
   {
    "group": "modules",
+   "name": "sketch: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
    "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
-   "name": "sketch: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -450,25 +450,25 @@
   },
   {
    "group": "place",
-   "name": "a slow phone gets fewer pixels, not fewer things",
-   "status": "pass",
-   "note": "simpler after 2 steps"
-  },
-  {
-   "group": "place",
    "name": "things land, stay where they are and can be remembered",
    "status": "pass",
    "note": "61 draw calls, 42592 triangles"
   },
   {
+   "group": "place",
+   "name": "a slow phone gets fewer pixels, not fewer things",
+   "status": "pass",
+   "note": "simpler after 2 steps"
+  },
+  {
    "group": "screens",
-   "name": "jonas: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
   {
    "group": "screens",
-   "name": "claire: every screen at 360, 390 and desktop width",
+   "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
@@ -480,13 +480,13 @@
   },
   {
    "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
+   "name": "lena: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
   {
    "group": "screens",
-   "name": "lena: every screen at 360, 390 and desktop width",
+   "name": "claire: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
@@ -494,17 +494,27 @@
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 910 ms, place after 1179 ms, 0.62 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 915 ms, place after 1184 ms, 0.57 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.07, moves 0.08, beat 0.03 ms"
+   "note": "breathe 0.06, moves 0.1, beat 0 ms"
+  },
+  {
+   "group": "voice",
+   "name": "a yes to this device is not a yes to anyone else: per language, not by a switch, not from a file",
+   "status": "pass"
   },
   {
    "group": "voice",
    "name": "speech into words: asks first, listens only after a tap, ends, and is saved",
+   "status": "pass"
+  },
+  {
+   "group": "voice",
+   "name": "called off means off: leaving during the question, closing a sheet, a field inside a sheet",
    "status": "pass"
   },
   {

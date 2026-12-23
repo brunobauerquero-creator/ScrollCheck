@@ -133,6 +133,7 @@ Worked as it should: 30 pictures a second in the exercises, exercises wait while
 - In the catcher there is still one choice at a time, now with its reasons, and with rest at the end.
 - Speaking: the wish for it is newer than the rule "no requests to anyone but the weather service". The app itself still sends nothing. But a browser may let Apple, Google or Microsoft turn sound into words, so the app says that before the first time, uses recognition on the device where the browser offers it, and has a second way in which the sound never leaves the device.
 - Recordings live in the browser's database, up to three minutes each. They travel with export and import, go with "Delete everything", and are deleted when a thought is folded and let go.
+- A security review of 4.5.0 found gaps, closed in 4.5.1, each with a check: consent now counts per language and only for who handles the sound, a preference or an imported file is no consent, and calling something off also stops a microphone that was still waiting for permission.
 - Found on the way: calling Mum counted as "time with friends". Now family is family.
 
 ## Still weak
