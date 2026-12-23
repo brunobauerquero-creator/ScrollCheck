@@ -244,7 +244,8 @@ export default {
       const asp = W / H, wide = clamp((asp - .62) / .9), hf = Math.atan(Math.tan(18 * Math.PI / 180) * asp), fit = Math.max((R * 1.12) / Math.tan(hf), lerp(46, 50, wide)), d = fit / C.near;
       const tilt = C.tilt * Math.PI / 180, yaw = st.yaw + C.yaw + C.ry, tx = C.fx, tz = C.fz, ty = 1 + C.fy;
       cam.aspect = asp; cam.position.set(tx + Math.sin(yaw) * Math.cos(tilt) * d, ty + Math.sin(tilt) * d, tz + Math.cos(yaw) * Math.cos(tilt) * d); cam.lookAt(tx, ty, tz);
-      cam.setViewOffset(W, H, (.5 - C.x) * W, (.5 - C.y) * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
+      const aside = st.view === "explore" && H < 500 && asp > 1.4 ? .2 : 0; // on a phone held sideways the card stands on the right
+      cam.setViewOffset(W, H, (.5 - C.x + aside) * W, (.5 - C.y) * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       skyU.line.value = -Math.sin(Math.atan2(cam.position.y, Math.hypot(cam.position.x, cam.position.z) + 66)) + .0;
       { const hz = Math.asin(skyU.line.value), e = Math.asin(clamp(st.sun?.y ?? .5, -1, 1)) + hz, c = Math.cos(e), l = Math.hypot(st.sun?.x ?? 0, st.sun?.z ?? 1) || 1; skyU.dir.value.set((st.sun?.x ?? 0) / l * c, Math.sin(e), (st.sun?.z ?? -1) / l * c); }
       dome.position.copy(cam.position); clouds.rotation.y = yaw;

@@ -152,6 +152,22 @@ jobs.push(() => check("flows", "your figure: offered after the setup, never aske
   await page.click('[data-k=skin][data-v="5"]'); await page.click("[data-p='1']"); await page.click("[data-k=hair][data-v=bun]"); await page.click('[data-k=glasses][data-v="1"]'); await page.click("[data-act=look-done] >> nth=-1"); await page.waitForSelector("[data-act=setup-finish]"); await page.click("[data-act=setup-finish]"); await page.waitForSelector(".now");
   await page.goto(url); await page.waitForSelector(".now"); const L = await page.evaluate(() => APP.state.user.look); must(L.skin === 5 && L.hair === "bun" && L.glasses === true, JSON.stringify(L)); await nav(page, "#/you"); await page.waitForSelector(".me-pic canvas"); await page.click(".me-pic"); await page.waitForSelector(".lookv-host[data-state=running]"); await page.click("[data-act=look-reset]"); must(await page.evaluate(() => APP.state.user.look === null), "start again kept the look"); p.clean(); await p.close();
 }));
+/* what Safari leaves free on the smallest iPhone, and on one held sideways */
+for (const [where, width, height] of [["a small phone", 375, 553], ["a phone on its side", 734, 340]]) jobs.push(() => check("phones", `${where}: every activity can be seen and used`, async () => {
+  const PLAY = { call:{ way:"call", mood:"missed" }, cards:{ lang:"Portuguese", deck:"first" }, beat:{ inst:"guitar", title:"Learn G", min:10 }, sketch:{ min:10 }, moves:{ set:"stretch", min:5 } }, size = { viewport:{ width, height } }, got = [];
+  for (const [b, mods] of [[flat, ["call", "cards", "beat", "sketch"]], [full, ["moves"]]]) { const p = await open(b, "?profile=lena&time=12:20", size), { page } = p; await page.waitForSelector(".now"); if (b === full) await page.waitForFunction(() => !!Place.api);
+    for (const mod of mods) { await page.evaluate(([mod, o]) => { window.playerFor = () => ({ mod, o }); return Player.start({ id:"x", t:"Something good", d:"", cat:"move", min:5, kind:"act" }); }, [mod, PLAY[mod]]); await page.waitForSelector("#player [data-pl-host][data-state=running]");
+      const r = await page.evaluate(() => { const h = document.querySelector("#player [data-pl-host]"), H = h.getBoundingClientRect(), box = (s) => { const e = h.querySelector(s), r = e?.getBoundingClientRect(); return r && { w:Math.round(r.width), h:Math.round(r.height), top:Math.round(r.top), left:Math.round(r.left), right:Math.round(r.right) }; }; return { cut:Math.round(H.top - Math.min(...[...h.children].filter(c => c.offsetWidth).map(c => c.getBoundingClientRect().top))), side:innerWidth > innerHeight, sheet:box(".sk-sheet"), stage:box(".mv-3d .mv-stage, .mv-stage"), panel:box(".mv-panel"), wide:document.documentElement.scrollWidth - innerWidth }; });
+      must(r.cut <= 2 && r.wide <= 1, `${mod}: ${r.cut} px of the top can't be reached, ${r.wide} px too wide`); if (mod === "sketch") must(r.sheet.w >= 200, `the sheet is only ${r.sheet.w} px`);
+      if (mod === "moves") { const free = r.side ? r.panel.left - r.stage.left : r.panel.top - r.stage.top; must(free >= (r.side ? 300 : 230), `only ${free} px left to see the figure`); got.push(`${free} px for the figure`); } await page.evaluate(() => Player.close?.()); }
+    p.clean(); await p.close(); }
+  return got.join();
+}));
+jobs.push(() => check("modules", "without 3D the drawn figure wears the chosen look", async () => {
+  const p = await open(flat, "?profile=claire&time=12:20"), { page } = p; await page.evaluate(() => Player.start({ id:"g_stretch", t:"x", d:"", cat:"move", min:5, kind:"act" })); await page.waitForSelector(".mv-fig circle");
+  const r = await page.evaluate(async () => { const m = await import("./js/mods/looks.js"), svg = document.querySelector(".mv-fig"); return { skin:m.colours(m.clean(APP.state.user.look)).skin.toLowerCase(), head:svg.querySelector('circle[r="16.5"]').getAttribute("fill").toLowerCase(), odd:[...svg.querySelectorAll("*")].flatMap(e => ["fill", "stroke"].map(a => e.getAttribute(a))).filter(v => v && !/^(none|#[0-9a-f]{3,8})$/i.test(v)) }; });
+  must(r.head === r.skin, `the head is ${r.head}, not ${r.skin}`); must(!r.odd.length, `not a colour: ${r.odd}`); p.clean(); await p.close();
+}));
 jobs.push(() => check("modules", "a repaint, as when the weather arrives, leaves living parts as they are", async () => {
   const p = await open(flat, "?profile=lena&time=16:20"), { page } = p, seen = [];
   for (const [v, host] of [["look", ".lookv-host"], ["catch/Instagram", ".catch-feed"], ["check/profile", ".story-host"]]) {

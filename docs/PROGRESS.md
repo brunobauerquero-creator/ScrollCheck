@@ -103,6 +103,17 @@ Asked what the app is, from pictures alone, the reviewer wrote: "A gentle compan
 - On a slow connection the walk into the future was empty until its 3D code had loaded. Its first words are now there at once.
 - Reviewed by its maker only: every pose and ten looks from several sides. No fresh-eyes review this time.
 
+## Small phones and phones held sideways (4.4.1)
+Walked through every screen and activity in WebKit at the sizes Safari really leaves free: 375 x 553, 440 x 800, 734 x 340, and a desktop.
+| Finding | What happened |
+|---|---|
+| On a small iPhone the panel hid the legs in every exercise, sideways it hid the whole figure | The figure has its own space above the panel, or beside it when the phone lies on its side |
+| Sideways there was no sheet to draw on, and "Done" covered the choices in the look editor | Two columns when the phone lies on its side |
+| The top of the chord screen could not be reached when it was taller than the space | Centred only when it fits |
+| Without 3D the figure never got the chosen look, and in 4.4.0 its head was drawn dark | Both fixed, with a check |
+| Speech card stuck to the left edge on wide screens, tempo buttons off centre | Centred |
+| Turning the phone in the middle of an exercise, a drawing, a note or the look editor | Nothing is lost, nothing restarts |
+
 ## Still weak
 - No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.
 - The films are still flat drawings. They are explainers, so this is a style, not a gap, but it shows.
