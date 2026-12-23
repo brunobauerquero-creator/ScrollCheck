@@ -4,7 +4,7 @@ export default {
   id:"hold", title:"The finish", about:"Press and hold until the light lands in your place. Letting go early costs nothing: it waits.",
   states:{ "Ready":{ label:"Press and hold to set it down", thing:"a tree" }, "House":{ label:"Press and hold to set it down", thing:"a house with the light on" } },
   create(env, o) {
-    const { host, el } = env, NEED = .85, box = el("div", "hold", `<button class="hold-b" aria-label="Set down ${o.thing || "it"} in your place"><span class="hold-glow"></span><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="hold-t" cx="60" cy="60" r="52"/><circle class="hold-r" cx="60" cy="60" r="52" pathLength="1"/></svg><span class="hold-seed"></span></button><p class="hold-l">${o.label || "Press and hold"}</p>`);
+    const { host, el, esc } = env, NEED = .85, box = el("div", "hold", `<button class="hold-b" aria-label="Set down ${esc(o.thing) || "it"} in your place"><span class="hold-glow"></span><svg viewBox="0 0 120 120" aria-hidden="true"><circle class="hold-t" cx="60" cy="60" r="52"/><circle class="hold-r" cx="60" cy="60" r="52" pathLength="1"/></svg><span class="hold-seed"></span></button><p class="hold-l">${esc(o.label) || "Press and hold"}</p>`);
     host.append(box); const b = box.querySelector("button"), ring = box.querySelector(".hold-r"), glow = box.querySelector(".hold-glow"), seed = box.querySelector(".hold-seed");
     let p = 0, held = false, fired = false, buzzed = 0;
     const set = () => { ring.style.strokeDashoffset = String(1 - p); glow.style.transform = `scale(${1 + p * 1.15})`; glow.style.opacity = String(.25 + p * .75); seed.style.transform = `scale(${1 - p * .28})`; };

@@ -3,12 +3,11 @@ export default {
   id:"write", title:"A sheet of paper", about:"One question at a time. Keep what you wrote on this device, or fold it into a paper boat and let it sail away. Letting go stores nothing.",
   states:{ "Three lines":{ lines:["What went well today?", "What would you do differently?", "What are you grateful for?"] }, "On your mind":{ lines:["What's on your mind? Everything. Nobody reads this."], letgo:true, big:true }, "Letting go":{ lines:["What's on your mind?"], letgo:true, big:true, text:["The talk on Thursday. And I still have to call the landlord."], fold:true } },
   create(env, o) {
-    const { host, el } = env, L = o.lines, ans = o.text ? [...o.text] : L.map(() => ""); let i = 0; host.classList.add("wr");
-    const esc = (s) => s.replace(/[&<>]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;" }[c]));
+    const { host, el, esc } = env, L = o.lines, ans = o.text ? [...o.text] : L.map(() => ""); let i = 0; host.classList.add("wr");
     const box = el("div", "wr-in"); host.append(box);
     function ask() {
       const last = i === L.length - 1;
-      box.innerHTML = `<div class="wr-paper">${L.length > 1 ? `<div class="wr-dots" aria-hidden="true">${L.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>` : ""}<label for="wr-t">${esc(L[i])}</label><textarea id="wr-t" rows="${o.big ? 9 : 5}" maxlength="1200" placeholder="${o.ph || "A few words are enough"}">${esc(ans[i])}</textarea></div>
+      box.innerHTML = `<div class="wr-paper">${L.length > 1 ? `<div class="wr-dots" aria-hidden="true">${L.map((_, j) => `<i class="${j <= i ? "on" : ""}"></i>`).join("")}</div>` : ""}<label for="wr-t">${esc(L[i])}</label><textarea id="wr-t" rows="${o.big ? 9 : 5}" maxlength="1200" placeholder="${esc(o.ph) || "A few words are enough"}">${esc(ans[i])}</textarea></div>
         <div class="wr-btns">${last ? (o.letgo ? `<button class="btn btn-primary" data-w="go">Fold it and let it go</button><button class="btn btn-ghost" data-w="keep">Keep it</button>` : `<button class="btn btn-primary" data-w="keep">Keep it</button><button class="btn btn-ghost" data-w="paper">I wrote it on paper</button>`) : `<button class="btn btn-primary" data-w="next">Next</button>`}</div>
         <p class="wr-note">${o.letgo ? "Letting go deletes the words. Keeping stores them on this device only." : "Stays on this device. Paper works just as well."}</p>`;
       const ta = box.querySelector("textarea"); env.on(ta, "input", () => { ans[i] = ta.value; });

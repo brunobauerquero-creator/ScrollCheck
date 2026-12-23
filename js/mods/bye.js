@@ -4,7 +4,7 @@ export default {
   id:"bye", title:"Goodbye", about:"The app ends the moment instead of offering the next one. It dims by itself; a tap brings the light back.",
   states:{ "After a walk":{ line:"A tree for your walk.", sub:"It grows while you're away.", out:"Enjoy the rest of your afternoon." }, "Good night":{ line:"Good night, Lena.", sub:"Tomorrow is ready. You don't need to be.", out:"Phone out of reach, eyes closed.", quick:true } },
   create(env, o) {
-    const esc = (s) => String(s || "").replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+    const { esc } = env;
     const box = env.el("div", "bye", `<div class="bye-t"><h2>${esc(o.line)}</h2><p>${esc(o.sub)}</p><p class="bye-out">${esc(o.out)}</p></div><button class="linkbtn bye-stay">${esc(o.stay || "Stay a moment")}</button>`);
     env.host.append(box); let t = 0, d = 0; const lag = o.quick ? 1.6 : 3.2, len = o.quick ? 9 : 13;
     env.on(box.querySelector(".bye-stay"), "click", (e) => { e.stopPropagation(); env.done({ stay:true }); });

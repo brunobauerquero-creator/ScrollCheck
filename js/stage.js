@@ -31,7 +31,7 @@ const Stage = (() => {
       emit(type, detail) { host.dispatchEvent(new CustomEvent("mod:" + type, { bubbles:true, detail:{ id:inst.id, ...detail } })); },
       onResize(fn) { const ro = new ResizeObserver(() => fn(env.size())); ro.observe(host); inst.clean.add(() => ro.disconnect()); },
       onClean(fn) { inst.clean.add(fn); },
-      sound:Sound, buzz, say, el,
+      sound:Sound, buzz, say, el, esc,
     };
     return env;
   }
@@ -102,6 +102,8 @@ const Stage = (() => {
     running:[...LIVE.values()].filter(i => i.raf).length, cost:Object.fromEntries([...LIVE.values()].map(i => [i.id, +i.cost.toFixed(2)])), frames:Object.fromEntries([...LIVE.values()].map(i => [i.id, i.frames])) });
 
   /* ---------------------------------------------------------- small shared services */
+  /* everything that comes from a person, a file or saved data goes through this before it becomes HTML */
+  const esc = (s) => String(s ?? "").replace(/[&<>"']/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;", "'":"&#39;" }[c]));
   function el(tag, cls, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (html != null) e.innerHTML = html; return e; }
   const buzz = (p) => { if ("vibrate" in navigator && !reduced() && navigator.userActivation?.hasBeenActive !== false) try { navigator.vibrate(p); } catch { /* some browsers refuse without a tap, which is fine */ } };
   let sayT = 0;

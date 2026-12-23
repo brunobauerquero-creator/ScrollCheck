@@ -55,13 +55,14 @@ const Place = (() => {
   function hide() { if (!on) return; on = false; host().hidden = true; Stage.pause(host()); }
   function sync() { const a = api(); if (a) a.update(opts()); else if (!ready) paper(); }
   const then = (f) => ready ? f(api()) : failed ? f(null) : waiting.push(f);
-  return { show, hide, sync, frame, then, setDark, get api() { return api(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
+  const forget = () => { store.del(KEY); host().style.background = ""; };
+  return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
 })();
 document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); });
 
 /* a thing remembers what you did */
 function memory(it) {
-  const w = thingWord(it), d = new Date(it.at), n = Math.floor(daysSince(it.at));
+  const w = thingWord(it), d = new Date(it.at), n = Math.round((new Date(ymd(now()) + "T12:00") - new Date(ymd(d) + "T12:00")) / 864e5);
   const when = n < 1 ? "Today" : n < 2 ? "Yesterday" : n < 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
   return { title:it.t, line:`${when}. ${cap(w.a)}${n >= 2 ? `, growing for ${n} days` : ""}.`, note:it.note || "" };
 }
@@ -70,7 +71,7 @@ function viewPlace() {
   const m = cur && memory(cur);
   return `<section class="placev"><div class="placev-top"><button class="iconbtn" data-act="nav" data-v="now" aria-label="Back to Now">${icon("chevron-left")}</button><h1>Your place</h1><button class="iconbtn" data-act="place-list" aria-label="List of everything here">${icon("list-todo")}</button></div>
     <div class="placev-view" data-place tabindex="0" role="img" aria-label="Your island with ${plural(list.length, "good thing")} on it. Use the buttons below to go through them."></div>
-    <div class="placev-card card" aria-live="polite">${m ? `<h2>${esc(m.title)}</h2><p class="muted">${esc(m.line)}</p>${m.note ? `<p class="keepnote">${esc(m.note)}</p>` : ""}` : list.length ? `<h2>${plural(list.length, "good thing")} since ${fmtDate(first.at)}</h2><p class="muted">Tap one to remember it. They keep growing while you're away.</p>` : `<h2>This is yours</h2><p class="muted">Every good thing you do puts something here that stays. It grows with time, not with visits.</p>`}
+    <div class="placev-card card" aria-live="polite">${m ? `<h2>${esc(m.title)}</h2><p class="muted">${esc(m.line)}</p>${m.note ? `<p class="keepnote">${esc(m.note)}</p>` : ""}` : list.length ? `<h2>${plural(list.length, "good thing")} since ${esc(fmtDate(first.at))}</h2><p class="muted">Tap one to remember it. They keep growing while you're away.</p>` : `<h2>This is yours</h2><p class="muted">Every good thing you do puts something here that stays. It grows with time, not with visits.</p>`}
       ${list.length ? `<div class="placev-nav"><button class="btn btn-ghost" data-act="place-step" data-v="-1" ${i === 0 || !list.length ? "disabled" : ""}>${icon("chevron-left", 18)}Earlier</button><button class="btn btn-ghost" data-act="place-step" data-v="1" ${i === list.length - 1 && cur ? "disabled" : ""}>Later${icon("chevron-right", 18)}</button></div>` : btn("What to do now", "nav", "btn-primary", 'data-v="now"')}</div></section>`;
 }
 function pickThing(id, move = true) { APP.picked = id; refresh(); const a = Place.api; if (a) { a.mark(id); if (move) a.view("explore", 700, id || null); } }

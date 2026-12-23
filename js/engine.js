@@ -85,8 +85,19 @@ function normaliseState(s) {
   const b = blankState();
   for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
   for (const k of Object.keys(b.user)) if (s.user[k] === undefined) s.user[k] = b.user[k];
+  tidyState(s, b);
   // everything done before the place existed is on it too
   if (!s.place) s.place = s.persona ? personaState(PERSONAS.find(p => p.id === s.persona)).place.filter(x => !s.log.some(l => l.id === x.id)).concat(placeFromLog(s.log)).sort((a, z) => a.at < z.at ? -1 : 1) : placeFromLog(s.log);
+}
+/* saved or imported data is not trusted: wrong shapes are dropped, so nothing odd reaches a screen */
+function tidyState(s, b) {
+  const time = (v, or) => /^\d{1,2}:\d{2}$/.test(v) ? v : or, str = (v, n = 200) => typeof v === "string" ? v.slice(0, n) : "", date = (v) => typeof v === "string" && !isNaN(new Date(v)), CATS_OK = Object.keys(CAT_LABEL), arr = (v) => Array.isArray(v) ? v : [];
+  s.user.rhythm = { wake:time(s.user.rhythm?.wake, b.user.rhythm.wake), sleep:time(s.user.rhythm?.sleep, b.user.rhythm.sleep) };
+  s.added = arr(s.added).filter(a => time(a.s) && time(a.e)); s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ ...l, t:str(l.t), min:+l.min || 0 }));
+  if (s.place) s.place = arr(s.place).filter(p => p && date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 80), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
+  if (s.weather && !(Number.isFinite(s.weather.temp) && Number.isFinite(s.weather.code))) s.weather = null;
+  if (s.weather) { const [label, ic, wet] = WCODE(s.weather.code); Object.assign(s.weather, { label, ic, wet }); }
+  s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:+x.v }));
 }
 const persona = () => APP.mode === "own" ? null : PERSONAS.find(p => p.id === APP.mode);
 

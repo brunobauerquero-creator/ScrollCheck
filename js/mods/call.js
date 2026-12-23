@@ -17,8 +17,7 @@ export default {
   id:"call", title:"The first line", about:"An opening line for the call or message you keep putting off. Three to choose from, or your own.",
   states:{ "A call":{ way:"call", who:"Mum", mood:"promise" }, "A hard call":{ way:"call", mood:"hard" }, "A message":{ way:"message", who:"Marta", mood:"missed" } },
   create(env, o) {
-    const { host, el } = env, way = o.way || "call", set = SAY[way]; let mood = set[o.mood] ? o.mood : Object.keys(set)[0], i = 0; host.classList.add("cl");
-    const esc = (s) => String(s).replace(/[&<>"]/g, c => ({ "&":"&amp;", "<":"&lt;", ">":"&gt;", '"':"&quot;" }[c]));
+    const { host, esc } = env, way = o.way || "call", set = SAY[way]; let mood = set[o.mood] ? o.mood : Object.keys(set)[0], i = 0; host.classList.add("cl");
     const share = typeof navigator.share === "function";
     function draw(anim) {
       const line = set[mood][i];

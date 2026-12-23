@@ -81,7 +81,7 @@ function layout(things) {
 export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 16);
 
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
-  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, plant:{ y:.5, near:2.5, tilt:17 }, low:{ y:.62, near:1.02, tilt:9 }, light:{ y:.6, near:1.5, tilt:7 },
+  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.62, near:1.02, tilt:9 }, light:{ y:.6, near:1.5, tilt:7 },
 };
 
 export default {
@@ -261,10 +261,12 @@ export default {
     }
 
     /* ---------------------------------------------------------- camera */
-    const C = { x:.5, y:.36, near:1, tilt:15, yaw:0, fx:0, fz:0, fy:0 }, goal = { ...C }; let move = null, W = 1, H = 1;
+    const C = { x:.5, y:.36, near:1, tilt:15, yaw:0, ry:0, fx:0, fz:0, fy:0 }, goal = { ...C }; let move = null, W = 1, H = 1;
     function aim(name, ms = 900, focus = null) {
-      const v = VIEWS[name] || VIEWS.now; st.view = name; Object.assign(goal, { x:.5 }, v, { fx:0, fz:0, fy:0 });
+      const v = VIEWS[name] || VIEWS.now; st.view = name; Object.assign(goal, { x:.5, ry:name === "explore" ? C.ry : 0 }, v, { fx:0, fz:0, fy:0 });
       if (focus && spots.get(focus)) { const s = spots.get(focus); goal.fx = s.x; goal.fz = s.z; goal.fy = (s.kind === "kite" ? 3 : 0) + (BUILD[s.kind] || s.kind !== "boat" ? ground(s.x, s.z, R) : 0) - .3; if (name === "explore") { goal.near = 1.6; goal.y = .42; goal.fx *= .8; goal.fz *= .8; } }
+      // walk around the island until the thing is on the near side, the short way round
+      if (goal.fx || goal.fz) { const want = Math.atan2(goal.fx, goal.fz) * .92 - st.yaw; goal.ry = C.ry + ((want - C.ry + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
       if (name === "light") { goal.fx = 3.6; goal.fz = -.6; goal.fy = 2; }
       if (opts.frame) Object.assign(goal, opts.frame);
       if (env.reduced || !ms) { Object.assign(C, goal, { yaw:C.yaw }); move = null; place(); return; }
@@ -272,11 +274,11 @@ export default {
     }
     function place() {
       const asp = W / H, wide = clamp((asp - .62) / .9), hf = Math.atan(Math.tan(18 * Math.PI / 180) * asp), fit = Math.max((R * 1.12) / Math.tan(hf), lerp(46, 50, wide)), d = fit / C.near;
-      const tilt = C.tilt * Math.PI / 180, yaw = st.yaw + C.yaw, tx = C.fx, tz = C.fz, ty = 1 + C.fy;
+      const tilt = C.tilt * Math.PI / 180, yaw = st.yaw + C.yaw + C.ry, tx = C.fx, tz = C.fz, ty = 1 + C.fy;
       cam.aspect = asp; cam.position.set(tx + Math.sin(yaw) * Math.cos(tilt) * d, ty + Math.sin(tilt) * d, tz + Math.cos(yaw) * Math.cos(tilt) * d); cam.lookAt(tx, ty, tz);
       cam.setViewOffset(W, H, (.5 - C.x) * W, (.5 - C.y) * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       skyU.line.value = -Math.sin(Math.atan2(cam.position.y, Math.hypot(cam.position.x, cam.position.z) + 66)) + .0;
-      dome.position.copy(cam.position);
+      dome.position.copy(cam.position); clouds.rotation.y = yaw;
     }
     const kick = () => { if (env.host.dataset.state !== "gone") { place(); gl.render(scene, cam); } };
 
@@ -284,7 +286,7 @@ export default {
     let idle = 0;
     function frame(dt, t) {
       wind.value = t; skyU.t.value = t; idle += dt;
-      if (move) { move.t += dt; const k = inOut(clamp(move.t / move.len)); for (const n of ["x", "y", "near", "tilt", "fx", "fz", "fy"]) C[n] = lerp(move.from[n], goal[n], k); if (move.t >= move.len) move = null; }
+      if (move) { move.t += dt; const k = inOut(clamp(move.t / move.len)); for (const n of ["x", "y", "ry", "near", "tilt", "fx", "fz", "fy"]) C[n] = lerp(move.from[n], goal[n], k); if (move.t >= move.len) move = null; }
       if (!drag) { st.yaw += st.spin * dt; st.spin *= Math.exp(-dt * 3.2); if (Math.abs(st.spin) < .002) st.spin = 0; if (st.view !== "explore" && !st.spin) st.yaw = lerp(st.yaw, 0, 1 - Math.exp(-dt * 1.2)); }
       C.yaw = Math.sin(t * .11) * .07;
       movers.forEach(m => m.tick(t, dt)); clouds.children.forEach(c => { c.position.x += c.userData.v * dt * .6; if (c.position.x > 34) c.position.x = -34; });

@@ -111,7 +111,7 @@ function viewDay(which) {
   // if nothing is planned for this moment, the moment itself comes first, with the same idea Now has
   if (today && !blocks.some(isNow)) {
     const ctx = getContext(), c = suggest(ctx, 1)[0], next = blocks.find(b => b.m > mNow), till = next ? next.m : mNow + 60;
-    if (c) { APP.dayList.push(c); blocks.push({ m:mNow, len:till - mNow, t:c.t, d:`Free until ${fromMin(till)}. ${c.d}`, kind:"sug", c, s:fromMin(mNow), e:fromMin(till) }); blocks.sort((a, b) => a.m - b.m); }
+    if (c) { APP.dayList.push(c); const twin = blocks.findIndex(b => b.c?.id === c.id && b.m > mNow); if (twin >= 0) blocks.splice(twin, 1); blocks.push({ m:mNow, len:till - mNow, t:c.t, d:`Free until ${fromMin(till)}. ${c.d}`, kind:"sug", c, s:fromMin(mNow), e:fromMin(till) }); blocks.sort((a, b) => a.m - b.m); }
   }
   const gone = blocks.filter(past), rest = blocks.filter(b => !past(b));
   return `<section class="day">
@@ -381,9 +381,9 @@ ACTS.export = () => {
 INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw 0; loadMode("own"); APP.state = j.state; normaliseState(APP.state); save(); go("now"); toast("Welcome back. Your data is restored."); } catch { toast("That doesn't look like a ScrollWell export."); } };
+  r.onload = () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw 0; loadMode("own"); APP.state = j.state; normaliseState(APP.state); save(); Place.reset(); go("now"); toast("Welcome back. Your data is restored."); } catch { toast("That doesn't look like a ScrollWell export."); } };
   r.readAsText(f);
 };
 ACTS["delete-all"] = () => openSheet(`<h2>Delete everything?</h2><p class="muted">Your profile, Scroll Check, paths, connections and logs will be removed from this device. This can't be undone.</p>
   <div class="btn-row">${btn("Yes, delete everything", "delete-yes", "btn-danger")}${btn("Keep my data", "close-sheet", "btn-ghost")}</div>`, { label:"Delete everything" });
-ACTS["delete-yes"] = () => { [KEY_OWN, KEY_V2, ...PERSONAS.map(p => keyFor(p.id))].forEach(k => store.del(k)); loadMode("own"); closeSheet(); go("welcome"); toast("Everything is deleted."); };
+ACTS["delete-yes"] = () => { Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).forEach(k => store.del(k)); Place.forget(); loadMode("own"); Place.reset(); closeSheet(); go("welcome"); toast("Everything is deleted."); };

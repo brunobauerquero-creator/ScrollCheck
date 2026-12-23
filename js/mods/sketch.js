@@ -3,9 +3,9 @@ export default {
   id:"sketch", title:"Sketch pad", about:"Draw what's in front of you, in ink, no erasing. The drawing becomes the sail of a boat in your place. Paper works too.",
   states:{ "Empty":{ min:10 }, "With a drawing":{ demo:true } },
   create(env, o) {
-    const { host, el } = env; host.classList.add("sk");
+    const { host, esc } = env; host.classList.add("sk");
     const IDEAS = ["The cup nearest to you", "Your other hand", "What's outside the window", "A plant, leaf by leaf", "Your shoes", "The view from where you sit", "Something in your bag"], idea = o.idea || IDEAS[new Date().getDate() % IDEAS.length], INK = ["#1F2A44", "#FF6F59", "#3E8FD0", "#F2A93B"];
-    host.innerHTML = `<p class="sk-t"><b>${idea}.</b> Look more than you draw.</p><div class="sk-sheet"><canvas aria-label="Drawing sheet" role="img"></canvas></div>
+    host.innerHTML = `<p class="sk-t"><b>${esc(idea)}.</b> Look more than you draw.</p><div class="sk-sheet"><canvas aria-label="Drawing sheet" role="img"></canvas></div>
       <div class="sk-tools" role="group" aria-label="Pens">${INK.map((c, i) => `<button data-c="${c}" style="--c:${c}" aria-pressed="${!i}" aria-label="${["Ink", "Coral", "Blue", "Yellow"][i]} pen"></button>`).join("")}<button class="linkbtn sk-new">New sheet</button></div>
       <button class="btn btn-primary sk-ok">Hoist it as a sail</button><button class="linkbtn sk-paper">I drew on paper instead</button>`;
     const cv = host.querySelector("canvas"), x = cv.getContext("2d"); let color = INK[0], strokes = [], cur = null, k = 1, S = 300;

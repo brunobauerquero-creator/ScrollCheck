@@ -73,7 +73,7 @@ const Player = (() => {
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
     await Stage.mount(host, spec.mod, o); host.querySelector("button, textarea")?.focus({ preventScroll:true });
   }
-  const slim = (c, spec, start, min) => ({ id:c.id, t:c.t, d:c.d || "", cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, start, runs:min || null, spec });
+  const slim = (c, spec, start, min) => ({ id:c.id, t:c.t, d:c.d || "", cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, where:c.where || null, start, runs:min || null, mod:spec.mod });
 
   /* the finish: hold, it lands, goodbye */
   function finish(result = {}) {
@@ -106,7 +106,7 @@ const Player = (() => {
     cur = { c:{ t:"Sleep" } }; Place.show("low"); Place.sync();
     const host = screen("bye", `<div class="pl-host" data-pl-host></div>`); Stage.mount(host, "bye", { line:`Good night${firstName() ? `, ${firstName()}` : ""}.`, sub:"Tomorrow is ready. You don't have to be.", out:"Phone out of reach, eyes closed.", quick:true, stay:"Not yet" });
   }
-  document.addEventListener("mod:clock", (e) => { if (!cur?.light || !e.detail.running) return; const real = skyNow().s, night = real > 1.1 && real < 1.9; Place.then(a => a?.clock(night ? 1.25 + e.detail.p * .5 : .957 + e.detail.p * .105)); });
+  document.addEventListener("mod:clock", (e) => { if (!cur?.light || !e.detail.running) return; const real = skyNow().s, night = real > 1.1 && real < 1.9; Place.then(a => a?.clock(night ? 1.25 + e.detail.p * .5 : e.detail.p < .85 ? .955 + e.detail.p / .85 * .05 : 1.005 + (e.detail.p - .85) / .15 * .125)); });
   document.addEventListener("mod:begin", (e) => { if (!cur) return; cur.at = e.detail.start; APP.state.doing = slim(cur.c, cur.spec, e.detail.start, e.detail.min); save(); root().classList.add("on"); });
   document.addEventListener("mod:dim", (e) => { document.body.style.setProperty("--dim", e.detail.d.toFixed(3)); Place.api?.dim(e.detail.d); });
   document.addEventListener("mod:done", (e) => {
@@ -123,7 +123,7 @@ ACTS["pl-done"] = () => Player.finish(Stage.api($("[data-pl-host]", $("#player")
 ACTS["pl-skip-hold"] = () => Player.land();
 ACTS["pl-sound"] = (el) => { const on = Stage.Sound.set(!Stage.Sound.on); el.setAttribute("aria-pressed", String(on)); el.innerHTML = icon(on ? "volume-2" : "volume-x"); if (on) Stage.Sound.soft(); };
 ACTS.do = (el) => { const c = findCand(el.dataset.v); if (!c) return; APP.lastAsk = null; closeSheet(); if (route().view !== "now") history.replaceState(null, "", location.pathname + "#/now"); render(true); Player.start(c); };
-ACTS["doing-open"] = () => { const d = APP.state.doing; if (d) Player.start(d, { spec:d.spec || playerFor(d), start:d.spec?.mod === "timer" || !d.spec ? d.start : null, min:d.runs || d.min }); };
+ACTS["doing-open"] = () => { const d = APP.state.doing; if (d) Player.start(d, !d.mod || d.mod === "timer" ? { spec:{ mod:"timer", o:{ title:d.t, min:d.min } }, start:d.start, min:d.runs || d.min } : {}); };
 ACTS["doing-stop"] = () => { APP.state.doing = null; save(); refresh(); };
 ACTS["rest-more"] = () => { APP.state.rest = null; save(); refresh(); };
 ACTS["good-night"] = () => Player.goodNight();

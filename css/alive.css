@@ -124,7 +124,7 @@ body.playing .app,body.playing .tabs{visibility:hidden}
 .tm-hint{text-align:center;font-weight:700;font-size:15px;color:var(--ink-muted)}
 .tm-during{text-align:center;color:var(--on-sky);padding-bottom:6vh;display:grid;gap:6px;transition:opacity 1200ms ease}
 .tm-during h2{font-size:30px}
-.pl-light.on .tm-during{color:#FFF6EE;text-shadow:0 1px 14px rgba(20,28,56,.55)}
+.tm-during{color:#FFF8F2!important;text-shadow:0 1px 3px rgba(20,28,56,.35),0 2px 22px rgba(20,28,56,.6)}
 .tm-until{font:600 20px/1.2 var(--f-display)}
 .tm-soft{font-weight:600}
 .tm.quiet .tm-during{opacity:.0}
@@ -151,14 +151,16 @@ body.playing .app,body.playing .tabs{visibility:hidden}
 
 /* goodbye */
 .pl-bye{grid-template-rows:minmax(0,1fr)}
-.bye{height:100%;--d:0;position:relative;display:grid;align-content:space-between;justify-items:center;text-align:center;padding:calc(13vh) 28px calc(30px + env(safe-area-inset-bottom,0px));max-width:none!important;color:var(--on-sky)}
+.bye{height:100%;--d:0;position:relative;display:grid;align-content:space-between;justify-items:center;text-align:center;padding:calc(10vh) 28px calc(30px + env(safe-area-inset-bottom,0px));max-width:none!important;color:var(--on-sky)}
 .bye::before{content:"";position:absolute;inset:0;background:#0A0F22;opacity:calc(var(--d)*.72);pointer-events:none}
-.bye-t{position:relative;display:grid;gap:8px;max-width:420px;color:color-mix(in oklab,var(--on-sky),#F7F0F5 calc(var(--d)*100%));opacity:calc(1 - var(--d)*.35);animation:byeIn 700ms var(--ease-out) both}
+.bye::after{content:"";position:absolute;inset:0 0 38%;background:linear-gradient(rgba(23,33,63,.86) 30%,rgba(23,33,63,.62) 66%,rgba(23,33,63,0));pointer-events:none;z-index:0;animation:veil 900ms ease both}
+@keyframes veil{from{opacity:0}}
+.bye-t{position:relative;display:grid;gap:8px;max-width:420px;color:#FFF8F2;z-index:1;opacity:calc(1 - var(--d)*.35);animation:byeIn 700ms var(--ease-out) both}
 @keyframes byeIn{from{opacity:0;transform:translateY(10px)}}
 .bye h2{font-size:34px;letter-spacing:-.6px}
-.bye p{font-size:18px;font-weight:600}
+.bye p{font-size:18px;font-weight:600;text-wrap:balance}
 .bye-out{margin-top:10px;font-weight:800!important}
-.bye-stay{position:relative;color:color-mix(in oklab,var(--on-sky),#F7F0F5 calc(var(--d)*100%));min-height:44px}
+.bye-stay{position:relative;z-index:1;color:#FFF8F2;min-height:44px;text-shadow:0 1px 12px rgba(20,28,56,.7)}
 .bye.gone .bye-t{opacity:.32;transition:opacity 3s ease}
 
 /* breathing */

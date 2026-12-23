@@ -38,5 +38,5 @@ async function run(s) {
   await ctx.close();
 }
 const spec = JSON.parse(readFileSync(specFile, "utf8"));
-for (let i = 0; i < spec.length; i += 5) await Promise.all(spec.slice(i, i + 5).map(s => run(s).catch(e => console.log(s.name, "FAILED", e.message.split("\n")[0]))));
+for (let i = 0; i < spec.length; i += 3) await Promise.all(spec.slice(i, i + 3).map(s => run(s).catch(e => console.log(s.name, "FAILED", e.message.split("\n")[0]))));
 await browser.close(); server.close();

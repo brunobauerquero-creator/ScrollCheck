@@ -3,7 +3,7 @@
 
 /* one quiet line about this moment; tapping it tunes the suggestions */
 function ctxLine(ctx) {
-  const w = ctx.weather, free = ctx.T === "night" ? "Past your bedtime" : ctx.cur ? `${esc(ctx.cur.t)} until ${ctx.cur.e}` : `Free until ${ctx.next && ctx.untilNext < 600 ? ctx.next.s : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
+  const w = ctx.weather, free = ctx.T === "night" ? "Past your bedtime" : ctx.cur ? `${esc(ctx.cur.t)} until ${esc(ctx.cur.e)}` : `Free until ${ctx.next && ctx.untilNext < 600 ? esc(ctx.next.s) : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
   return `<p class="ctxline">${free}<span>${w.temp}°${w.live ? "" : ` <small>(sample)</small>`}</span><span>${ctx.at < ctx.sun.rise ? `Sunrise ${hm(ctx.sun.rise)}` : `Sunset ${hm(ctx.sun.set)}`}</span></p>`;
 }
 
@@ -43,14 +43,14 @@ function nightCard(ctx) {
   return `<article class="hero-card night" data-key="night">
     <p class="hc-over">It's ${hm(ctx.at)}</p>
     <h2 class="hc-title">Your next good thing is sleep.</h2>
-    <p class="hc-d">${first ? `At ${st.user.rhythm.wake}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."}</p>
+    <p class="hc-d">${first ? `At ${esc(st.user.rhythm.wake)}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."}</p>
     <div class="hc-btns">${btn("Good night", "good-night", "btn-sun")}${btn("I can't sleep", "cant-sleep", "btn-ghost-dark")}</div>
   </article>`;
 }
 
 /* you are in the middle of something (after a reload, or when you came back early) */
 function doingCard(d) {
-  const timed = !d.spec || d.spec.mod === "timer", end = new Date(d.start + (d.runs || d.min) * 6e4), over = timed && Date.now() > +end;
+  const timed = !d.mod || d.mod === "timer", end = new Date(d.start + (d.runs || d.min) * 6e4), over = timed && Date.now() > +end;
   return `<article class="hero-card doing" data-key="doing">
     <p class="hc-over">${over ? "Welcome back" : "You're in the middle of"}</p>
     <h2 class="hc-title">${esc(d.t)}</h2>
