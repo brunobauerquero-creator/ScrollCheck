@@ -1,7 +1,7 @@
 # Progress
 
 ## Where things stand
-Round 1 is live as 4.0.0, round 2 as 4.1.0. Round 3: the films are built and placed, the trailer is next, then a third review.
+All three rounds are live, the newest as version 4.2.0. Everything in `docs/VISION.md` is live. What is left is listed under "Still weak" below.
 
 ## Decisions, one line each
 - The tag `before-alive` marks the app before this work.
@@ -47,3 +47,36 @@ The new version won on five of seven moments and overall. The old one won on pla
 | Stretching changes sides too fast, no time left shown | Twelve second swings, minutes left in words |
 | 02:30 assumes bed | "I'm awake for a reason" gives quiet ideas for five hours |
 | No cue when the phone is locked | Said plainly before the start: "If the phone locks, I can't ring" |
+
+## Fresh-eyes review 3
+Asked what the app is, from pictures alone, the reviewer wrote: "A gentle companion that meets you when you open Instagram, offers one small real thing instead, and keeps what you did on an island that never punishes you."
+
+| Finding | What happened |
+|---|---|
+| Six minutes of questions before any value | "Give me one good thing now" on the welcome. No questions, small ideas first, and the setup waits on Now |
+| Nobody says that the catcher needs a phone automation | Said at the end of the setup, with the way to do it |
+| One and a half hours were drawn as two full dots | Dots can be parts of an hour |
+| "That was your week" on a Wednesday | "The last seven days", except on Sunday and Monday |
+| The week's film drops back into "Do it" | Ends with goodbye and dark, then Now rests |
+| Boats changed colour as they grew | A real bug: the colour came from the growth. It now comes from the thing itself |
+| Nothing visibly grows after three weeks | Growth stretched over months, and houses gain a floor. The return plays it back |
+| Check is flat and long | Four steps instead of five, and the last one is the person's own island |
+| Catcher too slow the first time, "Stopped." sounds like blocking | About three seconds, two short lines |
+| "Keep it" cut off, lamp posts in front of signs, bright sheet at night, squats too fast | Fixed |
+| No London, long city list | London and Edinburgh added, "Somewhere else" comes first and uses the phone's time zone for the light |
+| "It would put a kite here" makes collecting the reason | Removed from the setup |
+
+## Tried and dropped
+- Paper folding with a stretched 3D sheet: looked broken. Replaced by three drawn folds.
+- A worry kept as a paper boat on the island: turned relief into a keepsake.
+- The yearly total as the opening of the check: honest but shaming.
+- A five second catcher every time: blocking by another name.
+- Bars for calendar events in the day's light: nobody could read them.
+- Badges, trophy count, levels, the row of day ticks, "last week" next to this week.
+- A picture of an island made of dots as the end of the check: the real one says more.
+
+## Still weak
+- Two styles live side by side: the 3D island, and flat drawings in the films, the moving figure and the breathing beach.
+- The word cards were written without a native speaker's review, above all for Hungarian, Polish, Japanese, Korean, Mandarin and Arabic.
+- An island with one kind of activity gets crowded with one kind of thing (Claire's windmills).
+- Speed, vibration, turning the phone over and voices were only tested in browsers on a computer.

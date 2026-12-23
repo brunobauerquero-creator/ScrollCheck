@@ -176,7 +176,7 @@ function checkProfile() {
   const mark = (v2, lo, hi, label) => `<div class="feel"><p>${label}</p><div class="feel-l" role="img" aria-label="${v2.toFixed(1)} on a scale from 1 to 5"><i style="left:${((v2 - 1) / 4 * 100).toFixed(0)}%"></i></div><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`;
   return `${R.example ? `<p class="note"><b>Example result.</b> Made-up answers to show how it works. <button class="linkbtn" data-act="quiz-start" data-from="check">Take the real check</button></p>` : ""}
     ${support}
-    ${concern ? "" : `<div data-mod="story" data-key="story" class="story-host" data-opts="${esc(JSON.stringify({ min:s.time, goal:path?.label || "", why }))}"></div>`}
+    ${concern ? "" : `<div data-mod="story" data-key="story" class="story-host" data-opts="${esc(JSON.stringify({ min:s.time, goal:path?.label || "", why, place:{ things:placeThings().map(({ art, ...t }) => t), sky:{ s:.3, month:now().getMonth(), cloud:.4 } } }))}"></div>`}
     <div class="card"><h2>${esc(PROFILE_SAYS[s.profile])}</h2><p class="muted">${esc(P.lede)}</p>
       ${mark(s.pull, "They let me go", "They keep me", "How strongly the apps hold you")}${mark(s.comp, "It leaves me alone", "It gets to me", "What comparing does to you")}
       <p class="small muted">From your answers on ${fmtDate(date)}. They describe a habit, not you.</p></div>
@@ -191,7 +191,7 @@ function actHTML(a, done, inPlan) {
   const tags = `<div class="am"><span class="tag">${CATS[a.cat]}</span><span class="tag fit">${effort}</span>${a.yes != null ? `<span class="tag q">${a.yes}% said Yes in our survey</span>` : ""}</div>`;
   if (!inPlan) return `<li class="act"><div><div class="at">${esc(a.title)}</div><div class="ah">${esc(a.how)}</div>${tags}
     <div class="addto"><span>Add to week</span>${[1,2,3,4].map(w => `<button data-act="plan-add" data-v="${a.id}" data-w="${w - 1}" aria-label="Add to week ${w}">${w}</button>`).join("")}</div></div></li>`;
-  const go2 = a.link === "news" ? `<button class="planlink" data-act="check-sub" data-v="news">Open today's good news</button>` : a.link === "catcher" ? `<button class="planlink" data-act="sheet-catcher">Set up the scroll catcher</button>` : "";
+  const go2 = a.link === "news" ? `<button class="planlink" data-act="check-sub" data-v="news">Open today's good news</button>` : a.link === "catcher" && !APP.state.catcherSet ? `<button class="planlink" data-act="sheet-catcher">Set up the scroll catcher</button>` : "";
   return `<li class="act ${done ? "done" : ""}"><button class="tick" data-act="plan-tick" data-v="${a.id}" aria-pressed="${done}" aria-label="Mark ${esc(a.title)} as done">${icon("check", 18)}</button>
     <div><div class="at">${esc(a.title)}</div><div class="ah">${esc(a.how)}</div>${tags}${go2}</div>
     <button class="rm" data-act="plan-rm" data-v="${a.id}" aria-label="Remove ${esc(a.title)}">${icon("x", 16)}</button></li>`;
@@ -201,9 +201,9 @@ function checkPlan() {
   if (!R || !plan) return `<div class="card"><h2 class="h3">Your plan starts with the check</h2><p class="muted">Answer 16 quick questions and get about ten small actions over four weeks.</p><div class="btn-row">${btn("Start the check", "quiz-start", "btn-primary", 'data-from="check"')}</div></div>`;
   const inPlan = new Set(plan.weeks.flat()), total = inPlan.size, done = [...inPlan].filter(id => plan.done[id]).length, wk = planWeek();
   const pool = ACTIONS.filter(x => !inPlan.has(x.id) && (!APP.pcat || APP.pcat === "all" || x.cat === APP.pcat));
-  return `<p class="muted">Small things, picked from your answers. ${done ? `You've tried ${done === total ? "all of them" : `${done} of ${total}`} so far.` : ""} This week's also show up on Now. Swap anything you like.</p>
+  return `<p class="muted">Small things, picked from your answers. This week's also show up on Now. Swap anything you like.</p>
     ${plan.weeks.map((ids, w) => `<div class="week ${w === wk ? "cur" : ""}"><div class="week-h"><h2>Week ${w + 1}: ${WEEKS[w].name}</h2><span>${w === wk ? "this week" : WEEKS[w].sub}</span></div>
-      ${ids.length ? `<ul class="acts">${ids.map(id => actHTML(ACT[id], !!plan.done[id], true)).join("")}</ul>` : `<p class="empty">Nothing this week yet. Add one from the list below.</p>`}</div>`).join("")}
+      ${ids.length ? `<ul class="acts">${[...ids].sort((a, z) => !!plan.done[a] - !!plan.done[z]).map(id => actHTML(ACT[id], !!plan.done[id], true)).join("")}</ul>` : `<p class="empty">Nothing this week yet. Add one from the list below.</p>`}</div>`).join("")}
     <div class="week pool"><div class="week-h"><h2>More actions</h2><span>${ACTIONS.length - total} to choose from</span></div>
       <div class="filt" role="group" aria-label="Filter">${[["all", "All"], ...Object.entries(CATS)].map(([k, l]) => `<button data-act="plan-cat" data-v="${k}" aria-pressed="${(APP.pcat || "all") === k}">${l}</button>`).join("")}</div>
       ${pool.length ? `<ul class="acts">${pool.map(x => actHTML(x, false, false)).join("")}</ul>` : `<p class="empty">Everything here is already in your plan.</p>`}</div>
@@ -264,10 +264,10 @@ function viewYou() {
     <div class="me"><span class="ini xl">${esc((u.name || "?")[0])}</span><div><h1>${esc(u.name || "You")}</h1><p class="muted">${[u.age, stage?.label, city?.name].filter(Boolean).map(esc).join(", ")}</p></div><button class="iconbtn" data-act="sheet-profile" aria-label="Edit profile">${icon("square-pen")}</button></div>
     <div class="card"><h2 class="h3">How satisfied are you with your life these days?</h2>
       <div data-mod="mood" data-key="mood" data-opts="${esc(JSON.stringify({ hist, v:thisLS ?? null }))}"></div>
-      <p class="small muted">Once a week is plenty. ScrollWell is about this, not about your screen time.</p>
+      <p class="small muted">Once a week is plenty. Of all the numbers, this is the one that matters here.</p>
       ${thisLS != null && thisLS <= 3 ? `<p class="note calmnote">That sounds like a hard week. Talking to someone you trust can help. Emergency anywhere in the EU: <b>112</b>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Helplines</a></p>` : ""}</div>
     <button class="weekcard" data-act="place-open"><b>${wk.length ? `${plural(wk.length, "good thing")} this week` : "This week is still open"}</b><span>${wk.length ? `${cap(and(cats))}. It's all on your island.` : "Whenever you're ready. Your island doesn't mind."}</span></button>
-    ${weekThings().length ? btn(`${icon("play", 18)}Watch the last seven days, 20 seconds`, "week-film", "btn-ghost") : ""}
+    ${weekThings().length ? btn(`${icon("play", 18)}Watch the last seven days, a short film`, "week-film", "btn-ghost") : ""}
 
     <h2 class="sec">Connections and privacy</h2>
     <div class="card"><p class="small muted">Read on this device only. Nothing is sold, nothing is posted. ${connected.length} of ${CONNECTORS.length} connected.</p>${connList()}

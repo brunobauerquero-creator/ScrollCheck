@@ -22,7 +22,7 @@ const pathDist = (x, z) => Math.min(...[PATH, PATH2].flatMap(p => p.slice(1).map
 export const KIND = { outside:"tree", social:"house", create:"kite", calm:"boat", rest:"sheep", practical:"garden", learn:"lamp", focus:"cairn", culture:"pavilion", move:"mill" };
 const LIKES = { tree:[[-6, -2.6], [-2, -5.6], [3.2, -5.4], [6.4, -3.4], [-7, .8]], house:[[-4.6, 2.2], [.9, .4], [3.7, 3.2], [-.4, -1.6]], garden:[[.4, 3.7], [2.2, 4.8], [-4, 4]], lamp:[[-1.6, 4], [1.3, 2.7], [3.6, 1.5], [5.2, .2]],
   cairn:[[6, 2.8], [4.8, 4.6], [7, 1]], pavilion:[[3.8, -1.2], [-2.6, -.8]], mill:[[-3.8, -3.4], [3.4, -3.6], [-5.6, -1]], sheep:[[2.6, .2], [4.8, -1.8], [-3, -.6], [.6, 5.4]], kite:[[-1, -3], [5, 0], [-5.6, 1.6]] };
-const ROOM = { tree:.95, house:1.95, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:1.5, sheep:.75, kite:1.9 };
+const ROOM = { tree:.95, house:1.95, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:2.2, sheep:.75, kite:1.9 };
 function layout(things) {
   const spots = Array.from({ length:640 }, (_, i) => { const r = Math.sqrt((i + .5) / 640) * 15, a = i * 2.39996; return [Math.cos(a) * r, Math.sin(a) * r]; });
   const taken = [[-1.6, 1.3, 1.6], [6.7, -1.7, 1.2], [-3.6, .1, .8], [-6.1, -3.2, .9], [-5.2, -5, .8], [-1.4, -5.8, .8], [4.6, -5.4, .9], [2.6, -5.9, .7]], out = new Map(); let boats = 0;
@@ -49,7 +49,7 @@ function layout(things) {
   });
   return out;
 }
-export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 16);
+export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 34);
 
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
   now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, peek:{ y:.115, near:.6, tilt:14 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
@@ -144,7 +144,7 @@ export default {
       const grp = new T.Group(), r = rng(hash(it.id)); let tick = null;
       const paint = (geo, color) => { const m = new T.Mesh(geo, new T.MeshLambertMaterial({ color, side:T.DoubleSide, emissive:color, emissiveIntensity:.18 })); if (it.art) { const img = new Image(); img.onload = () => { const tx = new T.CanvasTexture(img); tx.colorSpace = T.SRGBColorSpace; m.material.map = tx; m.material.color.set("#fff"); m.material.emissive.set("#000"); m.material.needsUpdate = true; kick(); }; img.src = it.art; } m.castShadow = true; return m; };
       if (sp.kind === "boat") {
-        const b = MOVERS.boat(g), k = .8 + g * .35, big = it.art ? 1.5 : 1; grp.add(mesh(b.still));
+        const b = MOVERS.boat(hash(it.id + "hull")), k = .8 + g * .35, big = it.art ? 1.5 : 1; grp.add(mesh(b.still));
         const sail = paint(cloth([[0, .68, -.95 * big], [0, .68, .02], [0, 2.1 * big, .02], [0, 2.1 * big, -.3 * big]].map(([x, y, z]) => [z, y, x])), it.art ? "#fff" : [CREAM, "#FFE1DB", "#FFF1B8"][hash(it.id) % 3]); sail.rotation.y = -Math.PI / 2 + .35; grp.add(sail);
         const jib = paint(cloth([[.12, .68, 0], [.85, .55, 0], [.12, 1.9, 0]]), [CORAL, SUN, SKY][hash(it.id) % 3]); jib.rotation.y = -Math.PI / 2; grp.add(jib);
         grp.scale.setScalar(k); grp.position.set(sp.x, 0, sp.z); grp.rotation.y = sp.ry; const ph = r() * 6;
@@ -173,7 +173,7 @@ export default {
       const put = (kind, x, z, ry, g, id, k = 1) => { const y = ground(x, z, R) - .04, r = rng(hash(id)), n0 = l.p.length; c.at(x, y, z, ry, k); l.at(x, y, z, ry, k); BUILD[kind](c, l, g, r, ctx); for (let i = n0; i < l.p.length; i += 108) lights.push(l.p[i], l.p[i + 1], l.p[i + 2]); };
       put("home", -1.6, 1.3, .12, 1, "home"); put("lighthouse", 6.7, -1.7, -.5, 1, "lh"); beam.position.y = ground(6.7, -1.7, R) + 3.38;
       { const a = Math.atan2(6.6, -2.6), r = R * wob(a) * .93; c.at(Math.cos(a) * r, -.1, Math.sin(a) * r, -.36); BUILD.jetty(c); }
-      [[-3.6, .1, .5], [-6.1, -3.2, .8], [-5.2, -5, .55], [-1.4, -5.8, .7], [4.6, -5.4, .85], [2.6, -5.9, .4]].forEach(([x, z, g], i) => put("tree", x, z, i, g, "wild" + i + (i === 2 ? "a" : "")));
+      [[-3.6, .1, .5], [-6.1, -3.2, .8], [-5.2, -5, .55], [-1.4, -5.8, .7], [4.6, -5.4, .85], [2.6, -5.9, .4]].forEach(([x, z, g], i) => put("tree", x, z, i, g * .8, "wild" + i + (i === 2 ? "a" : "")));
       { const q = rng(11); for (let i = 0; i < 46; i++) { const a = q() * 6.283, r = Math.sqrt(q()) * R * .8 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathDist(x, z) < .55 || ground(x, z, R) < .36) continue; c.at(x, ground(x, z, R), z, q() * 6, .7 + q() * .5);
         if (i % 3) c.add(cone(.05, .3, 4), "#7DB57E", { x:-.06, y:.1, rz:.3, sway:1 }).add(cone(.05, .38, 4), "#8CC48A", { y:.14, sway:1 }).add(cone(.05, .28, 4), "#7DB57E", { x:.07, y:.1, rz:-.3, sway:1 });
         else c.add(ball(.075, 1), [CREAM, SUN, "#FFB3A6"][i % 9 / 3], { y:.16, sy:.6 }).add(cyl(.012, .012, .16, 4), "#7DB57E", { y:.07 }); } } [[.9, 0], [2.2, 1], [3.9, 2], [5.4, 3], [-1.1, 4]].forEach(([a, i]) => { const r = R * wob(a) * 1.02; put("rock", Math.cos(a) * r, Math.sin(a) * r, i, 1, "rock" + i, .8); });
@@ -302,7 +302,7 @@ export default {
         fresh.grp.position.y = fresh.y + 7; aim("plant", 1250, it.id); fresh.anim = { t:-.75, from:fresh.y + 7, done, onLand };
       },
       /* time that passed while someone was away, played back once */
-      regrow(days) { if (env.reduced || !days) return; const all = st.things, N = 6; let i = 0; const at = (k) => { st.things = all.map(t => ({ ...t, days:Math.max(0, t.days - days * (1 - k)) })); fresh = null; rebuild(); }; at(0); const go = () => { i++; if (i >= N) { st.things = all; rebuild(); return; } at(i / N); env.after(260, go); }; env.after(1100, go); },
+      regrow(days) { if (env.reduced || !days) return; const all = st.things, N = 8; let i = 0; const at = (k) => { st.things = all.map(t => ({ ...t, days:Math.max(0, t.days - days * (1 - k)) })); fresh = null; rebuild(); }; at(0); const go = () => { i++; if (i >= N) { st.things = all; rebuild(); return; } at(i / N); env.after(330, go); }; env.after(1300, go); },
       settle() { const id = fresh?.id; fresh = null; rebuild(); mark(id); kick(); },
       mark:(id) => { mark(id); kick(); },
       only(ids) { const all = st.all || (st.all = st.things); st.things = ids ? all.filter(x => ids.includes(x.id)) : all; if (!ids) st.all = null; fresh = null; rebuild(); },

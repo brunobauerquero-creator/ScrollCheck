@@ -9,7 +9,7 @@ function ctxLine(ctx) {
 
 function heroCard(c, ctx, label = "Your next good thing") {
   const tip = mentorTip(c), w = THING[c.cat] || THING.outside;
-  const meta = [["clock", c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)], [CAT_IC[c.cat], CAT_LABEL[c.cat]], c.tag && ["info", c.tag]].filter(Boolean);
+  const meta = [["clock", c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)], [CAT_IC[c.cat], CAT_LABEL[c.cat]], c.tag && ["info", c.src?.some(s => ["mail", "maps", "contacts", "events", "tasks", "study", "health"].includes(s)) ? `from ${c.tag}` : c.tag]].filter(Boolean);
   const extra = [`<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why this?</button>`];
   if (c.place) extra.push(`<a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place.n + ", " + ctx.city.name)}" target="_blank" rel="noopener">Open in Maps</a>`);
   const main = c.kind === "event" ? btn(`${icon("calendar-plus", 18)}Add to my day`, "add-event", "btn-primary", `data-v="${esc(c.id)}"`)
@@ -70,7 +70,7 @@ function restCard(r) {
   const p = it && APP.state.paths.find(x => x.cur < x.steps.length && x.steps[x.cur].micro.some(m => m.t === it.t)), n = p ? microDoneCount(p) : 0;
   return `<article class="hero-card rest" data-key="rest">
     <h2 class="hc-title">${r.night ? "Still nothing needs you." : "That's enough for now."}</h2>
-    <p class="hc-d">${r.night ? "Phone down, eyes closed. Tomorrow is ready." : `You set down ${thingWord(it).a}: ${esc(it.t)}. It grows on its own.`}</p>
+    <p class="hc-d">${r.night ? "Phone down, eyes closed. Tomorrow is ready." : r.film ? "That was your film. The next part happens outside." : `You set down ${thingWord(it).a}: ${esc(it.t)}. It grows on its own.`}</p>
     ${n >= 2 ? `<p class="hc-d"><b>${plural(n, "task")} done on "${esc(p.steps[p.cur].t)}".</b> The next step is open when you want it.</p>` : ""}
     <div class="hc-links">${n >= 2 ? `<button class="linkbtn" data-act="open-path" data-v="${esc(p.id)}">Open ${esc(p.label)}</button>` : ""}<button class="linkbtn" data-act="place-open">Look at your place</button><button class="linkbtn" data-act="rest-more">I'd like one more idea</button></div>
   </article>`;
@@ -118,6 +118,7 @@ function todayCards() {
   const st = APP.state, out = [], d = now(), sunday = d.getDay() === 0 && d.getHours() >= 15 || d.getDay() === 1 && d.getHours() < 12, news = todaysNews(), seen = new Set(st.check.news?.date === ymd(now()) ? st.check.news.seen : []);
   if (sunday && weekThings().length) out.push(`<button class="weekcard" data-act="week-film"><b>Your week, twenty seconds</b><span>A short film of what you did. Then it ends.</span></button>`);
   if (!news.every(n => seen.has(n.id))) out.push(`<button class="card mini sunny" data-act="nav" data-v="check/news">${tile("newspaper", "t-white")}<span><b>Five good news stories</b><span>True ones, then it ends.</span></span>${icon("chevron-right", 18)}</button>`);
+  if (APP.mode === "own" && !st.user.name) out.unshift(`<button class="card mini" data-act="start-setup">${tile("circle-user-round", "t-coral")}<span><b>Let me get to know you</b><span>What you want to learn, your city, your rhythm. Then the ideas fit.</span></span>${icon("chevron-right", 18)}</button>`);
   if (!st.catcherSet) out.push(`<button class="card mini skyc" data-act="sheet-catcher">${tile("zap", "t-white")}<span><b>Catch me before I scroll</b><span>When you open Instagram or TikTok, I show up first. 2 minutes to set up.</span></span>${icon("chevron-right", 18)}</button>`);
   return out.length ? `<div class="minis">${out.join("")}</div>` : "";
 }
@@ -193,7 +194,7 @@ function viewCatch(appName) {
   const appLabel = APPS.find(a => a.toLowerCase() === raw.toLowerCase()) || cap(raw) || "Instagram";
   if (!APP.catch) { const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); APP.catch = { app:appLabel, first:!st.sawFeed, phase:"pull", i:0 }; st.sawFeed = true; save(); }
   const C = APP.catch, anyway = `<button class="linkbtn catch-any" data-act="catch-skip" data-v="${esc(appLabel)}">Open ${esc(appLabel)} anyway</button>`;
-  if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='${C.first ? '{"sec":4.8}' : '{"sec":1.3,"from":0.35}'}'></div><div class="catch-foot">${anyway}</div></section>`;
+  if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='${C.first ? '{"sec":3.4}' : '{"sec":1.3,"from":0.35}'}'></div><div class="catch-foot">${anyway}</div></section>`;
   const list = APP.catchList = catchIdeas(), c = list[C.i % Math.max(1, list.length)];
   if (!st.onboard.done) return `<section class="catch still"><div class="place-window" data-place data-place-window></div><article class="hero-card"><h1 class="hc-title">You opened ${esc(appLabel)}, and I got here first.</h1><p class="hc-d">Next time, I'll have something here that is better than the feed. It takes a few minutes to get to know you.</p>${btn("Make it mine", "catch-setup", "btn-primary")}<div class="hc-links center">${anyway}</div></article></section>`;
   const night = ["night", "late"].includes(getContext().T);

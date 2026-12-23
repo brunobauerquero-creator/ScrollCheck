@@ -57,7 +57,7 @@ const Player = (() => {
   const open = () => !root().hidden;
   function screen(kind, html) {
     const r = root(); if (r.hidden) { r.hidden = false; document.body.classList.add("playing"); $(".app").inert = true; $("#tabs").inert = true; }
-    const h = now().getHours(); r.className = `player pl-${kind}${h >= 21 || h < 6 ? " dark" : ""}`; const old = r.querySelector("[data-pl-host]"); if (old) Stage.unmount(old);
+    const s = skyNow().s; r.className = `player pl-${kind}${s > 1.06 && s < 1.94 ? " dark" : ""}`; const old = r.querySelector("[data-pl-host]"); if (old) Stage.unmount(old);
     r.innerHTML = html; return r.querySelector("[data-pl-host]");
   }
   function close() {
@@ -72,7 +72,7 @@ const Player = (() => {
     const spec = was?.spec || playerFor(c), light = spec.mod === "timer", o = { ...spec.o };
     cur = { c, spec, at:was?.start || Date.now(), light };
     if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else if (spec.mod === "breathe") Place.hide(); else { Place.show("peek"); Place.then(a => a?.view("peek", 900)); }
-    const host = screen(light ? "light" : `${spec.mod}${spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light || spec.mod === "call" ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
+    const host = screen(light ? "light" : `${spec.mod}${spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light || ["call", "write", "sketch"].includes(spec.mod) ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
     await Stage.mount(host, spec.mod, o); host.tabIndex = -1; host.focus({ preventScroll:true });
   }
@@ -90,7 +90,7 @@ const Player = (() => {
   /* a worry that was let go leaves nothing behind that looks like it: no hold, no keepsake, only goodbye */
   function released() {
     const l = logDone({ ...cur.c, t:"A quiet moment on paper" }, 5); APP.state.doing = null; APP.state.rest = { until:Date.now() + 45 * 6e4, id:l.id }; save(); Stage.awake(false);
-    Place.show("full"); Place.sync(); const host = screen("bye", `<div class="pl-host" data-pl-host></div>`), T = getContext().T; Stage.mount(host, "bye", { line:`You let it go for ${["evening", "late", "night"].includes(T) ? "tonight" : "now"}.`, sub:"Nothing was stored.", out:"Now put the phone down." }); back = false;
+    Place.show("full"); Place.sync(); const host = screen("bye", `<div class="pl-host" data-pl-host></div>`), T = getContext().T; Stage.mount(host, "bye", { line:`You let it go for ${["evening", "late", "night"].includes(T) ? "tonight" : "now"}.`, sub:"It doesn't need you right now.", out:"Now put the phone down." }); back = false;
   }
   function land() {
     if (!cur || cur.landed) return; const { c, result = {}, mins } = cur; cur.landed = true;
@@ -126,14 +126,14 @@ const Player = (() => {
   function week() {
     const list = weekThings(); if (!list.length) return; if (cur) close(); cur = { c:{ t:"Your week" }, film:true }; Place.hide();
     const host = screen("week", `<div class="pl-top"><button class="iconbtn" data-act="pl-stop" aria-label="Close">${icon("x")}</button><span></span><button class="iconbtn" data-act="pl-sound" aria-pressed="${Stage.Sound.on}" aria-label="Sound">${icon(Stage.Sound.on ? "volume-2" : "volume-x")}</button></div><div class="pl-host" data-pl-host></div>`);
-    Stage.mount(host, "week", { title:"Your week", month:now().getMonth(), things:placeThings(), items:list });
+    Stage.mount(host, "week", { title:[0, 1].includes(now().getDay()) ? "Your week" : "The last seven days", whole:[0, 1].includes(now().getDay()), month:now().getMonth(), things:placeThings(), items:list });
   }
   document.addEventListener("mod:clock", (e) => { if (!cur?.light || !e.detail.running) return; const real = skyNow().s, night = real > 1.1 && real < 1.9; Place.then(a => a?.clock(night ? 1.25 + e.detail.p * .5 : e.detail.p < .85 ? .955 + e.detail.p / .85 * .05 : 1.005 + (e.detail.p - .85) / .15 * .125)); });
   document.addEventListener("mod:begin", (e) => { if (!cur) return; cur.at = e.detail.start; APP.state.doing = slim(cur.c, cur.spec, e.detail.start, e.detail.min); save(); Place.api?.view("low", 1400); });
   document.addEventListener("mod:dim", (e) => { document.body.style.setProperty("--dim", e.detail.d.toFixed(3)); Place.api?.dim(e.detail.d); });
   document.addEventListener("mod:done", (e) => {
     if (!cur || !root().contains(e.target)) return; const { id, result } = e.detail;
-    if (id === "hold") return land(); if (id === "bye") return home(); if (id === "lamp") { slept(); return; } if (id === "week") return home();
+    if (id === "hold") return land(); if (id === "bye") return home(); if (id === "lamp") { slept(); return; } if (id === "week") { Place.show("full"); const h = screen("bye", `<div class="pl-host" data-pl-host></div>`); Stage.mount(h, "bye", { line:"See you out there.", sub:"", out:"Now put the phone down.", quick:true }); APP.state.rest = { until:Date.now() + 30 * 6e4, id:APP.state.place.at(-1).id, film:true }; save(); back = false; return; }
     if (id === "timer") { if (result?.early) return finish(); root().insertAdjacentHTML("beforeend", `<div class="pl-bottom">${btn("I did it", "pl-done", "btn-primary")}</div>`); return; }
     finish(result || {});
   });

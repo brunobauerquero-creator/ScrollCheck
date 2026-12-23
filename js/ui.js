@@ -76,11 +76,11 @@ function chrome(v) {
 /* ------------------------------------------------------------ sheets (bottom sheets) and toasts */
 function openSheet(html, opts = {}) {
   const el = $("#sheet");
-  el.innerHTML = `<div class="backdrop" data-act="close-sheet"></div><div class="sheet ${opts.cls || ""}" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Details")}">
+  el.innerHTML = `<div class="backdrop" data-act="close-sheet"></div><div class="sheet ${opts.cls || ""}" tabindex="-1" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Details")}">
     <div class="grab" aria-hidden="true"></div><button class="sheet-x" data-act="close-sheet" aria-label="Close">${icon("x", 20)}</button>${html}</div>`;
   el.classList.remove("closing"); clearTimeout(sheetTimer); el.hidden = false; document.body.classList.add("sheet-open"); Stage.sync(el);
   APP.sheet = opts.name || true;
-  setTimeout(() => (el.querySelector("[autofocus]") || el.querySelector(".sheet button:not(.sheet-x), .sheet input"))?.focus({ preventScroll:true }), 60);
+  setTimeout(() => (el.querySelector("[autofocus]") || el.querySelector(".sheet"))?.focus({ preventScroll:true }), 60);
 }
 let sheetTimer = 0;
 function closeSheet() {

@@ -560,3 +560,22 @@ body[data-view="setup"] .app,body[data-view="quiz"] .app{padding-bottom:0}
 .pchip,.segc button,.smile,.filt button,.ideas button,.cx,.askchips button{min-height:42px}
 .backlink{min-height:44px}
 body.sky-dark[data-view="now"],body.sky-dark[data-view="place"],body.sky-dark[data-view="welcome"],body.sky-dark[data-view="catch"],body.sky-dark[data-view="setup"],body.sky-dark[data-view="quiz"]{background:#1B2C5C}
+
+/* ---------------------------------------------------------- after review 3 */
+.pl-host:focus,.sheet:focus{outline:none}
+.tabs{background:#fff}
+.wr-in{height:100%;grid-template-rows:minmax(0,1fr) auto auto}
+.wr-paper{background-image:none!important;grid-template-rows:auto auto minmax(90px,1fr);min-height:0;max-height:430px}
+.wr-paper:not(:has(.wr-dots)){grid-template-rows:auto minmax(90px,1fr)}
+.wr-paper textarea{height:100%;line-height:1.5}
+.pl-write .pl-host{padding-bottom:env(safe-area-inset-bottom,0px)}
+.act.done{opacity:.72}.act.done .at{text-decoration:none!important}
+.st-world{position:absolute;inset:0;opacity:0;transition:opacity 900ms ease;pointer-events:none}
+.st-world.on{opacity:1}
+.st-world::before{content:"";position:absolute;inset:0 0 auto;height:18%;z-index:1;background:linear-gradient(var(--blush),transparent)}
+.st-world::after{content:"";position:absolute;inset:auto 0 0;height:34%;background:linear-gradient(transparent,var(--blush) 90%)}
+.futurecard img{object-position:50% 30%}
+.welcome .hero-card .btn+.btn{margin-top:-2px}
+.dark .pl-top .iconbtn{color:#1F2A44}
+.sky-mid .now .hello,.sky-mid .catch-hi,.sky-mid .fin-t,.sky-mid .hold-l,.sky-mid .placev-top h1{text-shadow:0 0 12px rgba(255,240,235,.75),0 0 3px rgba(255,240,235,.6)}
+.sky-mid.sky-dark .now .hello,.sky-mid.sky-dark .catch-hi,.sky-mid.sky-dark .fin-t,.sky-mid.sky-dark .hold-l,.sky-mid.sky-dark .placev-top h1{text-shadow:0 0 12px rgba(23,33,63,.7),0 1px 3px rgba(23,33,63,.5)}

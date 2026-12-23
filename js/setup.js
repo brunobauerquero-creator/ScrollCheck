@@ -11,8 +11,9 @@ function viewWelcome() {
     <div class="now-side"><article class="hero-card">
       <p class="hc-d big-d">Tell me who you want to become. Whenever you reach for your phone, I have the next good thing ready.</p>
       ${st.migrated ? `<p class="note">${icon("circle-check", 16)} Welcome back. Your Scroll Check result from ${esc(fmtDate(st.check.result.date))} is still here.</p>` : ""}
-      ${btn(resume ? "Continue setting up" : "Make it mine", "start-setup")}
-      <p class="small muted center">About 6 minutes. Everything stays on this device.</p></article>
+      ${btn("Give me one good thing now", "quick-start")}
+      ${btn(resume ? "Continue setting up" : "Make it mine first, about 6 minutes", "start-setup", "btn-ghost")}
+      <p class="small muted center">No account. Everything stays on this device.</p></article>
     <div class="shore">
       <h2 class="sec">This small island becomes yours</h2>
       <p class="muted">Each good thing you do puts something on it that stays: a tree for a walk, a house with the light on for a call. It grows with time, not with visits. So the best thing you can do for it is put the phone down.</p>
@@ -24,6 +25,8 @@ function viewWelcome() {
     </div></div>
   </section>`;
 }
+/* no questions first: something good right away, the rest whenever there is time */
+ACTS["quick-start"] = () => { if (APP.mode !== "own") loadMode("own"); const st = APP.state; st.onboard.done = true; st.user.city ||= "other"; st.user.stage ||= "work"; save(); go("now"); };
 ACTS["start-setup"] = () => { if (APP.mode !== "own") loadMode("own"); go(`setup/${APP.state.onboard.step || 0}`); };
 
 /* ------------------------------------------------------------ onboarding */
@@ -78,8 +81,8 @@ const SETUP_VIEWS = {
   stage:(u) => `<h1 class="sq">What does your week mostly look like?</h1><p class="muted">So I know when you have time, and what kind of help fits.</p>
     <div class="cards1">${LIFE_STAGES.map(s => `<button class="opt big" data-act="pick-stage" data-v="${s.id}" aria-pressed="${u.stage === s.id}">${tile(s.ic, u.stage === s.id ? "t-coral" : "t-sky")}<span><b>${s.label}</b><span>${s.sub}</span></span></button>`).join("")}</div>`,
   city:(u) => `<h1 class="sq">Where do you live?</h1><p class="muted">For real sunrise and sunset times, the weather and places near you.</p>
-    <div class="chips">${Object.entries(CITIES).map(([k, c]) => chip(c.name, u.city === k, "pick-city", k, "map-pin")).join("")}</div>
-    ${u.city ? `<p class="note">${icon("sunset", 16)}<span>In ${esc(CITIES[u.city].name)} the sun sets at <b>${hm(sunLocal(now(), CITIES[u.city]).set)}</b> today. That's the light on your island up there.</span></p>` : ""}`,
+    <div class="chips">${Object.entries(CITIES).sort(([a], [z]) => (z === "other") - (a === "other")).map(([k, c]) => chip(k === "other" ? "Somewhere else" : c.name, u.city === k, "pick-city", k, "map-pin")).join("")}</div>
+    ${u.city ? `<p class="note">${icon("sunset", 16)}<span>${u.city === "other" ? "Going by your time zone," : `In ${esc(CITIES[u.city].name)}`} the sun sets at ${u.city === "other" ? "about " : ""}<b>${hm(sunLocal(now(), CITIES[u.city]).set)}</b> today. That's the light on your island up there.</span></p>` : ""}`,
   check:(u, st) => st.check.result ? checkMini(st) : `<span class="tile t-coral xl">${icon("heart-pulse")}</span>
     <h1 class="sq">First, how is scrolling treating you?</h1>
     <p class="muted">The Scroll Check: 16 quick taps, about 3 minutes. Built on our survey of young Europeans. You get one of four profiles, and I learn which moments to look out for.</p>
@@ -202,9 +205,9 @@ function viewBuild(st) {
     <div class="w-sky"><h1>This is yours${u.name ? `,<br>${esc(u.name)}` : ""}.</h1></div>
     <div class="place-window" data-place data-place-window></div>
     <div class="now-side"><article class="hero-card">
-      <p class="hc-d big-d">It's small on purpose. ${first ? `Your first step could be this: ${esc(first.t.charAt(0).toLowerCase() + first.t.slice(1))}. It would put ${esc((THING[st.paths[0].cat] || THING.outside).a)} here.` : "Every good thing you do puts something here that stays."}</p>
+      <p class="hc-d big-d">It's small on purpose. ${first ? `Your first step could be this: ${esc(first.t.charAt(0).toLowerCase() + first.t.slice(1))}.` : "Every good thing you do puts something here that stays."}</p>
       ${btn("Show me what to do now", "setup-finish")}
-      <details class="rules"><summary>What I set up for you</summary><ul class="reasons">${sum.map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${esc(t)}</span></li>`).join("")}</ul></details></article></div></section>`;
+      <details class="rules"><summary>What I set up, and what I can't do alone</summary><ul class="reasons">${sum.map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${esc(t)}</span></li>`).join("")}</ul><p class="small">To step in when you open Instagram, I need two minutes in your phone's own settings. No app can do that for you.</p>${btn("Show me how", "sheet-catcher", "btn-ghost")}</details></article></div></section>`;
 }
 ACTS["setup-finish"] = () => { const st = APP.state; st.onboard.done = true; st.onboard.step = 0; syncPaths(); save(); go("now"); };
 

@@ -39,7 +39,7 @@ const roof = (w, h, d) => { const g = new CylinderGeometry(1, 1, 1, 3, 1); g.rot
 /* ------------------------------------------------------------ things that stand still (c = clay, l = lights that glow at night) */
 export const BUILD = {
   tree(c, l, g, r, ctx) {
-    const pal = FOLIAGE[ctx.season], k = .62 + g * .6, col = pal[Math.floor(r() * pal.length)], kind = Math.floor(r() * 3);
+    const pal = FOLIAGE[ctx.season], k = .52 + g * .86, col = pal[Math.floor(r() * pal.length)], kind = Math.floor(r() * 3);
     const h = 1.5 * k;
     c.add(cyl(.08 * k, .13 * k, h, 7), DARKWOOD, { y:h / 2 });
     if (kind === 0) [[.78, 0], [.6, .55], [.4, 1.02]].forEach(([q, y]) => c.add(cone(q * k, .95 * k, 9), col, { y:h * .75 + (y + .3) * k, sway:.5 + y, ry:r() * 3 }));
@@ -48,7 +48,7 @@ export const BUILD = {
     if (ctx.season === "winter" && ctx.snow) c.add(ball(.42 * k), "#FFFFFF", { y:h + (kind === 2 ? 1.45 : .95) * k, sy:.42, sway:.8 });
   },
   house(c, l, g, r) {
-    const wall = [CREAM, "#FFE4DC", "#E4F3FB", "#FFF0C2"][Math.floor(r() * 4)], rc = [CORAL, "#3E6FA3", "#F2A93B", CORAL][Math.floor(r() * 4)], k = .72 + g * .2, two = g > .45;
+    const wall = [CREAM, "#FFE4DC", "#E4F3FB", "#FFF0C2"][Math.floor(r() * 4)], rc = [CORAL, "#3E6FA3", "#F2A93B", CORAL][Math.floor(r() * 4)], k = .64 + g * .33, two = g > .4;
     const h = two ? 1.5 : .95;
     c.add(box(1.25 * k, h * k, 1.05 * k), wall, { y:h * k / 2 }).add(roof(1.62 * k, .72 * k, 1.28 * k), rc, { y:h * k + .23 * k });
     c.add(box(.28 * k, .5 * k, .06), INK, { x:-.28 * k, y:.25 * k, z:.53 * k });
@@ -68,7 +68,7 @@ export const BUILD = {
     }
   },
   lamp(c, l, g) {
-    const h = 1.15 + g * .55;
+    const h = .95 + g * .85;
     c.add(cyl(.045, .07, h, 7), INK, { y:h / 2 }).add(cyl(.16, .2, .1, 8), INK, { y:.05 }).add(cone(.24, .2, 8), INK, { y:h + .36 });
     l.add(ball(.17, 1), "#fff", { y:h + .16 });
   },
@@ -118,13 +118,13 @@ export const BUILD = {
 
 /* ------------------------------------------------------------ things that move on their own: each returns meshes' geometry in parts */
 export const MOVERS = {
-  boat(g, sail = CREAM) {
+  boat(tone, sail = CREAM) {
     const hull = new Clay(), pts = [[0, 0], [.34, .02], [.5, .22], [.56, .42], [.5, .42], [0, .34]].map(p => new Vector2(...p));
-    hull.add(new LatheGeometry(pts, 16), [CORAL, "#3E6FA3", SUN][Math.floor(g * 97) % 3], { sz:1.9 }).add(cyl(.04, .05, 2, 6), DARKWOOD, { y:1.2, z:.1 }).add(box(.05, .05, 1.1), DARKWOOD, { y:.62, z:-.3 });
+    hull.add(new LatheGeometry(pts, 16), [CORAL, "#3E6FA3", SUN][tone % 3], { sz:1.9 }).add(cyl(.04, .05, 2, 6), DARKWOOD, { y:1.2, z:.1 }).add(box(.05, .05, 1.1), DARKWOOD, { y:.62, z:-.3 });
     return { still:hull, sail };
   },
   mill(g) {
-    const k = .68 + g * .22, tower = new Clay(), blades = new Clay();
+    const k = .6 + g * .34, tower = new Clay(), blades = new Clay();
     tower.add(cyl(.34 * k, .56 * k, 1.8 * k, 12), CREAM, { y:.9 * k }).add(cone(.46 * k, .5 * k, 12), SKY, { y:2.05 * k }).add(box(.24, .44, .08), INK, { y:.24, z:.52 * k });
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; blades.add(box(.07, 1.12 * k, .05), DARKWOOD, { x:Math.sin(a) * .56 * k, y:Math.cos(a) * .56 * k, rz:-a }); blades.add(box(.3, .8 * k, .03), i % 2 ? CORAL : SUN, { x:Math.sin(a) * .7 * k + Math.cos(a) * .15, y:Math.cos(a) * .7 * k - Math.sin(a) * .15, rz:-a }); }
     blades.add(ball(.1, 1), INK);

@@ -60,7 +60,7 @@ const Place = (() => {
   const forget = () => { store.del(KEY); host().style.background = ""; };
   return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
 })();
-document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); });
+document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); document.body.classList.toggle("sky-mid", e.detail.lum > .1 && e.detail.lum < .36); });
 
 /* a thing remembers what you did */
 function memory(it) {

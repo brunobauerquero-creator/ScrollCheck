@@ -1,15 +1,15 @@
-/* The catcher: a feed rushes past, loses its pull in about five seconds and stops. What is left is quiet.
+/* The catcher: a feed rushes past, loses its pull in a few seconds and stops. What is left is quiet.
    No real posts, no logos: just the shape and the speed of it. A tap ends it at once. */
 const TONES = [["#FF9C8B", "#FF6F59", "#FFD9A8"], ["#7FCDF3", "#3E8FD0", "#FFF1B8"], ["#FEC601", "#F2A93B", "#FF8C6B"], ["#9FA8E8", "#5C6BC0", "#FFB3A6"], ["#8ED9C1", "#3D9A86", "#FEE08A"], ["#FFB3C7", "#E8708F", "#FFE4DC"]];
 export default {
-  id:"feed", title:"The pull runs out", about:"A feed at full speed that slows down, loses its colour and stops. Five seconds the very first time, about one second after that.",
-  states:{ "The first time":{ sec:4.8 }, "Every time after":{ sec:1.3, from:.35 }, "Almost stopped":{ sec:4.8, from:3.6 } },
+  id:"feed", title:"The pull runs out", about:"A feed at full speed that slows down, loses its colour and stops. A good three seconds the very first time, about one second after that.",
+  states:{ "The first time":{ sec:3.4 }, "Every time after":{ sec:1.3, from:.35 }, "Almost stopped":{ sec:3.4, from:2.5 } },
   create(env, o) {
-    const { host, el } = env, cv = el("canvas", "fd-c"), word = el("p", "fd-w"), len = o.sec || 4.8; cv.setAttribute("aria-hidden", "true"); host.classList.add("fd"); host.append(cv, word);
+    const { host, el } = env, cv = el("canvas", "fd-c"), word = el("p", "fd-w"), len = o.sec || 3.4; cv.setAttribute("aria-hidden", "true"); host.classList.add("fd"); host.append(cv, word);
     const x = cv.getContext("2d"); let W = 1, H = 1, k = 1, t = o.from || 0, over = false; const GAP = 22;
     const far = () => (H * .62 + GAP) * 15.5;                                        // how far it travels in all: always ends with one post in the middle
     const pos = (q) => { q = Math.min(1, q); return far() * (1 - Math.pow(1 - q, 3.1)); };
-    const say = [[0, "This is the feed."], [.36, "Slowing it down."], [.74, "Stopped."]];
+    const say = [[0, "This is the feed."], [.36, "Slowing it down."]];
     env.onResize(({ w, h }) => { W = w; H = h; k = Math.min(devicePixelRatio || 1, 2); cv.width = w * k; cv.height = h * k; draw(0); });
     const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
     const drain = (hex, d) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], g = 226 + (c[0] * .3 + c[1] * .59 + c[2] * .11 - 160) * .16; return `rgb(${c.map((v, i) => Math.round(v + ([g + 6, g - 4, g + 4][i] - v) * d)).join()})`; };
@@ -31,7 +31,7 @@ export default {
       for (let s = sm - 1; s >= 0; s--) for (let i = first; i < first + 4; i++) { const y = (H - h) / 2 + i * step - p + step * .0 + s * v * .011; if (y > H || y + h < 0) continue; post(i, y, w, h, d, sm === 1 ? 1 : s ? .16 : .72); }
       const m = say.filter(a => q >= a[0]).pop()[1]; if (word.textContent !== m) { word.textContent = m; if (!env.reduced) word.animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:"ease-out" }); }
     }
-    function stop() { if (over) return; over = true; t = len; draw(0); env.buzz(16); env.after(env.reduced ? 700 : 420, () => env.done({})); }
+    function stop() { if (over) return; over = true; t = len; draw(0); env.buzz(16); env.after(env.reduced ? 700 : 260, () => env.done({})); }
     env.on(host, "click", stop);
     return { start() { if (env.reduced) { t = len; draw(0); env.say("The feed has stopped."); stop(); return; } let was = pos(t / len); env.loop((dt) => { if (over) return; t += dt; const p = pos(t / len); draw(dt ? (p - was) / dt : 0); was = p; if (t >= len) stop(); }, 60); } };
   },

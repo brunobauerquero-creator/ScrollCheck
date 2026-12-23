@@ -10,7 +10,7 @@ export default {
     const { host, el, esc } = env, items = o.items.slice(-5), more = o.items.length - items.length, still = env.reduced || !can3D(); host.classList.add("wk");
     const pin = el("div", "wk-place"), cap = el("div", "wk-cap"); host.append(pin, cap); cap.setAttribute("aria-live", "polite");
     const say = (a, b) => { cap.innerHTML = `<h2>${esc(a)}</h2>${b ? `<p>${esc(b)}</p>` : ""}`; if (!env.reduced) cap.animate([{ opacity:0, transform:"translateY(8px)" }, { opacity:1, transform:"none" }], { duration:420, easing:"cubic-bezier(.23,1,.32,1)" }); };
-    const last = () => [items.length + more === 1 ? "One good thing. It counts." : `${items.length + more} good things.`, "That was your week. See you out there."];
+    const last = () => [items.length + more === 1 ? "One good thing. It counts." : `${items.length + more} good things.`, o.whole === false ? "That's the last seven days." : "That was your week."];
     function list() { cap.classList.add("list"); cap.innerHTML = `<h2>${esc(o.title)}</h2><ul>${items.map(i => `<li><b>${esc(i.day)}</b> ${esc(i.t)}</li>`).join("")}</ul><p>${last().join(" ")}</p><button class="btn btn-primary">See you out there</button>`; env.on(cap.querySelector("button"), "click", () => env.done({})); }
     if (still) return { start:list };
     const ids = new Set(items.map(i => i.id)), base = o.things.filter(t => !ids.has(t.id)); env.onClean(() => Stage.unmount(pin));
@@ -20,7 +20,7 @@ export default {
       const N = items.length; let from = 0, to = 0, k = 0; env.loop((dt) => { if (k < 1) { k = Math.min(1, k + dt / 2.2); a.clock(sun(from + (to - from) * k)); } }, 12);
       items.forEach((it, i) => env.after(2300 + i * STEP, () => { from = to; to = (i + 1) / N * .9; k = 0; a.settle(); a.mark(null); a.plant({ id:it.id, cat:it.cat, t:it.t, days:it.days, ...(it.kind ? { kind:it.kind } : {}), ...(it.art ? { art:it.art } : {}) }, null, () => { env.sound.land(); env.buzz(12); }); env.after(500, () => say(it.day, it.t)); }));
       env.after(2300 + N * STEP, () => { from = to; to = 1; k = 0; a.settle(); a.mark(null); a.view("full", 1900); say(...last()); env.sound.soft(); });
-      env.after(2300 + N * STEP + 4200, () => env.done({}));
+      env.after(2300 + N * STEP + 3400, () => env.done({}));
     } };
   },
 };

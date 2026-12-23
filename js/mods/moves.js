@@ -16,8 +16,8 @@ const SETS = {
     { n:"Reach for your feet", c:"It doesn't matter how far you get.", s:40, per:11, a:SIT, b:{ ...SIT, t:44, h:56, ua:[74, 72], la:[84, 82] } },
     { n:"Rest here", c:"Forehead down, arms long. Breathe into your back.", s:44, per:8, a:CHILD, b:{ ...CHILD, t:98, bend:-7 } } ] },
   strong:{ name:"Three rounds", rounds:3, rest:14, moves:[
-    { n:"Squats", c:"Weight in your heels. Chest proud.", s:32, per:2.7, a:ST, b:SQUAT },
-    { n:"Push-ups", c:"On your knees is just as good.", s:28, per:2.6, a:PLANK, b:LOW },
+    { n:"Squats", c:"Weight in your heels. Chest proud.", s:36, per:4.2, a:ST, b:SQUAT },
+    { n:"Push-ups", c:"On your knees is just as good.", s:32, per:4.4, a:PLANK, b:LOW },
     { n:"Plank", c:"One straight line. Keep breathing.", s:28, per:5, a:PLANK, b:{ ...PLANK, t:63, h:66 } } ] },
   flow:{ name:"A slow round of yoga", rounds:3, moves:[
     { n:"Stand tall", c:"Breathe in, arms up.", s:9, per:9, a:{ ...ST }, b:{ ...ST, ua:[172, 178], la:[176, 180], h:-8 }, once:true }, { n:"Fold", c:"Breathe out, all the way down.", s:9, per:9, a:{ ...ST, t:20, ua:[120, 118], la:[120, 118] }, b:FOLD, once:true },
@@ -62,7 +62,7 @@ export default {
     }
     const mixP = (a, b, k) => { if (!a || a.front !== b.front) return b; const o2 = { ...b }; for (const n of ["t", "h", "ua", "la", "ul", "ll", "bend", "x", "y"]) o2[n] = mix(a[n], b[n], k); return o2; };
     let lastP = null;
-    const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = q > 90 ? `${Math.round(q / 60)} minutes left` : q > 45 ? "One minute left" : "Nearly done"; if (left.textContent !== n) left.textContent = n; };
+    const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = `${Math.max(1, Math.ceil(list[i].s - clock))} seconds${q > 90 ? `, ${Math.round(q / 60)} minutes in all` : ""}`; if (left.textContent !== n) left.textContent = n; };
     const label = () => { const m = list[i]; h2.textContent = m.n; p.textContent = m.c; host.querySelector(".mv-skip").textContent = m.rest ? "Skip the rest" : "Skip this one"; };
     function next() {
       bars[i].style.transform = "scaleX(1)"; prev = lastP; blend = 0; i++; clock = 0;

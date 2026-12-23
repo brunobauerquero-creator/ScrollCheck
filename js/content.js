@@ -170,7 +170,12 @@ const CITIES = {
     { n:"St Stephen's Green", k:"park", walk:12 }, { n:"Phoenix Park", k:"park", walk:35 }, { n:"The Grand Canal", k:"water", walk:5 }, { n:"Central Library", k:"library", walk:18 }] },
   athens:{ name:"Athens", tz:"Europe/Athens", lat:37.98, lon:23.73, lang:"Greek", hood:"Exarchia", places:[
     { n:"The National Garden", k:"park", walk:15 }, { n:"Lycabettus Hill", k:"view", walk:25 }, { n:"Philopappos Hill", k:"view", walk:25 }, { n:"National Library of Greece", k:"library", walk:10 }] },
-  other:{ name:"Another city", lat:48.5, lon:9.0, lang:"", hood:"your area", places:[
+  london:{ name:"London", tz:"Europe/London", lat:51.51, lon:-0.13, lang:"English", hood:"Camden", places:[
+    { n:"Hampstead Heath", k:"park", walk:18 }, { n:"Primrose Hill", k:"view", walk:15 }, { n:"Regent's Canal", k:"water", walk:10 }, { n:"The British Library", k:"library", walk:16 }] },
+  edinburgh:{ name:"Edinburgh", tz:"Europe/London", lat:55.95, lon:-3.19, lang:"English", hood:"Leith", places:[
+    { n:"The Meadows", k:"park", walk:12 }, { n:"Calton Hill", k:"view", walk:15 }, { n:"The Water of Leith", k:"water", walk:12 }, { n:"The Central Library", k:"library", walk:14 }] },
+  // anywhere else: the sun comes from the phone's own time zone, close enough for the light, and nothing is asked
+  other:{ name:"Another city", lat:48.5, lon:-Math.max(new Date(2026, 0, 1).getTimezoneOffset(), new Date(2026, 6, 1).getTimezoneOffset()) / 4, lang:"", hood:"your area", places:[
     { n:"the nearest park", k:"park", walk:10 }, { n:"a high spot with a view", k:"view", walk:20 }, { n:"the riverside or a lake", k:"water", walk:15 }, { n:"the city library", k:"library", walk:15 }] },
 };
 

@@ -30,7 +30,7 @@ Every living part can be opened alone, in all its states, in the gallery at [`/l
 
 ## Real, and simulated
 
-**Real:** the Scroll Check and plan, paths, the suggestion engine, sunrise and sunset for 22 European cities, live weather (Open-Meteo, no account), calendar file import (.ics, read on the device), calendar export, the scroll catcher link, everything you do and the island it builds, offline use and installing to the home screen.
+**Real:** the Scroll Check and plan, paths, the suggestion engine, sunrise and sunset for 24 European cities (elsewhere estimated from the time zone), live weather (Open-Meteo, no account), calendar file import (.ics, read on the device), calendar export, the scroll catcher link, everything you do and the island it builds, offline use and installing to the home screen.
 
 **Simulated:** the AI agent is rule-based, and the app connections (Google Calendar, Gmail, Maps, Moodle, Strava and others) use realistic sample data. Each one is modelled as an MCP connector with read-only tools, shown under You, Under the hood.
 

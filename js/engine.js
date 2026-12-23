@@ -500,7 +500,7 @@ function getContext(at = now(), opts = {}) {
   const ctx = {
     at, T, awake, evs, cur, next, free, untilNext, untilSleep, city, sun, weather, health, shortSleep,
     dark:at < sun.rise || at > sun.set,
-    minutes:opts.minutes ?? st.ctx.minutes ?? (cur ? 5 : clamp(free, 5, 120)),
+    minutes:opts.minutes ?? st.ctx.minutes ?? (cur ? 5 : clamp(free, 5, APP.mode === "own" && !u.name ? 12 : 120)), // before we know each other: something small
     energy:opts.energy ?? st.ctx.energy ?? clamp(baseE - (shortSleep ? 1 : 0), 1, 3),
     where:opts.where ?? st.ctx.where ?? (["early","late","night"].includes(T) ? "home" : "any"),
     ask:opts.ask || null, planning:!!opts.planning, exclude:opts.exclude || new Set(),
@@ -575,6 +575,7 @@ function candidates(ctx) {
       if (pl.k === "library") return add({ id:"place:" + i, kind:"place", place:pl, t:`Focus session at ${pl.n}`, d:`About ${pl.walk} minutes away. Phone in your bag, one task, one hour.`, cat:"focus", min:60, e:2, where:"out", ic:"library",
         tod:["morning","afternoon"], src:["maps"], tag:"Google Maps", why:["A quiet place near you"], tools:[`google-maps.places_nearby("library") → ${pl.n}, ${pl.walk} min walk`] });
       const sunset = (pl.k === "view" || pl.k === "water") && minsToSet > pl.walk && minsToSet < 90;
+      if (!sunset && minsToSet > 0 && minsToSet < pl.walk * 2 + 5) return; // you would walk home in the dark
       add({ id:"place:" + i, kind:"place", place:pl, t:sunset ? `Sunset at ${pl.n}` : `Walk to ${pl.n}`, d:sunset ? `Sunset is at ${hm(ctx.sun.set)}, and it's about ${pl.walk} minutes on foot. ${minsToSet - pl.walk > 12 ? `Leave by ${fromMin(ctx.sun.set.getHours() * 60 + ctx.sun.set.getMinutes() - pl.walk - 5)} and you have time to sit down.` : "If you go now, you'll just catch it."}` : `About ${pl.walk} minutes on foot. Go without a plan, come back calmer.`,
         cat:"outside", min:sunset ? clamp(Math.round((minsToSet + 10) / 5) * 5, pl.walk + 10, 100) : pl.walk * 2 + 10, e:sunset ? 1 : 2, where:"out", ic:sunset ? "sunset" : "map-pin", v:["outside","adventure","calm"], tod:["morning","midday","afternoon","evening"], dayOnly:!sunset, golden:sunset,
         src:["maps"], tag:"Google Maps", urg:sunset ? 18 : 0, why:[sunset ? `Golden hour: sunset at ${hm(ctx.sun.set)}` : "A place near you"], tools:[`google-maps.places_nearby("${pl.k}") → ${pl.n}, ${pl.walk} min walk`] });
