@@ -48,7 +48,7 @@ function viewPath(id) {
   return `<section class="pathv">
     <button class="backlink" data-act="nav" data-v="paths">${icon("chevron-left", 18)}All paths</button>
     <div class="row">${tile(p.ic, "t-sky", "lg")}<div><h1>${esc(p.label)}</h1><p class="muted">${esc(p.goal)}</p></div></div>
-    ${st.user.future.y5 && ["language","job","tech","travel","study","business"].includes(p.arch) ? `<p class="note">${icon("compass", 16)} Part of your 5-year picture: ${esc(st.user.future.y5)}</p>` : ""}
+    ${st.user.future.y5 && FUTURE_ARCH.includes(p.arch) ? `<p class="note">${icon("compass", 16)} Part of your 5-year picture: ${esc(st.user.future.y5)}</p>` : ""}
     ${trail(p)}
     ${done ? `<div class="card done-card">${tile("trophy", "t-sun", "lg")}<h2>You walked the whole path.</h2><p class="muted">Pick a new goal, or go deeper on this one.</p>${btn("Add a new path", "sheet-addpath")}</div>` : `
     <div class="card stepnow">
@@ -95,7 +95,7 @@ ACTS["edit-setup"] = (el) => { APP.editing = true; APP.editReturn = route().view
 ACTS["sheet-addpath"] = () => {
   const taken = new Set(APP.state.paths.map(p => p.id));
   openSheet(`<h2>Add a path</h2><p class="muted small">Pick one, or type any goal in your own words.</p>
-    <form class="addrow" data-form="addpath-custom"><label class="sr" for="in-ap">Your own goal</label><input id="in-ap" class="field" name="g" placeholder="e.g. learn to make pasta, run 10 km" maxlength="60" autocomplete="off" autofocus><button class="btn btn-ink" type="submit">${icon("plus", 18)}Add</button></form>
+    <form class="addrow" data-form="addpath-custom"><label class="sr" for="in-ap">Your own goal</label><div class="say"><input id="in-ap" class="field" name="g" placeholder="e.g. learn to make pasta, run 10 km" maxlength="60" autocomplete="off" autofocus>${Voice.button("in-ap")}</div><button class="btn btn-ink" type="submit">${icon("plus", 18)}Add</button></form>
     ${ICATS.map(c => `<p class="lbl">${icon(c.ic, 16)} ${c.label}</p><div class="chips">${INTERESTS.filter(i => i.cat === c.id && !taken.has(i.id)).map(i => `<button class="pick" data-act="addpath" data-v="${i.id}">${icon(i.ic, 16)}${esc(i.label)}</button>`).join("")}</div>`).join("")}`, { label:"Add a path", cls:"tall" });
 };
 function addPathFrom(it) {
@@ -293,6 +293,7 @@ function viewYou() {
     <h2 class="sec">Your data</h2>
     <div class="card"><p class="small muted">Everything lives in this browser. Take it with you, or delete it.</p>
       <div class="btn-row two">${btn(`${icon("download", 18)}Export`, "export", "btn-ghost")}<label class="btn btn-ghost filebtn">${icon("upload", 18)}Import<input type="file" accept="application/json,.json" data-change="import"></label></div>
+      ${Voice.canWrite() && Voice.canKeep() ? `<p class="lbl">When I speak instead of typing</p>${seg([["write", "Write it down"], ["keep", "Keep my voice"]], st.voice ?? "", "voice-set")}` : ""}
       ${btn(`${icon("trash-2", 18)}Delete everything`, "delete-all", "btn-quiet")}</div>
 
     <h2 class="sec">For demos</h2>
@@ -382,18 +383,19 @@ ACTS["sheet-hood"] = () => {
 };
 
 /* data */
-ACTS.export = () => {
-  const blob = new Blob([JSON.stringify({ app:"ScrollWell", v:3, exported:new Date().toISOString(), mode:APP.mode, state:APP.state }, null, 2)], { type:"application/json" });
+ACTS.export = async () => {
+  const ids = (APP.state.place || []).flatMap(p => (p.voice || []).map(x => x.id)), voices = ids.length ? await Clips.pack(ids).catch(() => ({})) : {};
+  const blob = new Blob([JSON.stringify({ app:"ScrollWell", v:3, exported:new Date().toISOString(), mode:APP.mode, state:APP.state, voices }, null, 2)], { type:"application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `scrollwell-${ymd(now())}.json`; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Here is everything, as one file.");
 };
 INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything
-    go("now"); toast("Welcome back. Your data is restored."); } catch { toast("That doesn't look like a ScrollWell export."); } };
+  r.onload = async () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything
+    go("now"); toast("Welcome back. Your data is restored."); await Clips.unpack(j.voices).catch(() => toast("Everything is back except your recordings.")); } catch { toast("That doesn't look like a ScrollWell export."); } };
   r.readAsText(f);
 };
 ACTS["delete-all"] = () => openSheet(`<h2>Delete everything?</h2><p class="muted">Your profile, Scroll Check, paths, connections and logs will be removed from this device. This can't be undone.</p>
   <div class="btn-row">${btn("Yes, delete everything", "delete-yes", "btn-danger")}${btn("Keep my data", "close-sheet", "btn-ghost")}</div>`, { label:"Delete everything" });
-ACTS["delete-yes"] = () => { Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).forEach(k => store.del(k)); Place.forget(); loadMode("own"); Place.reset(); closeSheet(); go("welcome"); toast("Everything is deleted."); };
+ACTS["delete-yes"] = () => { Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).forEach(k => store.del(k)); Clips.clear().catch(() => {}); Place.forget(); loadMode("own"); Place.reset(); closeSheet(); go("welcome"); toast("Everything is deleted."); };

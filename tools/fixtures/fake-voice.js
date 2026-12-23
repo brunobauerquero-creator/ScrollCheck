@@ -1,0 +1,5 @@
+/* For checks only: stands in for the browser's speech recognition. A check speaks with __sr.say([...]). */
+class FakeSR { constructor(){ window.__sr = this; } static async available(){ return window.__local ? "available" : "unavailable"; } start(){ window.__starts = (window.__starts||0)+1; if (window.__deny) { setTimeout(()=>{ this.onerror?.({ error:window.__deny }); this.onend?.(); }, 30); return; } } stop(){ setTimeout(()=>this.onend?.(), 20); } abort(){ this.onend?.(); } say(parts, final){ this.onresult?.({ results:parts.map(t => Object.assign([{ transcript:t }], { isFinal:final })) }); } }
+Object.defineProperty(FakeSR.prototype, "processLocally", { value:false, writable:true }); window.SpeechRecognition = window.webkitSpeechRecognition = FakeSR;
+/* a tone from the page itself instead of any microphone */
+Object.defineProperty(navigator, "mediaDevices", { configurable:true, value:{ async getUserMedia(){ if (window.__noMic) throw Object.assign(new Error("no"), { name:"NotAllowedError" }); const a = new AudioContext(), o = a.createOscillator(), d = a.createMediaStreamDestination(); o.frequency.value = 220; o.connect(d); o.start(); return d.stream; } } });

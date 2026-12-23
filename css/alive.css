@@ -603,6 +603,70 @@ body.sky-dark[data-view="now"],body.sky-dark[data-view="place"],body.sky-dark[da
 .mv-sound{display:block;font-size:14px;min-height:44px;margin:0 auto}
 .br-late:has(.br-world) .br-ui p{text-shadow:0 1px 14px rgba(16,24,52,.65)}
 
+/* ---------------------------------------------------------- the deck: ideas to swipe through, each one opens */
+.deck{min-width:0;margin-inline:-16px}
+.deck-run{display:flex;gap:12px;align-items:flex-start;overflow:auto hidden;scroll-snap-type:x mandatory;scroll-padding-inline:16px;padding:0 16px 10px;scrollbar-width:none;overscroll-behavior-x:contain}
+.deck-run::-webkit-scrollbar{display:none}
+.deck-run>.idea{flex:0 0 calc(100% - 26px);scroll-snap-align:start;scroll-snap-stop:always}
+.deck-nav{display:flex;align-items:center;justify-content:center;gap:14px;padding:0 16px 4px}
+.deck-nav .iconbtn{background:rgba(255,255,255,.9);width:44px;height:44px;box-shadow:none}
+.deck-nav .iconbtn:disabled{opacity:.45}
+.deck-dots{display:flex;gap:7px;align-items:center}
+.deck-dots i{width:8px;height:8px;border-radius:99px;background:rgba(255,255,255,.62);transition:width 200ms var(--ease-out),background-color 200ms ease}
+.deck-dots i.on{width:22px;background:#fff}
+.hero-card.idea{gap:0;align-content:start;scroll-margin:80px 16px 104px}
+.idea-top{display:grid;gap:7px;cursor:pointer;-webkit-user-select:none;user-select:none}
+.idea-for{display:flex;flex-wrap:wrap;gap:6px;height:27px;overflow:hidden}
+.idea-for>span:not(.sr){display:inline-flex;align-items:center;gap:6px;background:var(--sky-soft);border-radius:99px;padding:4px 11px 4px 9px;font-size:13.5px;font-weight:800;line-height:1.25;color:var(--ink)}
+.idea .hc-title{font-size:27px}
+.idea-lead{font-size:16.5px;line-height:1.36;font-weight:600}
+.idea .hc-btns{margin-top:14px}
+.idea-more .ic{transition:transform 220ms var(--ease-out);transform:rotate(90deg)}
+.open .idea-more .ic{transform:rotate(-90deg)}
+.idea>.hc-links{margin-top:4px}
+.idea-from{font-weight:700}
+@media (max-height:720px){.now .place-window{height:clamp(104px,calc(100dvh - 520px),200px)}.hero-card.idea{padding:16px 18px 14px}.idea .hc-title{font-size:24px}.idea .hc-btns{margin-top:10px}.idea-top{gap:5px}}
+.idea-fold{display:grid;grid-template-rows:0fr;transition:grid-template-rows 280ms var(--ease-out)}
+.idea-fold>div{overflow:hidden;min-height:0;opacity:0;transition:opacity 200ms ease}
+.open>.idea-fold{grid-template-rows:1fr}.open>.idea-fold>div{opacity:1}
+.idea-fold .hc-d{padding-top:16px}
+.idea-fold h3{font:600 17px/1.3 var(--f-display);margin-top:14px}
+.gains,.goals{list-style:none;margin:6px 0 0;padding:0;display:grid;gap:8px}
+.gains li{display:flex;gap:10px;align-items:flex-start;font-size:16px;line-height:1.4}
+.gains .ic{flex:none;margin-top:2px;color:var(--sky-ink)}
+.goals li{display:flex;gap:12px;align-items:center}
+.goals li>span:last-child{min-width:0}.goals b{display:block;font-weight:800;font-size:15.5px;line-height:1.3}
+.goals span>span{display:block;font-size:14.5px;line-height:1.35;color:var(--ink-muted)}
+.idea-fold .tipbox{margin-top:14px}.idea-fold .hc-links{margin-top:8px}
+@media (min-width:960px){.deck{margin-inline:0}.deck-run{padding-inline:0;scroll-padding-inline:0}.deck-run>.idea{flex-basis:calc(100% - 28px)}}
+@media (prefers-reduced-motion:reduce){.idea-fold,.idea-fold>div,.idea-more .ic,.deck-dots i{transition:none}}
+
+/* ---------------------------------------------------------- speaking instead of typing */
+.mic{width:44px;height:44px;border:0;border-radius:50%;background:var(--sky-soft);color:var(--ink);display:inline-grid;place-items:center;flex:none;transition:transform 140ms var(--ease-out)}
+.mic:active{transform:scale(.96)}
+.mic.wide{width:auto;display:inline-flex;align-items:center;gap:8px;padding:0 18px 0 14px;border-radius:99px;font-weight:800;font-size:15px}
+.mic.on{background:var(--sun)}
+.askbar .mic{background:var(--sky-soft)}
+.say{position:relative;flex:1;min-width:0;width:100%}
+.say .field{padding-right:56px}.say .mic{position:absolute;right:5px;bottom:5px;width:40px;height:40px}
+.say textarea.field{display:block}
+.wr-voice{display:flex;flex-wrap:wrap;gap:8px;align-items:center}
+.clip{display:inline-flex;align-items:center;background:var(--blush);border-radius:99px}
+.clip button{border:0;background:none;min-height:44px;min-width:40px;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:0 14px;font-weight:800;font-size:15px;color:var(--ink);border-radius:99px}
+.clip button+button{padding:0 10px 0 0}
+.clip button.on{background:var(--sun)}
+.clips{display:flex;flex-wrap:wrap;gap:8px}
+#voicebar{position:fixed;left:50%;transform:translateX(-50%);bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:25;width:min(calc(100% - 24px),460px);background:#1F2A44;color:#F7F0F5;border-radius:26px;padding:12px 12px 12px 18px;display:flex;align-items:center;gap:14px;box-shadow:0 12px 30px -8px rgba(20,28,56,.6);animation:barIn 240ms var(--ease-out)}
+#voicebar p{flex:1;min-width:0;line-height:1.3;font-size:14px}#voicebar b{display:block;font-size:15px}
+#voicebar .linkbtn{color:#9ED8F5;font-size:15px;min-height:44px}
+#voicebar .btn{min-height:44px;padding:0 20px;width:auto}
+.vb-w{display:flex;align-items:center;gap:3px;height:28px;--level:.35}
+.vb-w i{width:4px;height:100%;border-radius:9px;background:var(--sun);transform:scaleY(.25);animation:vbw 1.1s ease-in-out infinite alternate}
+.vb-w i:nth-child(2){animation-delay:-.5s}.vb-w i:nth-child(3){animation-delay:-.9s}.vb-w i:nth-child(4){animation-delay:-.25s}.vb-w i:nth-child(5){animation-delay:-.7s}
+@keyframes vbw{to{transform:scaleY(calc(.3 + var(--level)*.7))}}
+@keyframes barIn{from{transform:translate(-50%,16px);opacity:0}}
+@media (prefers-reduced-motion:reduce){#voicebar,.vb-w i{animation:none}.vb-w i{transform:scaleY(calc(.3 + var(--level)*.7))}}
+
 /* ---------------------------------------------------------- the look editor */
 body[data-view="look"]{background:#8FD3F6}body[data-view="look"]::before,body[data-view="look"] .bar{display:none}
 body[data-view="look"] main{padding:0}body[data-view="look"] .app{padding-bottom:0;max-width:none}

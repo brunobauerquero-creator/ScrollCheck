@@ -47,7 +47,7 @@ function render(fromNav = false) {
   const html = (views[v] || viewNow)();
   const changed = v !== lastView || fromNav;
   paint(v, html, changed);
-  if (changed) window.scrollTo({ top:0 });
+  if (changed) { window.scrollTo({ top:0 }); Voice.quit(); }
   lastView = v;
 }
 function paint(v, html, enter = true) {
@@ -111,7 +111,7 @@ document.addEventListener("input", (e) => { const el = e.target.closest("[data-i
 document.addEventListener("change", (e) => { const el = e.target.closest("[data-change]"); if (el && INS[el.dataset.change]) INS[el.dataset.change](el, e); });
 document.addEventListener("submit", (e) => { const f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); FORMS[f.dataset.form]?.(f, e); } });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
+  if (e.key === "Escape") { if (Voice.on) Voice.quit(); else if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
   // "return" on the phone keyboard puts it away, so the button underneath can be reached
   if (e.key === "Enter" && e.target.matches?.("input") && !e.target.form && !e.isComposing) e.target.blur();
   if (!Player.open() && QUIZKEYS(e)) e.preventDefault();

@@ -14,6 +14,8 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 |---|---|
 | Your place | One small 3D island that is yours, in your city's real daylight and weather. Every good thing you do puts something lasting on it. It grows with time, not with visits, and nothing on it ever withers |
 | Now | The next good thing for this moment: free time, energy, place, weather, daylight, your paths, promises, deadlines and events. "Why this?" shows the reasons. After you finish something, the app rests |
+| Ideas | Five cards to swipe through: four that fit this moment, then "nothing at all". Each opens to show what you get and which of your own goals it serves. The deck has an end and does not start over |
+| Speaking | Wherever you write, you can speak: turned into words by the browser, or kept as a recording on this device. It asks first and listens only after a tap |
 | Players | "Do it" opens help with the thing itself: breathing with the tide, someone to move with, words out loud, a beat with chord shapes, a sketch pad, a sheet of paper, the first line of a hard call, or phone-down mode where the sun sets over exactly your time |
 | Your figure | The person who moves with you can look like you: skin, build, hair, headscarf, beard, glasses, clothes. Optional, in You. The setup never asks, and nothing is guessed from your name, age or city |
 | The finish | Press and hold, it lands on your island, the app says goodbye and goes dark |
@@ -68,6 +70,8 @@ js/modules.js         the list of living parts
 js/mods/              the living parts, loaded when needed (world.js is the 3D place)
 js/place.js           what is on your island and the light it stands in
 js/edges.js           gives the iPhone the right colour for its bars
+js/pitch.js           what each action gives you, and which goal it serves
+js/voice.js           speaking instead of typing, and the recordings on this device
 js/do.js              which player helps with what, the finish, the goodbye
 js/ui.js, now.js, setup.js, views.js, boot.js   screens and navigation
 lab/                  the gallery

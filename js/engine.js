@@ -30,7 +30,7 @@ function isoWeek(d) {
 }
 
 /* ------------------------------------------------------------ app runtime */
-const APP = { mode:"own", state:null, demoTime:null, sheet:null, lastAsk:null, agentLog:[] };
+const APP = { mode:"own", state:null, demoTime:null, sheet:null, lastAsk:null, agentLog:[], deck:null, deckI:0, deckOpen:null, deckNew:false };
 
 /* The clock: real by default; demos and tests can pin a time of day with ?time=HH:MM or the demo tools. */
 function now() {
@@ -56,7 +56,7 @@ function blankState() {
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
-    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false };
+    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false, voice:null, voiceOk:false, voiceLang:null };
 }
 
 /* People who used the first Scroll Check on this device keep their result and plan. */
@@ -108,8 +108,9 @@ function tidyState(s, b) {
   s.ics = Array.isArray(obj(s.ics).events) ? { name:str(s.ics.name, 40), events:arr(s.ics.events).filter(e => date(e.start) && date(e.end)).map(e => ({ t:str(e.t, 80), w:str(e.w, 80), start:e.start, end:e.end, rrule:str(e.rrule) })) } : null;
   s.added = arr(s.added).filter(a => day(a.date) && time(a.s) && time(a.e)).map(a => ({ date:a.date, s:a.s, e:a.e, t:str(a.t, 80), w:str(a.w, 80) }));
   s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ id:str(l.id, 120), cid:str(l.cid, 120), t:str(l.t), cat:l.cat, min:num(l.min), at:l.at, date:day(l.date, ymd(new Date(l.at))), src:str(l.src, 20), path:str(l.path, 60) || null, golden:!!l.golden }));
-  if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
+  if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(arr(p.voice).some(Clips.valid) ? { voice:arr(p.voice).filter(Clips.valid).slice(0, 6).map(v => ({ id:v.id, sec:v.sec })) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
   s.skips = Object.fromEntries(Object.entries(obj(s.skips)).filter(([k]) => day(k)).map(([k, v]) => [k, strs(v, 120)])); s.catches = Object.fromEntries(Object.entries(obj(s.catches)).filter(([k, v]) => day(k) && Number.isFinite(v)));
+  s.voice = ["write", "keep"].includes(s.voice) ? s.voice : null; s.voiceOk = s.voiceOk === true; s.voiceLang = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(s.voiceLang || "") ? s.voiceLang : null;
   s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && Number.isFinite(x.v) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:x.v }));
   const x = obj(s.ctx); s.ctx = { minutes:Number.isFinite(x.minutes) ? x.minutes : null, energy:Number.isFinite(x.energy) ? x.energy : null, where:["home", "any", "commute", "out"].includes(x.where) ? x.where : null };
   const d = obj(s.doing); s.doing = Number.isFinite(d.start) && CATS_OK.includes(d.cat) ? { id:str(d.id, 120), t:str(d.t), d:str(d.d, 300), cat:d.cat, min:num(d.min, 10), ic:pic(d.ic), kind:str(d.kind, 20), path:str(d.path, 60) || null, planId:ACT[d.planId] ? d.planId : null, golden:!!d.golden, where:str(d.where, 10) || null, start:d.start, runs:Number.isFinite(d.runs) ? d.runs : null, mod:str(d.mod, 20) || null } : null;
@@ -524,6 +525,7 @@ const doneToday = (id) => APP.state.log.some(l => l.date === ymd(now()) && (l.ci
 const skippedToday = (id) => (APP.state.skips[ymd(now())] || []).includes(id);
 const mentorName = (id) => MENTORS.find(m => m.id === id)?.name || id;
 
+const FAMILY = /^(mum|mom|mama|mother|dad|papa|father|grand\w*|gran|nan|oma|opa|aunt\w*|uncle|sister|brother|cousin)\b/i;
 function candidates(ctx) {
   const st = APP.state, u = st.user, out = [], data = sampleData(), day = ctx.at.getDay();
   const add = (c) => out.push(Object.assign({ e:1, where:"any", tod:null, v:[], src:[], why:[], tools:[], urg:0 }, c));
@@ -558,7 +560,7 @@ function candidates(ctx) {
     const src = kindSource("mail");
     data.mail.forEach((m, i) => {
       const when = m.ago === 1 ? "yesterday" : `${m.ago} days ago`;
-      if (m.k === "call") add({ id:"mail:" + i, kind:"mail", t:`Call ${m.who} back`, d:`${cap(when)} you wrote: "${m.quote}"`, cat:"social", min:15, e:1, ic:"phone-call", v:["family","friends"],
+      if (m.k === "call") add({ id:"mail:" + i, kind:"mail", t:`Call ${m.who} back`, d:`${cap(when)} you wrote: "${m.quote}"`, cat:"social", min:15, e:1, ic:"phone-call", v:[FAMILY.test(m.who) ? "family" : "friends"],
         tod:["midday","afternoon","evening"], src:["mail"], tag:src.name, urg:6 + m.ago * 2, why:["A promise you made"], tools:[`${src.mcp?.server || "mail"}.search_threads("call you") → 1 open promise to ${m.who}`] });
       else add({ id:"mail:" + i, kind:"mail", t:m.k === "send" ? `Send ${m.who} ${m.about}` : `Reply to ${m.who}`, d:m.k === "send" ? `You said you would, ${when}. Done in ten minutes.` : `About ${m.about}. A short answer is enough.`,
         cat:"practical", min:10, e:1, ic:"send", tod:["morning","midday","afternoon"], src:["mail"], tag:src.name, urg:4 + m.ago * 2, why:["Something you owe someone"], tools:[`${src.mcp?.server || "mail"}.search_threads("unanswered") → ${m.who}`] });
@@ -630,7 +632,7 @@ function scoreCand(c, ctx) {
   if (c.kind === "path") s += 22;
   if (c.kind === "plan") s += 8;
   if (c.src.includes("mentor")) s += 8;
-  const vm = VALUES.filter(v => u.more.includes(v.id) && (v.cats.includes(c.cat) || (c.v || []).includes(v.id)));
+  const vm = VALUES.filter(v => u.more.includes(v.id) && (c.cat === "social" && c.v?.length ? c.v.includes(v.id) : v.cats.includes(c.cat) || (c.v || []).includes(v.id))); // Mum is family, not "time with friends"
   if (vm.length) { s += 14; why.push(`You want ${vm[0].why}`); }
   const trig = st.check.result?.answers?.TRIGGER;
   if (trig && TRIG_CATS[trig]?.includes(c.cat)) { s += 10; why.push(TRIG_WHY[trig]); }

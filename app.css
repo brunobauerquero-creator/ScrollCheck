@@ -313,11 +313,6 @@ input[type=range]::-moz-range-thumb{width:24px;height:24px;border-radius:50%;bac
 .askbar button{width:44px;height:44px;border:0;border-radius:50%;background:var(--coral);display:grid;place-items:center;flex:none}
 .askchips{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;margin:-6px -16px 0;padding:2px 16px}
 .askchips button{flex:none;border:2px solid var(--blush-deep);background:transparent;border-radius:999px;padding:5px 12px;font-size:13.5px;font-weight:800;min-height:36px;white-space:nowrap}
-.alts{display:grid;gap:8px}
-.alt{display:flex;align-items:center;gap:12px;background:var(--surface);border:0;border-radius:var(--r-md);padding:10px 12px;box-shadow:var(--pop);text-align:left;width:100%}
-.alt>span:nth-child(2){flex:1;min-width:0;display:grid}
-.alt b{font:600 16px/1.25 var(--f-display)}
-.alt span span{font-size:13px;color:var(--ink-muted);font-weight:700}
 .minis{display:grid;gap:10px}
 .card.mini{display:flex;align-items:center;gap:12px;text-align:left;border:0;width:100%;padding:14px}
 .card.mini>span:nth-child(2){flex:1;min-width:0;display:grid;gap:2px}
@@ -560,7 +555,7 @@ body.no-tabs .toast{bottom:calc(24px + env(safe-area-inset-bottom,0px))}
 @media (hover:hover) and (pointer:fine){
   .pick:hover,.filt button:hover,.askchips button:hover,.addto button:hover{border-color:var(--ink-muted)}
   .btn-ghost:hover{box-shadow:inset 0 0 0 2px var(--ink-muted)}
-  .alt:hover,.persona:hover,.card.mini:hover,.catch-opt:hover,.conn:hover{transform:translateY(-1px)}
+  .persona:hover,.card.mini:hover,.catch-opt:hover,.conn:hover{transform:translateY(-1px)}
   .rm:hover,.li:hover{background:var(--blush)}
 }
 @media (min-width:700px){ .hello h1{font-size:38px} }

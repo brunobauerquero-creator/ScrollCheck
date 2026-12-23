@@ -92,7 +92,7 @@ const SETUP_VIEWS = {
     <p class="privacy">${icon("shield-check", 18)} Only your own answers. No ranking against anyone.</p>`,
   future:(u) => `<h1 class="sq">Picture your life in 5, 10 and 20 years.</h1><p class="muted">Rough is fine. I'll turn it into steps you can start today. Tap an idea to borrow it.</p>
     ${["y5","y10","y20"].map((k, n) => `<label class="lbl" for="in-${k}">In ${[5, 10, 20][n]} years</label>
-      <textarea id="in-${k}" class="field" rows="2" data-in="future" data-k="${k}" maxlength="140" placeholder="${["Where, doing what, with whom?","What would make you proud?","What matters most by then?"][n]}">${esc(u.future[k])}</textarea>
+      <div class="say"><textarea id="in-${k}" class="field" rows="2" data-in="future" data-k="${k}" maxlength="140" placeholder="${["Where, doing what, with whom?","What would make you proud?","What matters most by then?"][n]}">${esc(u.future[k])}</textarea>${Voice.button(`in-${k}`)}</div>
       <div class="ideas">${FUTURE_IDEAS[k].slice(0, 4).map(t => `<button data-act="idea" data-k="${k}" data-v="${esc(t)}">${icon("plus", 14)}${esc(t)}</button>`).join("")}</div>`).join("")}`,
   learn:(u) => {
     const sel = [...u.interests.map(interestById).filter(Boolean), ...u.customInterests];
@@ -100,7 +100,7 @@ const SETUP_VIEWS = {
     return `<h1 class="sq">What do you want to learn, do or get better at?</h1><p class="muted">Anything. Each one becomes a path of small steps. Pick up to five.</p>
       ${sel.length ? `<div class="picked">${sel.map(i => `<button class="pchip" data-act="toggle-interest" data-v="${esc(i.id)}" aria-label="Remove ${esc(i.label)}">${icon(i.ic, 16)}${esc(i.label)}${icon("x", 14)}</button>`).join("")}</div>` : ""}
       <form class="addrow" data-form="custom-interest"><label class="sr" for="in-ci">Add your own</label>
-        <input id="in-ci" class="field" name="ci" placeholder="Or type your own: learn to sail, get a job in Berlin…" maxlength="60" autocomplete="off">
+        <div class="say"><input id="in-ci" class="field" name="ci" placeholder="Or your own: learn to sail, get a job in Berlin…" maxlength="60" autocomplete="off">${Voice.button("in-ci")}</div>
         <button class="btn btn-ink" type="submit">${icon("plus", 18)}Add</button></form>
       <div class="filt" role="group" aria-label="Categories">${[["all","All"], ...ICATS.map(c => [c.id, c.label])].map(([k, l]) => `<button data-act="icat" data-v="${k}" aria-pressed="${SETUP_UI.icat === k}">${l}</button>`).join("")}</div>
       <div class="chips">${list.map(i => chip(i.label, u.interests.includes(i.id), "toggle-interest", i.id, i.ic)).join("")}</div>`;

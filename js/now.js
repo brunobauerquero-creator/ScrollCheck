@@ -7,25 +7,66 @@ function ctxLine(ctx) {
   return `<p class="ctxline">${free}<span>${w.temp}°${w.live ? "" : ` <small>(sample)</small>`}</span><span>${ctx.at < ctx.sun.rise ? `Sunrise ${hm(ctx.sun.rise)}` : `Sunset ${hm(ctx.sun.set)}`}</span></p>`;
 }
 
-function heroCard(c, ctx, label = "Your next good thing") {
-  const tip = mentorTip(c), w = THING[c.cat] || THING.outside;
-  const meta = [["clock", c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)], [CAT_IC[c.cat], CAT_LABEL[c.cat]], c.tag && ["info", c.src?.some(s => ["mail", "maps", "contacts", "events", "tasks", "study", "health"].includes(s)) ? `from ${c.tag}` : c.tag]].filter(Boolean);
-  const extra = [`<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why this?</button>`];
-  if (c.place) extra.push(`<a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place.n + ", " + ctx.city.name)}" target="_blank" rel="noopener">Open in Maps</a>`);
-  const main = c.kind === "event" ? btn(`${icon("calendar-plus", 18)}Add to my day`, "add-event", "btn-primary", `data-v="${esc(c.id)}"`)
-    : c.link === "news" ? btn(`${icon("newspaper", 18)}Read today's five`, "nav", "btn-primary", 'data-v="check/news"')
-    : c.link === "catcher" ? btn(`${icon("zap", 18)}Set it up`, "sheet-catcher", "btn-primary")
-    : btn("Do it", "do", "btn-primary", `data-v="${esc(c.id)}"`);
-  return `<article class="hero-card" data-key="hero:${esc(c.id)}">
-    <p class="hc-over">${label}</p>
-    <h2 class="hc-title">${esc(c.t)}</h2>
-    <p class="hc-d">${esc(c.d)}</p>
-    <div class="hc-btns">${main}${btn("Something else", "other", "btn-ghost", `data-v="${esc(c.id)}"`)}</div>
-    <p class="hc-meta">${meta.map(([i, m]) => `<span>${icon(i, 15)}${esc(m)}</span>`).join("")}</p>
-    ${tip ? `<p class="tipbox">${icon("lightbulb", 16)}<span>${esc(tip)}</span></p>` : ""}
-    <div class="hc-links">${extra.join("")}</div>
+/* one idea on a card. Closed: what it is for, what it is, the best thing about it, and "Do it". Open: everything you get and which goals it serves.
+   The buttons stay where they are, so opening a card never moves what the thumb is about to press. */
+function ideaCard(c, ctx, o = {}) {
+  const tip = mentorTip(c), gains = gainsOf(c, ctx), goals = servesOf(c), open = APP.deckOpen === c.id, H = o.h || "h2", fold = `fold-${hashStr(c.id).toString(36)}`;
+  const from = c.tag && c.kind !== "path" ? (c.src?.some(s => ["mail", "maps", "contacts", "events", "tasks", "study", "health"].includes(s)) ? `from ${c.tag}` : c.tag) : "";
+  const meta = [["clock", c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)], [CAT_IC[c.cat], CAT_LABEL[c.cat]]];
+  const links = [c.kind !== "off" && `<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why right now?</button>`, c.place && `<a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place.n + ", " + ctx.city.name)}" target="_blank" rel="noopener">Open in Maps</a>`].filter(Boolean);
+  const main = o.main || (c.kind === "event" ? btn(`${icon("calendar-plus", 18)}Add to my day`, "add-event", "btn-primary", `data-v="${esc(c.id)}"`)
+    : c.link === "news" ? btn("Read today's five", "nav", "btn-primary", 'data-v="check/news"')
+    : c.link === "catcher" ? btn("Set it up", "sheet-catcher", "btn-primary")
+    : btn("Do it", "do", "btn-primary", `data-v="${esc(c.id)}"`));
+  return `<article class="hero-card idea ${open ? "open" : ""}" data-key="hero:${esc(c.id)}">
+    <div class="idea-top" data-act="idea-flip" data-v="${esc(c.id)}">
+      <p class="idea-for"><span class="sr">Good for </span>${goals.slice(0, 2).map(g => `<span>${icon(g.ic, 15)}${esc(g.t)}</span>`).join("")}</p>
+      <${H} class="hc-title">${esc(c.t)}</${H}>
+      <p class="idea-lead">${esc(gains[0])}</p>
+      <p class="hc-meta">${meta.map(([i, m]) => `<span>${icon(i, 15)}${esc(m)}</span>`).join("")}</p>
+    </div>
+    <div class="hc-btns">${main}${btn(`<span>${open ? "Less" : "More"}</span>${icon("chevron-right", 18)}`, "idea-flip", "btn-ghost idea-more", `data-v="${esc(c.id)}" aria-expanded="${open}" aria-controls="${fold}" aria-label="${open ? "Less" : "More"} about: ${esc(c.t)}"`)}</div>
+    ${o.links ? `<div class="hc-links center">${o.links}</div>` : ""}
+    <div class="idea-fold" id="${fold}" ${open ? "" : "inert"}><div>
+      <p class="hc-d">${esc(c.d)}${from ? ` <span class="idea-from">${esc(cap(from))}.</span>` : ""}</p>
+      <h3>You also get</h3><ul class="gains">${gains.slice(1).map(g => `<li>${icon("check", 18)}<span>${esc(g)}</span></li>`).join("")}</ul>
+      <h3>What it's good for</h3><ul class="goals">${goals.map(g => `<li>${tile(g.ic, "t-sky", "sm")}<span><b>${esc(g.t)}</b>${g.d ? `<span>${esc(g.d)}</span>` : ""}</span></li>`).join("")}</ul>
+      ${tip ? `<p class="tipbox">${icon("lightbulb", 16)}<span>${esc(tip)}</span></p>` : ""}
+      ${links.length ? `<div class="hc-links">${links.join("")}</div>` : ""}
+    </div></div>
   </article>`;
 }
+
+/* the deck: four ideas that fit right now, then "nothing at all". It has an end, it does not start over, and it does not reshuffle while you look */
+function deckList(ctx) {
+  const st = APP.state, day = ymd(now()), key = [APP.mode, day, ctx.T, APP.lastAsk?.text, JSON.stringify(st.ctx), st.log.length, (st.skips[day] || []).length].join("|"), touched = APP.deckI > 0 || APP.deckOpen, old = APP.deck;
+  if (old?.key === key && (touched || old.wet === ctx.weather.wet)) { const all = suggest(ctx, 99), keep = old.ids.map(id => all.find(c => c.id === id)); if (keep.every(Boolean)) return keep; }
+  const list = suggest(ctx, 4); APP.deck = { key, wet:ctx.weather.wet, ids:list.map(c => c.id) }; APP.deckI = 0; APP.deckOpen = null; APP.deckNew = true; return list;
+}
+function deckView(cards, ctx) {
+  const n = cards.length, i = Math.min(APP.deckI, n - 1);
+  return `<section class="deck" data-key="deck" aria-label="Ideas for right now">
+    <div class="deck-run">${cards.map(c => ideaCard(c, ctx)).join("")}</div>
+    <div class="deck-nav"><button class="iconbtn" data-act="deck-go" data-v="-1" aria-label="Previous idea" ${i ? "" : "disabled"}>${icon("chevron-left")}</button><p class="deck-dots" aria-live="polite"><span class="sr">Idea ${i + 1} of ${n}: ${esc(cards[i].t)}</span>${cards.map((_, j) => `<i class="${j === i ? "on" : ""}"></i>`).join("")}</p><button class="iconbtn" data-act="deck-go" data-v="1" aria-label="Next idea" ${i < n - 1 ? "" : "disabled"}>${icon("chevron-right")}</button></div>
+  </section>`;
+}
+const deckRun = () => $(".deck-run"), deckStep = (r) => r.children.length > 1 ? r.children[1].offsetLeft - r.children[0].offsetLeft : r.clientWidth;
+/* swiping is the browser's own scrolling; this only notices where it came to rest */
+let deckTimer = 0;
+document.addEventListener("scroll", (e) => {
+  const r = e.target; if (!r.classList?.contains("deck-run")) return;
+  const i = Math.max(0, Math.min(r.children.length - 1, Math.round(r.scrollLeft / deckStep(r) + (r.scrollLeft + r.clientWidth >= r.scrollWidth - 2 ? .5 : 0))));
+  clearTimeout(deckTimer); if (i === APP.deckI) return;
+  deckTimer = setTimeout(() => { APP.deckI = i; if (APP.deckOpen && APP.list[i]?.id !== APP.deckOpen) APP.deckOpen = null; refresh(); }, 90);
+}, { capture:true, passive:true });
+ACTS["deck-go"] = (el) => { const r = deckRun(); if (r) r.scrollTo({ left:(APP.deckI + +el.dataset.v) * deckStep(r), behavior:Stage.reduced ? "auto" : "smooth" }); };
+ACTS["idea-flip"] = (el) => {
+  const id = el.dataset.v, open = APP.deckOpen !== id; APP.deckOpen = open ? id : null; refresh();
+  if (open) setTimeout(() => $(".idea.open")?.scrollIntoView({ block:"nearest", inline:"nearest", behavior:Stage.reduced ? "auto" : "smooth" }), Stage.reduced ? 0 : 290);
+};
+/* choosing a later card means the ones before it didn't fit: they step back for today. Choosing rest says nothing about them */
+function passedOver(id) { const st = APP.state, day = ymd(now()), at = APP.deck?.ids.indexOf(id) ?? -1; if (at > 0) { st.skips[day] = [...new Set([...(st.skips[day] || []), ...APP.deck.ids.slice(0, at)])]; Object.keys(st.skips).filter(k => k !== day).forEach(k => delete st.skips[k]); save(); } }
+AFTER.now = () => { const r = deckRun(); if (r && (APP.deckNew || $("#main").classList.contains("enter"))) r.scrollLeft = APP.deckI * deckStep(r); APP.deckNew = false; };
 function mentorTip(c) {
   const u = APP.state.user;
   if (c.src?.includes("mentor") || c.kind === "sleep" || c.kind === "event") return "";
@@ -91,13 +132,12 @@ function viewNow() {
   if (APP.lastAsk) {
     const r = APP.lastAsk.parsed;
     const actx = getContext(now(), { ask:r, minutes:r.minutes ?? undefined, energy:r.energy ?? undefined, where:r.where ?? undefined });
-    APP.ctx = actx; list = suggest(actx, 4);
+    APP.ctx = actx; list = deckList(actx);
     reply = agentSays(`${esc(askReply(r, list.length))} <button class="linkbtn" data-act="ask-clear">Clear</button>`);
-  } else list = suggest(ctx, 5);
-  APP.list = list;
+  } else list = deckList(ctx);
+  const cards = list.length ? [...list, offCard(APP.ctx)] : []; APP.list = cards;
   const away = !d && !APP.lastAsk && APP.away >= 10 && st.place.length ? APP.away : 0, night = ctx.T === "night" && !APP.lastAsk, quiet = d || rest || away;
-  const hero = d ? doingCard(d) : away ? backCard(away) : (rest && restCard(rest)) || (night ? nightCard(ctx) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
-  const alts = quiet || night ? [] : list.slice(1, 4);
+  const hero = d ? doingCard(d) : away ? backCard(away) : (rest && restCard(rest)) || (night ? nightCard(ctx) : cards.length ? deckView(cards, APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
   return `<section class="now ${quiet ? "resting" : ""} ${night ? "dim" : ""}">
     <div class="hello"><h1>${greet(ctx)}</h1>${ctxLine(ctx)}</div>
     <div class="place-window" data-place data-place-window></div>
@@ -105,10 +145,9 @@ function viewNow() {
     ${quiet ? "" : `<div class="shore">
       ${reply}
       <form class="askbar" data-form="ask" role="search"><label class="sr" for="in-ask">Tell me how you feel or how long you have</label>
-        <input id="in-ask" name="q" placeholder="Or tell me how it is right now" autocomplete="off" maxlength="120">
+        <input id="in-ask" name="q" placeholder="Or: how is it right now?" autocomplete="off" maxlength="120">${Voice.button("in-ask", { ask:true })}
         <button type="submit" aria-label="Ask">${icon("send", 20)}</button></form>
       <div class="askchips">${(night ? ["I can't sleep","I feel lonely"] : ["10 minutes","I'm bored","Something social","I'm tired","Get me outside"]).map(q => `<button data-act="ask-chip" data-v="${q}">${q}</button>`).join("")}<button data-act="sheet-tune">${icon("sliders-horizontal", 15)}Tune</button></div>
-      ${alts.length ? `<h2 class="sec">Also fits right now</h2><div class="alts">${alts.map(c => `<button class="alt" data-act="pick-alt" data-v="${esc(c.id)}">${tile(c.ic || CAT_IC[c.cat], CAT_TONE[c.cat], "sm")}<span><b>${esc(c.t)}</b><span>${c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)}${c.tag ? `, ${esc(c.tag)}` : ""}</span></span>${icon("chevron-right", 18)}</button>`).join("")}</div>` : ""}
       ${night ? "" : todayCards(ctx)}
       <p class="shore-end">That's everything. Nothing below here.</p>
     </div>`}</div>
@@ -125,20 +164,6 @@ function todayCards() {
 
 /* ------------------------------------------------------------ actions on Now */
 const findCand = (id) => (APP.list || []).find(c => c.id === id) || (APP.catchList || []).find(c => c.id === id) || (APP.dayList || []).find(c => c.id === id);
-ACTS.other = (el) => {
-  const st = APP.state, day = ymd(now()), id = el.dataset.v;
-  st.skips[day] = [...new Set([...(st.skips[day] || []), id])];
-  Object.keys(st.skips).filter(k => k !== day).forEach(k => delete st.skips[k]);
-  save(); refresh();
-};
-ACTS["pick-alt"] = (el) => {
-  const c = findCand(el.dataset.v); if (!c) return;
-  const st = APP.state, day = ymd(now()), hero = (APP.list || [])[0];
-  if (hero && hero.id !== c.id && !st.doing) st.skips[day] = [...new Set([...(st.skips[day] || []), hero.id])];
-  // make the chosen one rise to the top by skipping everything above it
-  (APP.list || []).slice(0, APP.list.indexOf(c)).forEach(x => { if (x.id !== c.id) st.skips[day] = [...new Set([...(st.skips[day] || []), x.id])]; });
-  save(); refresh(); window.scrollTo({ top:0, behavior:"smooth" });
-};
 ACTS["add-event"] = (el) => {
   const c = findCand(el.dataset.v); if (!c?.ev) return;
   const st = APP.state, ev = c.ev, d = new Date(now()); d.setDate(d.getDate() + (ev.day || 0));
@@ -195,11 +220,11 @@ function viewCatch(appName) {
   if (!APP.catch) { const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); APP.catch = { app:appLabel, first:!st.sawFeed, phase:"pull", i:0 }; st.sawFeed = true; save(); }
   const C = APP.catch, anyway = `<button class="linkbtn catch-any" data-act="catch-skip" data-v="${esc(appLabel)}">Open ${esc(appLabel)} anyway</button>`;
   if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='${C.first ? '{"sec":3.4}' : '{"sec":1.3,"from":0.35}'}'></div><div class="catch-foot">${anyway}</div></section>`;
-  const list = APP.catchList = catchIdeas(), c = list[C.i % Math.max(1, list.length)];
+  const ideas = catchIdeas(), list = APP.catchList = ideas.length ? [...ideas, offCard(APP.ctx)] : [], c = list[Math.min(C.i, list.length - 1)];
   if (!st.onboard.done) return `<section class="catch still"><div class="place-window" data-place data-place-window></div><article class="hero-card"><h1 class="hc-title">You opened ${esc(appLabel)}, and I got here first.</h1><p class="hc-d">Next time, I'll have something here that is better than the feed. It takes a few minutes to get to know you.</p>${btn("Make it mine", "catch-setup", "btn-primary")}<div class="hc-links center">${anyway}</div></article></section>`;
   const night = ["night", "late"].includes(getContext().T);
   return `<section class="catch still"><p class="catch-hi">You opened ${esc(appLabel)}. ${night ? "It's late. Maybe this first?" : "How about this first?"}</p><div class="place-window" data-place data-place-window></div>
-    ${c ? `<article class="hero-card" data-key="catch:${esc(c.id)}"><h1 class="hc-title">${esc(c.t)}</h1><p class="hc-d">${esc(c.d || "")}</p><div class="hc-btns one">${btn(`Yes, ${fmtMin(c.min)}`, "catch-choose", "btn-primary", `data-v="${esc(c.id)}"`)}</div><div class="hc-links center">${list.length > 1 && C.i < list.length - 1 ? `<button class="linkbtn" data-act="catch-other">Something else</button>` : ""}${anyway}</div></article>` : `<article class="hero-card"><h1 class="hc-title">Look up for a minute.</h1><p class="hc-d">What's outside the window?</p><div class="hc-links center">${anyway}</div></article>`}
+    ${c ? ideaCard(c, APP.ctx, { h:"h1", main:btn(`Yes, ${fmtMin(c.min)}`, "catch-choose", "btn-primary", `data-v="${esc(c.id)}"`), links:`${C.i < list.length - 1 ? `<button class="linkbtn" data-act="catch-other">Something else</button>` : ""}${anyway}` }) : `<article class="hero-card"><h1 class="hc-title">Look up for a minute.</h1><p class="hc-d">What's outside the window?</p><div class="hc-links center">${anyway}</div></article>`}
   </section>`;
 }
 /* one good choice: short, easy, and closest to why this person opens a feed. Homework comes last. */
@@ -210,8 +235,8 @@ function catchIdeas() {
   const seen = new Set();
   return candidates(ctx).map(c => scoreCand(c, ctx)).filter(c => c && c.kind !== "event" && c.kind !== "sleep" && !c.link).map(c => ({ ...c, score:c.score + ease(c) })).sort((a, z) => z.score - a.score).filter(c => !seen.has(c.cat) && seen.add(c.cat)).slice(0, 3);
 }
-document.addEventListener("mod:done", (e) => { if (e.detail.id !== "feed" || !APP.catch || route().view !== "catch") return; APP.catch.phase = "still"; render(true); });
-ACTS["catch-other"] = () => { APP.catch.i++; refresh(); };
+document.addEventListener("mod:done", (e) => { if (e.detail.id !== "feed" || !APP.catch || route().view !== "catch") return; APP.catch.phase = "still"; APP.deckOpen = null; render(true); });
+ACTS["catch-other"] = () => { APP.catch.i++; APP.deckOpen = null; refresh(); };
 ACTS["catch-setup"] = () => { APP.catch = null; go("welcome"); };
 ACTS["catch-choose"] = (el) => {
   const c = (APP.catchList || []).find(x => x.id === el.dataset.v); APP.catch = null; if (!c) return go("now");

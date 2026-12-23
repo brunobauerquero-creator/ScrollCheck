@@ -61,7 +61,7 @@ const Player = (() => {
     r.innerHTML = html; Edges.update(); return r.querySelector("[data-pl-host]");
   }
   function close() {
-    const r = root(); if (r.hidden) return; const h = r.querySelector("[data-pl-host]"); if (h) Stage.unmount(h);
+    const r = root(); if (r.hidden) return; Voice.quit(); const h = r.querySelector("[data-pl-host]"); if (h) Stage.unmount(h);
     r.hidden = true; r.replaceChildren(); document.body.classList.remove("playing"); $(".app").inert = false; $("#tabs").inert = false; cur = null; Stage.awake(false);
     Place.api?.breathe(null); Place.api?.clock(null); Place.api?.dim(0); Place.api?.mark(null); document.body.style.removeProperty("--dim"); Edges.update();
   }
@@ -94,7 +94,7 @@ const Player = (() => {
   }
   function land() {
     if (!cur || cur.landed) return; const { c, result = {}, mins } = cur; cur.landed = true;
-    const extra = { ...(result.note ? { note:result.note.slice(0, 1200) } : {}), ...(result.art ? { art:result.art, kind:"boat" } : {}) };
+    const extra = { ...(result.note ? { note:result.note.slice(0, 1200) } : {}), ...(result.voice?.length ? { voice:result.voice.slice(0, 6) } : {}), ...(result.art ? { art:result.art, kind:"boat" } : {}) };
     const l = logDone(c, mins, extra), it = APP.state.place.at(-1), st = APP.state; st.doing = null; st.rest = { until:Date.now() + 45 * 6e4, id:l.id }; save();
     const h = $("[data-pl-host]", root()); if (h) Stage.unmount(h);
     root().className = "player pl-land"; root().replaceChildren();
@@ -145,7 +145,7 @@ ACTS["pl-stop"] = () => Player.stop();
 ACTS["pl-done"] = () => Player.finish(Stage.api($("[data-pl-host]", $("#player")))?.result?.() || {});
 ACTS["pl-skip-hold"] = () => Player.land();
 ACTS["pl-sound"] = (el) => { const on = Stage.Sound.set(!Stage.Sound.on); el.setAttribute("aria-pressed", String(on)); el.innerHTML = icon(on ? "volume-2" : "volume-x"); if (on) Stage.Sound.soft(); };
-ACTS.do = (el) => { const c = findCand(el.dataset.v); if (!c) return; APP.lastAsk = null; closeSheet(); if (route().view !== "now") history.replaceState(null, "", location.pathname + "#/now"); render(true); Player.start(c); };
+ACTS.do = (el) => { const c = findCand(el.dataset.v); if (!c) return; passedOver(c.id); APP.lastAsk = null; closeSheet(); if (route().view !== "now") history.replaceState(null, "", location.pathname + "#/now"); render(true); Player.start(c); };
 ACTS["doing-open"] = () => { const d = APP.state.doing; if (d) Player.start(d, !d.mod || d.mod === "timer" ? { spec:{ mod:"timer", o:{ title:d.t, min:d.min } }, start:d.start, min:d.runs || d.min } : {}); };
 ACTS["doing-stop"] = () => { APP.state.doing = null; save(); refresh(); };
 ACTS["rest-more"] = () => { APP.state.rest = null; save(); refresh(); };

@@ -41,6 +41,8 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 26 | **Word cards with a source for every phrase** (`docs/WORDS.md`) | Nobody should learn something nobody says | live |
 | 27 | **A test for real phones** at `/lab/phone/` | Two minutes on a phone answer what a computer can't | live |
 | 28 | **A figure with a real body, that can look like you.** Skin, build, hair, headscarf, beard, glasses and clothes, changed in You or not at all | You recognise yourself in the one who moves with you. Nobody is asked to | live |
+| 29 | **A deck of five.** Four ideas that fit right now and "nothing at all", to swipe through. Closed: what it's for and the best thing about it. Open: everything you get, and which of your goals it serves | You choose because you want to, not because you were told | live |
+| 30 | **Say it instead of typing**, wherever something is written. Written down, or kept as your voice on this device | Some things are easier said | live |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |

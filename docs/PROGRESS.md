@@ -126,7 +126,17 @@ Xcode 27.3, iPhone 18 Pro with iOS 27.3, in the real Safari and as a home screen
 | The iPhone keeps the home screen app apart from Safari, so a finished setup was gone | The app's welcome screen can bring it over from an export |
 Worked as it should: 30 pictures a second in the exercises, exercises wait while you're away, phone-down mode counts through the lock, everything works without a connection, VoiceOver gets headings and named buttons.
 
+## Cards to swipe, and speaking (4.5.0)
+- Swiping is what feeds are made of, so the deck is the opposite of one: five cards, the last one is "nothing at all", no loop, no reload, no reshuffling while you look. Choosing a later card lets the ones before it step back for today. Choosing rest holds nothing against them.
+- "Do it" and "More" stay in place when a card opens. The list "Also fits right now" is gone, the deck replaces it.
+- Reasons say only what is plainly true once it is done. No health claims, checked automatically. Goals come only from what the person told the app. If none fits, the card says so.
+- In the catcher there is still one choice at a time, now with its reasons, and with rest at the end.
+- Speaking: the wish for it is newer than the rule "no requests to anyone but the weather service". The app itself still sends nothing. But a browser may let Apple, Google or Microsoft turn sound into words, so the app says that before the first time, uses recognition on the device where the browser offers it, and has a second way in which the sound never leaves the device.
+- Recordings live in the browser's database, up to three minutes each. They travel with export and import, go with "Delete everything", and are deleted when a thought is folded and let go.
+- Found on the way: calling Mum counted as "time with friends". Now family is family.
+
 ## Still weak
+- Speaking was tested with a stand-in for the browser's recognition and with a generated tone, not with a real voice. On the simulated iPhone only up to the choice, because the next step would open the Mac's own microphone.
 - A simulator runs on a Mac. Speed, warmth, battery, vibration and turning the phone over still need a real phone.
 - No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.
 - The films are still flat drawings. They are explainers, so this is a style, not a gap, but it shows.
