@@ -55,7 +55,7 @@ function blankState() {
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
-    doing:null, weather:null, catcherSet:false };
+    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{} };
 }
 
 /* People who used the first Scroll Check on this device keep their result and plan. */
@@ -85,6 +85,8 @@ function normaliseState(s) {
   const b = blankState();
   for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
   for (const k of Object.keys(b.user)) if (s.user[k] === undefined) s.user[k] = b.user[k];
+  // everything done before the place existed is on it too
+  if (!s.place) s.place = s.persona ? personaState(PERSONAS.find(p => p.id === s.persona)).place.filter(x => !s.log.some(l => l.id === x.id)).concat(placeFromLog(s.log)).sort((a, z) => a.at < z.at ? -1 : 1) : placeFromLog(s.log);
 }
 const persona = () => APP.mode === "own" ? null : PERSONAS.find(p => p.id === APP.mode);
 
@@ -242,7 +244,19 @@ function personaState(p) {
   });
   s.catches = { [ymd(daysAgo(1))]:3, [ymd(daysAgo(2))]:2 };
   s.catcherSet = true;
+  s.place = [...samplePast(p, s), ...placeFromLog(s.log)].sort((a, z) => a.at < z.at ? -1 : 1);
   return s;
+}
+
+/* sample people have been here for a while: about ten weeks of good things that fit who they are (sample data, like the rest of them) */
+function samplePast(p, s) {
+  const mine = ACTIVITIES.filter(a => !a.link && (!a.m || p.mentors.includes(a.m)) && (a.v || []).some(v => p.more.includes(v))), out = [], n = 13 + hashStr(p.id) % 6;
+  for (let i = 0; i < n; i++) {
+    const ago = Math.round(68 - i * (60 / n) - seeded(p.id + i) * 3), d = daysAgo(ago); d.setHours(8 + hashStr(p.id + i) % 12, 0, 0, 0);
+    const path = i % 3 === 1 && s.paths[i % s.paths.length], a = mine[(hashStr(p.id) + i * 5) % mine.length], m = path && path.steps[Math.min(i % 2, path.steps.length - 1)].micro[i % 3];
+    out.push({ id:`past:${i}`, cat:path ? path.cat : a.cat, t:path ? m.t : fillT(a.t, { city:CITIES[p.city].name }), at:d.toISOString() });
+  }
+  return out;
 }
 
 /* ------------------------------------------------------------ connections */
@@ -592,7 +606,7 @@ function scoreCand(c, ctx) {
   if (share >= .25 && share <= 1) s += 6;
   if (c.tod?.includes(ctx.T)) s += 6;
   if (skippedToday(c.id)) s -= 35;
-  if (!ctx.planning && st.log.some(l => l.date === ymd(now()) && l.cat === c.cat)) s -= 8;
+  if (!ctx.planning && st.log.some(l => l.date === ymd(now()) && l.cat === c.cat)) s -= c.golden || c.kind === "place" ? 60 : 14;
   if (ctx.ask?.cats?.length) s += ctx.ask.cats.includes(c.cat) ? 26 : -16;
   if (ctx.ask?.text && c.t.toLowerCase().includes(ctx.ask.text.toLowerCase().split(" ")[0]) && ctx.ask.text.length > 3) s += 6;
   s += seeded(c.id + ymd(ctx.at)) * 8;
@@ -693,13 +707,19 @@ function dayPlan(date) {
 }
 
 /* ------------------------------------------------------------ logging what you did instead of scrolling */
-function logDone(c, minutes) {
+function logDone(c, minutes, extra = {}) {
   const st = APP.state, d = now();
-  st.log.unshift({ id:c.id + ":" + Date.now(), cid:c.id, t:c.t, cat:c.cat, min:minutes ?? c.min, at:d.toISOString(), date:ymd(d), src:c.kind, path:c.path || null, golden:!!c.golden });
+  const entry = { id:c.id + ":" + Date.now(), cid:c.id, t:c.t, cat:c.cat, min:minutes ?? c.min, at:d.toISOString(), date:ymd(d), src:c.kind, path:c.path || null, golden:!!c.golden };
+  st.log.unshift(entry); st.place.push({ id:entry.id, cat:entry.cat, t:entry.t, at:entry.at, ...extra });
   st.log = st.log.slice(0, 400);
   if (c.kind === "path") { const p = st.paths.find(x => x.id === c.path); if (p) p.log[c.id] = ymd(d); }
   if (c.kind === "plan" && st.check.plan) st.check.plan.done[c.planId] = true;
-  save();
+  save(); return entry;
+}
+/* taking back a tick from today also takes back what it put down */
+function unlogToday(cid) {
+  const st = APP.state, gone = st.log.filter(l => l.cid === cid && l.date === ymd(now())).map(l => l.id);
+  st.log = st.log.filter(l => !gone.includes(l.id)); st.place = st.place.filter(p => !gone.includes(p.id));
 }
 function weekLog(offset = 0) {
   const d = now(), dow = (d.getDay() + 6) % 7, mon = new Date(d); mon.setDate(d.getDate() - dow - offset * 7); mon.setHours(0, 0, 0, 0);
@@ -709,24 +729,4 @@ function weekLog(offset = 0) {
 function weekDays() {
   const d = now(), dow = (d.getDay() + 6) % 7, mon = new Date(d); mon.setDate(d.getDate() - dow);
   return Array.from({ length:7 }, (_, i) => { const x = new Date(mon); x.setDate(mon.getDate() + i); return ymd(x); });
-}
-
-/* ------------------------------------------------------------ badges: progress and reward, never a score of failure */
-function badges() {
-  const st = APP.state, plan = st.check.plan, d = plan ? plan.done : {}, ids = plan ? plan.weeks.flat() : [];
-  const nDone = ids.filter(id => d[id]).length, c = (st.check.checkins || []).length, nLog = st.log.length;
-  return [
-    { ic:"heart-pulse", l:"Checked in", on:!!st.check.result },
-    { ic:"zap", l:"First good thing", on:nLog >= 1 },
-    { ic:"route", l:"Path starter", on:st.paths.some(p => p.cur > 0 || Object.keys(p.log).length) },
-    { ic:"check", l:"First plan step", on:nDone >= 1 },
-    { ic:"moon", l:"Night owl tamed", on:!!(d.M03 || d.M08) },
-    { ic:"eye-off", l:"Feed cleaner", on:!!(d.M04 || d.A02 || d.A03) },
-    { ic:"flag", l:"Caught a scroll", on:Object.values(st.catches).some(n => n > 0) },
-    { ic:"plug", l:"Connected", on:Object.values(st.conn).filter(x => x.on).length >= 2 },
-    { ic:"sunset", l:"Golden hour", on:st.log.some(l => l.golden) },
-    { ic:"newspaper", l:"Good news, 3 days", on:(st.check.news?.days || []).length >= 3 },
-    { ic:"star", l:"Ten good things", on:nLog >= 10 },
-    { ic:"trophy", l:"3-day streak", on:c >= 3 },
-  ];
 }

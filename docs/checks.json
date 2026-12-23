@@ -1,0 +1,250 @@
+{
+ "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
+ "when": "2026-12-23T13:20",
+ "seconds": 37,
+ "passed": 43,
+ "failed": 1,
+ "budgets": {
+  "firstLoadKB": 330,
+  "placeKB": 175,
+  "moduleKB": 20,
+  "firstScreenMs": 2500,
+  "placeWorkMs": 6,
+  "moduleWorkMs": 5
+ },
+ "checks": [
+  {
+   "group": "files",
+   "name": "/v1/ is exactly as it was",
+   "status": "pass"
+  },
+  {
+   "group": "files",
+   "name": "everything the app loads is stored for offline",
+   "status": "pass"
+  },
+  {
+   "group": "files",
+   "name": "no requests to anyone else in the code",
+   "status": "pass"
+  },
+  {
+   "group": "files",
+   "name": "the app's voice: no emoji, long dashes or middle dots",
+   "status": "pass"
+  },
+  {
+   "group": "files",
+   "name": "load size budgets",
+   "status": "pass",
+   "note": "first screen 199 KB, place 157 KB, compressed"
+  },
+  {
+   "group": "flows",
+   "name": "jonas: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "lena: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "a sunset is not followed by a sunset",
+   "status": "pass",
+   "note": "next is \"Language exchange evening\""
+  },
+  {
+   "group": "flows",
+   "name": "typing survives an update of the page",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "phone-down time survives a reload and ends by the clock",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "good night is calm and dark",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "data saved by the version before still loads",
+   "status": "pass",
+   "note": "5 things on the island"
+  },
+  {
+   "group": "flows",
+   "name": "keyboard only: do it and finish",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "sofia: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "claire: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "adam: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "first visit: from the welcome to a first good thing",
+   "status": "fail",
+   "note": "locator.click: Timeout 8000ms exceeded. Call log:   - waiting for locator('[data-act=quiz-opt]').nth(2)"
+  },
+  {
+   "group": "modules",
+   "name": "hold: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "write: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "sketch: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "timer: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "moves: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "beat: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "sketch: a drawing becomes a sail",
+   "status": "pass",
+   "note": "2 KB"
+  },
+  {
+   "group": "modules",
+   "name": "breathe: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "cards: a full round by keyboard",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "world: starts, pauses and cleans up in 7 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "offline",
+   "name": "everything works without a connection after the first visit",
+   "status": "pass"
+  },
+  {
+   "group": "place",
+   "name": "growing with time only: older things are bigger, visits change nothing",
+   "status": "pass"
+  },
+  {
+   "group": "place",
+   "name": "things land, stay where they are and can be remembered",
+   "status": "pass",
+   "note": "61 draw calls, 42640 triangles"
+  },
+  {
+   "group": "screens",
+   "name": "sofia: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "45 screens"
+  },
+  {
+   "group": "screens",
+   "name": "lena: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "45 screens"
+  },
+  {
+   "group": "screens",
+   "name": "claire: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "45 screens"
+  },
+  {
+   "group": "screens",
+   "name": "jonas: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "45 screens"
+  },
+  {
+   "group": "screens",
+   "name": "adam: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "45 screens"
+  },
+  {
+   "group": "speed",
+   "name": "first screen on a slowed-down processor",
+   "status": "pass",
+   "note": "card after 2069 ms, place after 2106 ms, 0.66 ms script per frame at a quarter of the speed, headless"
+  },
+  {
+   "group": "speed",
+   "name": "script time per frame of the moving players, at a quarter of the speed",
+   "status": "pass",
+   "note": "breathe 0.03, moves 0.1, beat 0.01 ms"
+  }
+ ]
+}

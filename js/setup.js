@@ -5,19 +5,21 @@ function viewWelcome() {
   const st = APP.state;
   const resume = st.onboard.step > 0;
   return `<section class="welcome">
-    <div class="lockup-lg">${LOGO}<span><span class="wm">scroll<span>well</span></span><small>Europe</small></span></div>
-    <h1>less scrolling, <span class="hl">more living</span></h1>
-    <p class="lede">Tell me who you want to become. Whenever you reach for your phone, I'll have the next good thing ready.</p>
-    ${st.migrated ? `<p class="note">${icon("circle-check", 16)} Welcome back. Your Scroll Check result from ${esc(fmtDate(st.check.result.date))} is still here.</p>` : ""}
-    <div class="btn-row">${btn(resume ? "Continue setting up" : "Set me up, about 6 minutes", "start-setup")}</div>
-    <div class="card feats">
-      <div class="feat">${tile("heart-pulse", "t-coral")}<div><b>Scroll Check</b><span>16 taps show how scrolling treats you, and why you reach for it.</span></div></div>
-      <div class="feat">${tile("route", "t-sky")}<div><b>Paths to anything</b><span>Japanese, guitar, a new job or more time with friends, one step at a time.</span></div></div>
-      <div class="feat">${tile("zap", "t-sun")}<div><b>What to do, right now</b><span>Ideas that fit your time, place, energy and plans, ready when the feed calls.</span></div></div>
-    </div>
-    <h2 class="sec">Or explore a sample profile</h2>
-    ${personaCards()}
-    <p class="privacy">${icon("shield-check", 18)} Everything stays on this device. No account, no tracking.</p>
+    <div class="w-sky"><div class="lockup-lg">${LOGO}<span class="wm">scroll<span>well</span></span></div>
+      <h1>Less scrolling,<br>more living.</h1></div>
+    <div class="place-window" data-place data-place-window></div>
+    <div class="now-side"><article class="hero-card">
+      <p class="hc-d big-d">Tell me who you want to become. Whenever you reach for your phone, I have the next good thing ready.</p>
+      ${st.migrated ? `<p class="note">${icon("circle-check", 16)} Welcome back. Your Scroll Check result from ${esc(fmtDate(st.check.result.date))} is still here.</p>` : ""}
+      ${btn(resume ? "Continue setting up" : "Make it mine", "start-setup")}
+      <p class="small muted center">About 6 minutes. Everything stays on this device.</p></article>
+    <div class="shore">
+      <h2 class="sec">This small island becomes yours</h2>
+      <p class="muted">Each good thing you do puts something on it that stays: a tree for a walk, a house with the light on for a call. It grows with time, not with visits. So the best thing you can do for it is put the phone down.</p>
+      <h2 class="sec">Or look through someone else's eyes</h2>
+      <p class="muted small">Five sample people with sample data.</p>
+      ${personaCards()}
+    </div></div>
   </section>`;
 }
 ACTS["start-setup"] = () => { if (APP.mode !== "own") loadMode("own"); go(`setup/${APP.state.onboard.step || 0}`); };
@@ -246,7 +248,7 @@ function viewQuiz() {
     <div class="qhead"><div class="qmeta"><span>Question ${QZ.qi + 1} of ${QUESTIONS.length}</span><button class="linkbtn" data-act="quiz-exit">Exit</button></div>
       <div class="segs" aria-hidden="true">${segs}</div>
       <div class="segl" aria-hidden="true">${BLOCKS.map(b => `<span class="${b.id === q.b ? "on" : ""}">${b.label}</span>`).join("")}</div></div>
-    <div class="qcard ${QZ.dir > 0 ? "in-fwd" : QZ.dir < 0 ? "in-back" : ""}">
+    <div data-key="q${QZ.qi}" class="qcard ${QZ.dir > 0 ? "in-fwd" : QZ.dir < 0 ? "in-back" : ""}">
       <div class="qtop">${tile(q.ic, q.b === "comp" ? "t-coral" : q.b === "you" ? "t-sun" : "t-sky")}${q.stem ? `<p class="qstem">${esc(q.stem)}</p>` : ""}</div>
       <p class="qtext">${esc(q.text)}</p>${q.hint ? `<p class="qhint">${esc(q.hint)}</p>` : ""}${body}</div>
     <div class="qnav">${btn("Back", "quiz-back", "btn-ghost", QZ.qi === 0 ? "disabled" : "")}${needsNext ? btn(q.type === "multi" && !a.APPS.length ? "None of these" : "Continue", "quiz-next", "btn-primary", 'id="qnext"') : "<span></span>"}</div>

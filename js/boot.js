@@ -11,17 +11,18 @@
   if (from) history.replaceState(null, "", location.pathname + "#/catch/" + encodeURIComponent(from.slice(0, 20)));
   else if (q.toString()) history.replaceState(null, "", location.pathname + location.hash);
 
-  window.addEventListener("hashchange", () => { closeSheet(); render(true); });
+  window.addEventListener("hashchange", () => { closeSheet(); if (Player.open()) Player.close(); render(true); });
+  window.addEventListener("resize", () => Place.frame());
   render(true);
   refreshWeather().then(ok => { if (ok) refresh(); });
 
   // the Now screen follows the clock, unless you're typing, reading a sheet or doing something
   setInterval(() => {
-    if (route().view === "now" && !APP.sheet && !APP.state.doing && document.activeElement?.tagName !== "INPUT") refresh();
+    if (route().view === "now" && !APP.sheet && !Player.open() && document.activeElement?.tagName !== "INPUT") refresh();
   }, 60000);
 
   const edge = () => document.body.classList.toggle("scrolled", window.scrollY > 4);
   window.addEventListener("scroll", edge, { passive:true }); edge();
 
-  if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("./sw.js").catch(() => {});
+  if ("serviceWorker" in navigator && (location.protocol === "https:" || q.has("sw"))) navigator.serviceWorker.register("./sw.js").catch(() => {});
 })();

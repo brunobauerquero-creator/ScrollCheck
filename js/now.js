@@ -1,37 +1,28 @@
-/* Now: the What to Do agent. The next good thing for this moment, a timer when you do it,
-   plain-language asking, and the scroll catcher that shows up when you open a social app. */
+/* Now: your place and the next good thing for this moment, plain-language asking,
+   and the scroll catcher that shows up when you open a social app. Doing it happens in js/do.js. */
 
-function ctxChips(ctx) {
-  const st = APP.state, chips = [];
-  if (ctx.T === "night") chips.push(`${icon("moon", 16)}Past your bedtime`);
-  else if (ctx.cur) chips.push(`${icon("calendar-days", 16)}${esc(ctx.cur.t)} until ${ctx.cur.e}`);
-  else if (ctx.next && ctx.untilNext < 600) chips.push(`${icon("clock", 16)}Free until ${ctx.next.s}`);
-  else chips.push(`${icon("clock", 16)}Free until ${fromMin(toMin(st.user.rhythm.sleep) - 30)}`);
-  const w = ctx.weather;
-  chips.push(`${icon(w.ic, 16)}${w.temp}°${w.live ? "" : `<small>sample</small>`}`);
-  chips.push(ctx.at < ctx.sun.rise ? `${icon("sunrise", 16)}Sunrise ${hm(ctx.sun.rise)}` : `${icon("sunset", 16)}Sunset ${hm(ctx.sun.set)}`);
-  return `<div class="ctxrow">${chips.map(c => `<span class="cx">${c}</span>`).join("")}<button class="cx tune" data-act="sheet-tune" aria-label="Tune suggestions">${icon("sliders-horizontal", 16)}Tune</button></div>`;
+/* one quiet line about this moment; tapping it tunes the suggestions */
+function ctxLine(ctx) {
+  const w = ctx.weather, free = ctx.T === "night" ? "Past your bedtime" : ctx.cur ? `${esc(ctx.cur.t)} until ${ctx.cur.e}` : `Free until ${ctx.next && ctx.untilNext < 600 ? ctx.next.s : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
+  return `<p class="ctxline">${free}<span>${w.temp}°${w.live ? "" : ` <small>(sample)</small>`}</span><span>${ctx.at < ctx.sun.rise ? `Sunrise ${hm(ctx.sun.rise)}` : `Sunset ${hm(ctx.sun.set)}`}</span></p>`;
 }
 
 function heroCard(c, ctx, label = "Your next good thing") {
-  const tone = CAT_TONE[c.cat] || "t-sky", tip = mentorTip(c);
-  const meta = [`${icon("clock", 14)}${c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)}`, `${icon(CAT_IC[c.cat], 14)}${CAT_LABEL[c.cat]}`];
-  if (c.where === "out" && c.cat !== "outside") meta.push(`${icon("map-pin", 14)}Outside`);
-  const extra = [];
-  extra.push(`<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why this?</button>`);
+  const tip = mentorTip(c), w = THING[c.cat] || THING.outside;
+  const meta = [c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min), CAT_LABEL[c.cat], c.tag].filter(Boolean);
+  const extra = [`<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why this?</button>`];
   if (c.place) extra.push(`<a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place.n + ", " + ctx.city.name)}" target="_blank" rel="noopener">Open in Maps</a>`);
-  if (c.kind !== "sleep") extra.push(`<button class="linkbtn" data-act="ics-one" data-v="${esc(c.id)}">Add to calendar</button>`);
   const main = c.kind === "event" ? btn(`${icon("calendar-plus", 18)}Add to my day`, "add-event", "btn-primary", `data-v="${esc(c.id)}"`)
     : c.link === "news" ? btn(`${icon("newspaper", 18)}Read today's five`, "nav", "btn-primary", 'data-v="check/news"')
     : c.link === "catcher" ? btn(`${icon("zap", 18)}Set it up`, "sheet-catcher", "btn-primary")
-    : btn(`${icon("play", 18)}Do it`, "do", "btn-primary", `data-v="${esc(c.id)}"`);
-  return `<article class="hero-card" data-cat="${c.cat}">
-    <div class="hc-top">${tile(c.ic || CAT_IC[c.cat], tone)}<div><span class="eyebrow">${label}</span>${c.tag ? `<span class="srcchip">${esc(c.tag)}</span>` : ""}</div></div>
+    : btn("Do it", "do", "btn-primary", `data-v="${esc(c.id)}"`);
+  return `<article class="hero-card" data-key="hero:${esc(c.id)}">
+    <p class="hc-over">${label}</p>
     <h2 class="hc-title">${esc(c.t)}</h2>
     <p class="hc-d">${esc(c.d)}</p>
-    <div class="hc-meta">${meta.map(m => `<span>${m}</span>`).join("")}</div>
-    ${tip ? `<p class="tipbox">${icon("lightbulb", 16)}<span>${esc(tip)}</span></p>` : ""}
     <div class="hc-btns">${main}${btn("Something else", "other", "btn-ghost", `data-v="${esc(c.id)}"`)}</div>
+    <p class="hc-meta">${meta.map(m => `<span>${esc(m)}</span>`).join("")}</p>
+    ${tip ? `<p class="tipbox">${icon("lightbulb", 16)}<span>${esc(tip)}</span></p>` : ""}
     <div class="hc-links">${extra.join("")}</div>
   </article>`;
 }
@@ -46,33 +37,44 @@ function mentorTip(c) {
   return "";
 }
 
-function nightCard(ctx, list) {
-  const st = APP.state, tomorrow = new Date(+ctx.at + 864e5); tomorrow.setHours(...st.user.rhythm.wake.split(":").map(Number), 0, 0);
+function nightCard(ctx) {
+  const st = APP.state, tomorrow = new Date(+ctx.at + (ctx.at.getHours() < 12 ? 0 : 864e5)); tomorrow.setHours(...st.user.rhythm.wake.split(":").map(Number), 0, 0);
   const tctx = getContext(tomorrow, { planning:true, minutes:15, where:"home" }), first = suggest(tctx, 1)[0];
-  return `<article class="hero-card night">
-    <div class="hc-top"><span class="tile t-ink">${icon("moon")}</span><div><span class="eyebrow">It's ${hm(ctx.at)}</span></div></div>
+  return `<article class="hero-card night" data-key="night">
+    <p class="hc-over">It's ${hm(ctx.at)}</p>
     <h2 class="hc-title">Your next good thing is sleep.</h2>
-    <p class="hc-d">Phone on the charger outside the bedroom, lights off. ${first ? `Tomorrow at ${st.user.rhythm.wake}: ${esc(first.t)}.` : ""}</p>
-    <div class="hc-btns">${btn(`${icon("moon", 18)}Good night`, "good-night", "btn-sun")}${btn("I can't sleep", "cant-sleep", "btn-ghost-dark")}</div>
+    <p class="hc-d">${first ? `At ${st.user.rhythm.wake}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."}</p>
+    <div class="hc-btns">${btn("Good night", "good-night", "btn-sun")}${btn("I can't sleep", "cant-sleep", "btn-ghost-dark")}</div>
   </article>`;
 }
 
-function timerCard(d) {
-  const el = Math.round(elapsedMs(d) / 1000), total = d.min * 60, left = Math.max(0, total - el), over = el >= total;
-  return `<article class="hero-card doing" data-cat="${d.cat}">
-    <div class="hc-top">${tile(d.ic || CAT_IC[d.cat], CAT_TONE[d.cat])}<div><span class="eyebrow">${d.paused ? "Paused" : "Doing now"}</span></div></div>
+/* you are in the middle of something (after a reload, or when you came back early) */
+function doingCard(d) {
+  const timed = !d.spec || d.spec.mod === "timer", end = new Date(d.start + (d.runs || d.min) * 6e4), over = timed && Date.now() > +end;
+  return `<article class="hero-card doing" data-key="doing">
+    <p class="hc-over">${over ? "Welcome back" : "You're in the middle of"}</p>
     <h2 class="hc-title">${esc(d.t)}</h2>
-    <div class="clock" id="tclock" aria-live="off">${over ? "Time's up" : `${pad2(Math.floor(left / 60))}:${pad2(left % 60)}`}</div>
-    <div class="track big"><i id="tbar" style="width:${Math.min(100, el / total * 100)}%"></i></div>
-    <p class="hc-d">${over ? "Nice. Keep going if you're in the flow, or wrap up." : "Take your time. I'll stay quiet until you're done."}</p>
-    <div class="hc-btns">${btn(`${icon("check", 18)}Done`, "timer-done", "btn-primary")}${btn(d.paused ? `${icon("play", 18)}Resume` : `${icon("pause", 18)}Pause`, "timer-pause", "btn-ghost")}</div>
-    <div class="hc-links"><button class="linkbtn" data-act="timer-stop">Stop without logging</button></div>
+    <p class="hc-d">${over ? "Your time is up. Did you do it?" : timed ? `Until ${hm(new Date(+end + (now() - Date.now())))}. I'm quiet until then.` : "Pick it up again, or leave it. Both are fine."}</p>
+    <div class="hc-btns">${over ? btn("Yes, set it down", "doing-done", "btn-primary") : btn(timed ? "Back to it" : "Continue", "doing-open", "btn-primary")}${btn(over ? "Not this time" : "Leave it", "doing-stop", "btn-ghost")}</div>
+    ${over || !timed ? "" : `<div class="hc-links"><button class="linkbtn" data-act="doing-done">I'm done already</button></div>`}
   </article>`;
 }
-const elapsedMs = (d) => (d.paused ? d.pausedAt : Date.now()) - d.start - (d.pausedFor || 0);
+ACTS["doing-done"] = () => { const d = APP.state.doing; if (!d) return; Player.start(d, { spec:{ mod:"timer", o:{ title:d.t } }, start:d.start, min:d.runs || d.min }).then(() => Player.finish()); };
+
+/* you just did something: no next suggestion. The app rests until you ask or the time has passed */
+function restCard(r) {
+  const it = APP.state.place.find(p => p.id === r.id); if (!it) return "";
+  const p = it && APP.state.paths.find(x => x.cur < x.steps.length && x.steps[x.cur].micro.some(m => m.t === it.t)), n = p ? microDoneCount(p) : 0;
+  return `<article class="hero-card rest" data-key="rest">
+    <h2 class="hc-title">${r.night ? "Still nothing needs you." : "That's enough for now."}</h2>
+    <p class="hc-d">${r.night ? "Phone down, eyes closed. Tomorrow is ready." : `You set down ${thingWord(it).a}: ${esc(it.t)}. It grows on its own.`}</p>
+    ${n >= 2 ? `<p class="hc-d"><b>${plural(n, "task")} done on "${esc(p.steps[p.cur].t)}".</b> The next step is open when you want it.</p>` : ""}
+    <div class="hc-links">${n >= 2 ? `<button class="linkbtn" data-act="open-path" data-v="${esc(p.id)}">Open ${esc(p.label)}</button>` : ""}<button class="linkbtn" data-act="place-open">Look at your place</button><button class="linkbtn" data-act="rest-more">I'd like one more idea</button></div>
+  </article>`;
+}
 
 function viewNow() {
-  const st = APP.state, ctx = getContext(), d = st.doing;
+  const st = APP.state, ctx = getContext(), d = st.doing, rest = !d && !APP.lastAsk && st.rest && Date.now() < st.rest.until ? st.rest : null;
   APP.ctx = ctx;
   let list, reply = "";
   if (APP.lastAsk) {
@@ -82,44 +84,34 @@ function viewNow() {
     reply = agentSays(`${esc(askReply(r, list.length))} <button class="linkbtn" data-act="ask-clear">Clear</button>`);
   } else list = suggest(ctx, 5);
   APP.list = list;
-  const hero = d ? timerCard(d) : ctx.T === "night" && !APP.lastAsk ? nightCard(ctx, list) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="card empty">Nothing fits this exact moment. Try "Tune" and give me a little more time.</div>`;
-  const alts = (d ? list.slice(0, 3) : list.slice(1, 4)).filter(c => !(d && c.id === d.id));
-  const todayLog = st.log.filter(l => l.date === ymd(now()));
-  return `<section class="now">
-    <div class="hello">${eyebrow(longDate(ctx.at))}<h1>${greet(ctx)}</h1></div>
-    ${ctxChips(ctx)}
-    ${reply}
-    ${hero}
-    <form class="askbar" data-form="ask" role="search"><label class="sr" for="in-ask">Tell me how you feel or how long you have</label>
-      <input id="in-ask" name="q" placeholder="How do you feel right now?" autocomplete="off" maxlength="120">
-      <button type="submit" aria-label="Ask">${icon("send", 20)}</button></form>
-    <div class="askchips">${["I have 10 minutes","I'm bored","Something social","I'm tired","Get me outside"].map(q => `<button data-act="ask-chip" data-v="${q}">${q}</button>`).join("")}</div>
-    ${alts.length ? `<h2 class="sec">Also fits right now</h2><div class="alts">${alts.map(c => `<button class="alt" data-act="pick-alt" data-v="${esc(c.id)}">${tile(c.ic || CAT_IC[c.cat], CAT_TONE[c.cat], "sm")}<span><b>${esc(c.t)}</b><span>${c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)}${c.tag ? `, ${esc(c.tag)}` : ""}</span></span>${icon("chevron-right", 18)}</button>`).join("")}</div>` : ""}
-    ${todayCards(ctx)}
-    ${todayLog.length ? `<div class="card"><div class="meter-top"><b>Instead of scrolling today</b><small>${plural(todayLog.length, "thing")}, ${fmtMin(todayLog.reduce((a, l) => a + l.min, 0))}</small></div>
-      <ul class="donelist">${todayLog.slice(0, 5).map(l => `<li>${icon("circle-check", 18)}<span>${esc(l.t)}</span><small>${hm(new Date(l.at))}</small></li>`).join("")}</ul></div>` : ""}
+  const night = ctx.T === "night" && !APP.lastAsk, quiet = d || rest;
+  const hero = d ? doingCard(d) : (rest && restCard(rest)) || (night ? nightCard(ctx) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
+  const alts = quiet || night ? [] : list.slice(1, 4);
+  return `<section class="now ${quiet ? "resting" : ""}">
+    <div class="hello"><h1>${greet(ctx)}</h1>${ctxLine(ctx)}</div>
+    <div class="place-window" data-place data-place-window><button class="place-open" data-act="place-open">${icon("trees", 16)}Your place</button></div>
+    <div class="now-side">${hero}
+    ${quiet ? "" : `<div class="shore">
+      ${reply}
+      <form class="askbar" data-form="ask" role="search"><label class="sr" for="in-ask">Tell me how you feel or how long you have</label>
+        <input id="in-ask" name="q" placeholder="Or tell me how it is right now" autocomplete="off" maxlength="120">
+        <button type="submit" aria-label="Ask">${icon("send", 20)}</button></form>
+      <div class="askchips">${(night ? ["I can't sleep","I feel lonely"] : ["10 minutes","I'm bored","Something social","I'm tired","Get me outside"]).map(q => `<button data-act="ask-chip" data-v="${q}">${q}</button>`).join("")}<button data-act="sheet-tune">${icon("sliders-horizontal", 15)}Tune</button></div>
+      ${alts.length ? `<h2 class="sec">Also fits right now</h2><div class="alts">${alts.map(c => `<button class="alt" data-act="pick-alt" data-v="${esc(c.id)}">${tile(c.ic || CAT_IC[c.cat], CAT_TONE[c.cat], "sm")}<span><b>${esc(c.t)}</b><span>${c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)}${c.tag ? `, ${esc(c.tag)}` : ""}</span></span>${icon("chevron-right", 18)}</button>`).join("")}</div>` : ""}
+      ${night ? "" : todayCards(ctx)}
+      <p class="shore-end">That's everything. Nothing below here.</p>
+    </div>`}</div>
   </section>`;
 }
-
-function todayCards(ctx) {
-  const st = APP.state, out = [];
-  const active = st.paths.filter(p => !p.paused);
-  if (active.length) out.push(`<button class="card mini" data-act="nav" data-v="paths"><div class="meter-top"><b>Your paths</b>${icon("chevron-right", 18)}</div>
-    ${active.slice(0, 3).map(p => `<div class="pmini">${icon(p.ic, 18)}<span>${esc(p.label)}</span><div class="track"><i style="width:${pathPct(p)}%"></i></div></div>`).join("")}</button>`);
-  const news = todaysNews(), seen = new Set(st.check.news?.date === ymd(now()) ? st.check.news.seen : []);
-  out.push(`<button class="card mini sunny" data-act="nav" data-v="check/news">${tile("newspaper", "t-white")}<span><b>Today's good news</b><span>${news.filter(n => seen.has(n.id)).length} of 5 read. Five true stories, then done.</span></span>${icon("chevron-right", 18)}</button>`);
+function todayCards() {
+  const st = APP.state, out = [], news = todaysNews(), seen = new Set(st.check.news?.date === ymd(now()) ? st.check.news.seen : []);
+  if (!news.every(n => seen.has(n.id))) out.push(`<button class="card mini sunny" data-act="nav" data-v="check/news">${tile("newspaper", "t-white")}<span><b>Five good news stories</b><span>True ones, then it ends.</span></span>${icon("chevron-right", 18)}</button>`);
   if (!st.catcherSet) out.push(`<button class="card mini skyc" data-act="sheet-catcher">${tile("zap", "t-white")}<span><b>Catch me before I scroll</b><span>When you open Instagram or TikTok, I show up first. 2 minutes to set up.</span></span>${icon("chevron-right", 18)}</button>`);
-  out.push(`<button class="card mini" data-act="catch-demo">${tile("smartphone", "t-coral")}<span><b>Try it: open Instagram</b><span>See what happens when the scroll catcher kicks in.</span></span>${icon("chevron-right", 18)}</button>`);
-  return `<h2 class="sec">Today</h2><div class="minis">${out.join("")}</div>`;
+  return out.length ? `<div class="minis">${out.join("")}</div>` : "";
 }
 
 /* ------------------------------------------------------------ actions on Now */
 const findCand = (id) => (APP.list || []).find(c => c.id === id) || (APP.catchList || []).find(c => c.id === id) || (APP.dayList || []).find(c => c.id === id);
-ACTS.do = (el) => {
-  const c = findCand(el.dataset.v); if (!c) return;
-  APP.state.doing = { id:c.id, t:c.t, d:c.d, cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, start:Date.now(), paused:false, pausedFor:0 };
-  APP.lastAsk = null; save(); go("now"); startTick();
-};
 ACTS.other = (el) => {
   const st = APP.state, day = ymd(now()), id = el.dataset.v;
   st.skips[day] = [...new Set([...(st.skips[day] || []), id])];
@@ -157,48 +149,14 @@ ACTS.why = (el) => {
     <details class="card rules" open><summary>What I looked at</summary>
       <ol class="log static">${ex.tools.map(t => `<li>${icon("circle-check", 16)}<code>${esc(t)}</code></li>`).join("")}</ol>
       <p class="small muted">In this prototype the agent is rule-based and most sources are sample data. In the real app these are calls to connectors you approved (MCP), and nothing leaves your phone without asking.</p></details>
-    ${btn("Got it", "close-sheet", "btn-ghost")}`, { label:"Why this suggestion" });
-};
-ACTS["good-night"] = () => {
-  logDone({ id:"sleep", t:"Went to sleep instead of scrolling", cat:"rest", min:1, kind:"sleep" });
-  refresh(); toast("Good night. See you in the morning.");
+    <div class="btn-row two">${btn(`${icon("calendar-plus", 18)}To my calendar`, "ics-one", "btn-ghost", `data-v="${esc(c.id)}"`)}${btn("Got it", "close-sheet", "btn-primary")}</div>`, { label:"Why this suggestion" });
 };
 ACTS["cant-sleep"] = () => openSheet(`<h2>Can't sleep?</h2><p class="muted">The feed makes it worse. Try one of these, lights low:</p>
   <ul class="reasons">${[["leaf","Breathe in for four, out for six, for two minutes"],["notebook-pen","Write down what's on your mind, then close the notebook"],["book-open","Read a few pages of a paper book in dim light"],["glass-water","A glass of water, then back to bed"]].map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${t}</span></li>`).join("")}</ul>
   <p class="small muted">If you have felt low or can't sleep for a while, talk to someone you trust. In an emergency anywhere in the EU, call <b>112</b>.</p>${btn("Okay", "close-sheet", "btn-ghost")}`, { label:"Can't sleep" });
 
-/* timer */
-let tick = null;
-function startTick() {
-  clearInterval(tick);
-  tick = setInterval(() => {
-    const d = APP.state.doing; if (!d || route().view !== "now" && route().view !== "") { if (!d) clearInterval(tick); return; }
-    const el = Math.round(elapsedMs(d) / 1000), total = d.min * 60, left = Math.max(0, total - el);
-    const c = $("#tclock"), b = $("#tbar");
-    if (c) c.textContent = el >= total ? "Time's up" : `${pad2(Math.floor(left / 60))}:${pad2(left % 60)}`;
-    if (b) b.style.width = Math.min(100, el / total * 100) + "%";
-  }, 1000);
-}
-AFTER.now = () => { if (APP.state.doing) startTick(); };
-ACTS["timer-pause"] = () => {
-  const d = APP.state.doing; if (!d) return;
-  if (d.paused) { d.pausedFor += Date.now() - d.pausedAt; d.paused = false; } else { d.paused = true; d.pausedAt = Date.now(); }
-  save(); refresh();
-};
-ACTS["timer-done"] = () => {
-  const st = APP.state, d = st.doing; if (!d) return;
-  const minutes = Math.max(1, Math.round(elapsedMs(d) / 6e4));
-  logDone({ id:d.id, t:d.t, cat:d.cat, min:Math.min(minutes, d.min * 2), kind:d.kind, path:d.path, planId:d.planId, golden:d.golden }, Math.min(minutes, d.min * 2));
-  st.doing = null; save(); clearInterval(tick);
-  const p = d.path && st.paths.find(x => x.id === d.path);
-  refresh();
-  if (p && microDoneCount(p) >= 2 && p.cur < p.steps.length) toast(`Nice. That's ${microDoneCount(p)} tasks on "${esc(p.steps[p.cur].t)}". Ready for the next step? Open your ${esc(p.label)} path.`);
-  else toast(`Nice one. Logged ${fmtMin(Math.min(minutes, d.min * 2))}: ${esc(d.t)}.`);
-};
-ACTS["timer-stop"] = () => { APP.state.doing = null; save(); clearInterval(tick); refresh(); };
-
 /* ask: plain words in, ideas out */
-FORMS.ask = (f) => { const q = f.q.value.trim(); if (!q) return; APP.lastAsk = { text:q, parsed:parseAsk(q) }; refresh(); };
+FORMS.ask = (f) => { const q = f.q.value.trim(); if (!q) return; f.reset(); f.q.blur(); APP.lastAsk = { text:q, parsed:parseAsk(q) }; refresh(); };
 ACTS["ask-chip"] = (el) => { APP.lastAsk = { text:el.dataset.v, parsed:parseAsk(el.dataset.v) }; refresh(); };
 ACTS["ask-clear"] = () => { APP.lastAsk = null; refresh(); };
 
@@ -236,8 +194,7 @@ function viewCatch(appName) {
 ACTS["catch-choose"] = (el) => {
   const c = (APP.catchList || []).find(x => x.id === el.dataset.v); APP.caught = false;
   if (!APP.state.onboard.done || !c) { go(APP.state.onboard.done ? "now" : "welcome"); return; }
-  APP.state.doing = { id:c.id, t:c.t, d:c.d, cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, start:Date.now(), paused:false, pausedFor:0 };
-  save(); history.replaceState(null, "", location.pathname + "#/now"); render(true); startTick();
+  history.replaceState(null, "", location.pathname + "#/now"); render(true); Player.start(c);
 };
 ACTS["catch-skip"] = (el) => {
   APP.caught = false;

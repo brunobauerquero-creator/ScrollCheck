@@ -76,7 +76,7 @@ const WEEKS = [
   { name:"Go deeper", sub:"change what you see" },
   { name:"Stretch", sub:"show you're in charge" },
 ];
-const LEVELS = ["Doom-scroller","Aware","Mindful","Balanced","ScrollWell pro"];
+const LEVELS = ["First look","Noticing","Choosing","Balanced","On your own"];
 
 /* Good news: real, sourced stories. Collective wins, nature, animals and science that helps many.
    No prizes, rankings, ages, rich lists or individual high achievers, so there is no one to measure yourself against. */

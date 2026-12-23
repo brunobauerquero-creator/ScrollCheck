@@ -41,7 +41,7 @@ function render(fromNav = false) {
   if (st.onboard.done && (v === "welcome" || v === "")) v = "now";
   const views = {
     welcome:viewWelcome, setup:() => viewSetup(+r.params[0] || 0), quiz:viewQuiz, now:viewNow, paths:viewPaths,
-    path:() => viewPath(r.params[0]), day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
+    path:() => viewPath(r.params[0]), place:viewPlace, day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
   };
   const html = (views[v] || viewNow)();
   const changed = v !== lastView || fromNav;
@@ -51,10 +51,11 @@ function render(fromNav = false) {
 }
 function paint(v, html, enter = true) {
   document.body.dataset.view = v;
+  // a new screen comes in fresh; on the same screen only what differs changes, so living parts and typing survive
   const main = $("#main");
-  main.className = "view" + (enter ? " enter" : "");
-  main.innerHTML = html;
-  chrome(v);
+  if (enter) { main.className = "view enter"; main.innerHTML = html; } else { main.classList.remove("enter"); morph(main, html); }
+  chrome(v); Stage.sync(main);
+  if (v === "now" || v === "welcome") Place.show("now"); else if (v === "place") Place.show("explore"); else Place.hide();
   AFTER[v]?.();
 }
 const AFTER = {};
@@ -63,13 +64,11 @@ function refresh() { const y = window.scrollY; render(false); window.scrollTo({ 
 
 function chrome(v) {
   const st = APP.state, p = persona();
-  const tabsOn = st.onboard.done && !["welcome","setup","quiz","catch"].includes(v);
+  const tabsOn = st.onboard.done && !["welcome","setup","quiz","catch","place"].includes(v);
   document.body.classList.toggle("no-tabs", !tabsOn);
   const tabv = v === "path" ? "paths" : v;
-  $("#tabs").innerHTML = `<div class="tabs-in" role="tablist">${TABS.map(t => `<button class="tab" role="tab" data-act="tab" data-v="${t.v}" aria-selected="${t.v === tabv}"><span class="ti">${icon(t.ic)}</span>${t.l}</button>`).join("")}</div>`;
-  const n = badges().filter(b => b.on).length;
-  $("#bc").innerHTML = st.onboard.done ? `<button class="badgecount" data-act="tab" data-v="you" aria-label="${n} badges earned">${icon("trophy", 14)}<span>${n}</span></button>` : "";
-  $("#banner").innerHTML = p && v !== "catch" ? `<div class="banner"><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><p><b>Sample:</b> ${esc(p.name)}, ${esc(p.tag)}</p><button data-act="sheet-personas">Switch</button><button data-act="exit-persona" aria-label="Leave the sample profile">${icon("x", 18)}</button></div>` : "";
+  morph($("#tabs"), `<div class="tabs-in">${TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.v}" ${t.v === tabv ? 'aria-current="page"' : ""}><span class="ti">${icon(t.ic)}</span>${t.l}</button>`).join("")}</div>`);
+  morph($("#banner"), p && !["catch", "place"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : "");
 }
 
 /* ------------------------------------------------------------ sheets (bottom sheets) and toasts */
@@ -109,8 +108,8 @@ document.addEventListener("input", (e) => { const el = e.target.closest("[data-i
 document.addEventListener("change", (e) => { const el = e.target.closest("[data-change]"); if (el && INS[el.dataset.change]) INS[el.dataset.change](el, e); });
 document.addEventListener("submit", (e) => { const f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); FORMS[f.dataset.form]?.(f, e); } });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape" && APP.sheet) closeSheet();
-  if (QUIZKEYS(e)) e.preventDefault();
+  if (e.key === "Escape") { if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "place") go("now"); }
+  if (!Player.open() && QUIZKEYS(e)) e.preventDefault();
 });
 
 /* ------------------------------------------------------------ sample profiles */
@@ -123,9 +122,9 @@ function personaCards(compact = false) {
       ${icon("chevron-right", 20)}</button>`;
   }).join("")}</div>`;
 }
-ACTS.persona = (el) => { closeSheet(); loadMode(el.dataset.v); refreshWeather().then(ok => ok && refresh()); go("now"); toast(`You're exploring ${esc(persona().name)}'s profile. Nothing here touches your own data.`); };
-ACTS["exit-persona"] = () => { closeSheet(); loadMode("own"); go(APP.state.onboard.done ? "now" : "welcome"); };
-ACTS["sheet-personas"] = () => openSheet(`<h2>Explore a sample profile</h2><p class="muted small">Five different lives, one app. Each sample keeps its own progress on this device.</p>
+ACTS.persona = (el) => { closeSheet(); loadMode(el.dataset.v); Place.reset(); refreshWeather().then(ok => ok && refresh()); go("now"); toast(`You're exploring ${esc(persona().name)}'s profile. Nothing here touches your own data.`); };
+ACTS["exit-persona"] = () => { closeSheet(); loadMode("own"); Place.reset(); go(APP.state.onboard.done ? "now" : "welcome"); };
+ACTS["sheet-personas"] = () => openSheet(`<h2>Explore a sample profile</h2><p class="muted small">Five different lives, one app. Each sample keeps its own progress on this device.${persona() ? ` You're looking at <b>${esc(persona().name)}</b>, ${esc(persona().tag)}.` : ""}</p>
   ${personaCards(true)}
-  <div class="btn-row">${APP.mode !== "own" ? btn("Back to my own profile", "exit-persona", "btn-ghost") : ""}${APP.mode !== "own" ? btn("Reset this sample", "reset-persona", "btn-quiet") : ""}</div>`, { label:"Sample profiles" });
-ACTS["reset-persona"] = () => { const id = APP.mode; store.del(keyFor(id)); loadMode(id); closeSheet(); go("now"); toast("Sample profile reset."); };
+  <div class="btn-row">${APP.mode !== "own" ? btn("Leave the sample", "exit-persona", "btn-primary") : ""}${APP.mode !== "own" ? btn("Reset this sample", "reset-persona", "btn-quiet") : ""}</div>`, { label:"Sample profiles" });
+ACTS["reset-persona"] = () => { const id = APP.mode; store.del(keyFor(id)); loadMode(id); Place.reset(); closeSheet(); go("now"); toast("Sample profile reset."); };

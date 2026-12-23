@@ -1,0 +1,24 @@
+.lab{padding:0}
+.lab-top{max-width:1180px;margin:0 auto;padding:28px 20px 12px}
+.lab-top h1{font-size:34px;letter-spacing:-.6px}
+.lab-top p{color:var(--ink-muted);max-width:60ch}
+.lab-main{max-width:1180px;margin:0 auto;padding:0 20px 40px;display:grid;grid-template-columns:200px minmax(0,1fr);gap:24px;align-items:start}
+.lab-list{display:grid;gap:4px;position:sticky;top:12px}
+.lab-list button{border:0;background:none;text-align:left;border-radius:14px;padding:10px 14px;font-weight:800;min-height:44px}
+.lab-list button[aria-current="true"]{background:var(--ink);color:var(--blush)}
+.lab-stage{display:grid;gap:14px;min-width:0}
+.lab-bar{display:grid;gap:10px}
+.lab-states,.lab-tools{display:flex;flex-wrap:wrap;gap:6px;align-items:center}
+.lab-states button,.lab-tools button{border:2px solid var(--blush-deep);background:var(--surface);border-radius:999px;padding:6px 14px;font-weight:800;font-size:14px;min-height:40px}
+.lab-states button[aria-pressed="true"]{background:var(--coral);border-color:var(--coral)}
+.lab-tools button[aria-pressed="true"]{background:var(--sky);border-color:var(--sky)}
+.lab-tools label{display:flex;gap:6px;align-items:center;font-weight:700;font-size:14px;min-height:40px;padding:0 6px}
+.lab-frame{display:grid;grid-template-columns:min(390px,100%) minmax(0,1fr);gap:24px;align-items:start}
+.lab-phone{position:relative;height:min(780px,82dvh);border-radius:32px;overflow:hidden;background:var(--blush);box-shadow:0 0 0 8px var(--ink)}
+.lab-phone>div{position:absolute;inset:0;overflow:auto}
+.lab-side h2{font-size:24px}.lab-side h3{font-size:17px;margin-top:16px}
+.lab-side p{color:var(--ink-muted);margin-top:4px}
+.lab-side dl{display:grid;grid-template-columns:auto 1fr;gap:4px 14px;margin:14px 0 0;font-size:14px}
+.lab-side dt{font-weight:800}.lab-side dd{margin:0;font-variant-numeric:tabular-nums}
+#log{margin:6px 0 0;padding-left:20px;font:13px/1.5 ui-monospace,Menlo,monospace;color:var(--ink-muted);max-height:220px;overflow:auto;word-break:break-word}
+@media (max-width:900px){.lab-main{grid-template-columns:minmax(0,1fr)}.lab-list{position:static;grid-auto-flow:column;grid-auto-columns:max-content;overflow-x:auto}.lab-frame{grid-template-columns:minmax(0,1fr)}}

@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>ScrollWell lab: every living part</title>
+<meta name="robots" content="noindex">
+<link rel="icon" type="image/png" href="../icons/icon-192.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<link rel="stylesheet" href="../app.css">
+<link rel="stylesheet" href="../css/alive.css">
+<link rel="stylesheet" href="lab.css">
+</head>
+<body class="lab">
+<header class="lab-top"><h1>Every living part</h1><p>Each module alone, in all its states. Pick one, then a state. This page is for reviewing and reusing them.</p></header>
+<div class="lab-main">
+  <nav class="lab-list" id="list" aria-label="Modules"></nav>
+  <section class="lab-stage">
+    <div class="lab-bar"><div class="lab-states" id="states" role="group" aria-label="States"></div>
+      <div class="lab-tools"><button id="b-pause" aria-pressed="false">Pause</button><button id="b-restart">Restart</button><button id="b-remove">Remove</button><label><input type="checkbox" id="c-still"> Reduced motion</label><label><input type="checkbox" id="c-sound"> Sound</label></div></div>
+    <div class="lab-frame"><div class="lab-phone"><div id="host" data-place></div></div>
+      <div class="lab-side"><h2 id="t"></h2><p id="about"></p><dl id="facts"></dl><h3>Events</h3><ol id="log"></ol></div></div>
+  </section>
+</div>
+<div id="live" class="sr" aria-live="polite"></div>
+<script src="../js/icons.js"></script>
+<script src="../js/stage.js"></script>
+<script src="../js/modules.js"></script>
+<script src="lab.js"></script>
+</body>
+</html>

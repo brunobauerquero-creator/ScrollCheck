@@ -1,14 +1,21 @@
-/* ScrollWell offline support: the app shell is cached, so the app opens without a connection.
-   Weather and fonts come from the network when it is there. Bump VERSION when files change. */
-const VERSION = "scrollwell-v3.0.0";
-const SHELL = ["./", "./index.html", "./app.css", "./manifest.webmanifest", "./js/icons.js", "./js/content.js", "./js/engine.js",
-  "./js/ui.js", "./js/setup.js", "./js/now.js", "./js/views.js", "./js/boot.js", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png"];
-self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });
+/* ScrollWell offline support: the whole app is stored on the first visit, so everything works without a connection.
+   Weather comes from the network when it is there. Raise VERSION with every release. */
+const VERSION = "scrollwell-v4.0.0";
+const SHELL = ["./", "./index.html", "./app.css", "./css/alive.css", "./fonts/fonts.css", "./fonts/fredoka-latin.woff2", "./fonts/fredoka-latin-ext.woff2", "./fonts/nunito-latin.woff2", "./fonts/nunito-latin-ext.woff2",
+  "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./img/place-day.webp", "./img/place-evening.webp", "./img/place-night.webp",
+  "./js/icons.js", "./js/content.js", "./js/engine.js", "./js/morph.js", "./js/stage.js", "./js/modules.js", "./js/ui.js", "./js/place.js", "./js/setup.js", "./js/now.js", "./js/do.js", "./js/views.js", "./js/boot.js",
+  "./vendor/three.js", "./js/mods/world.js", "./js/mods/place-things.js", "./js/mods/timer.js", "./js/mods/hold.js", "./js/mods/bye.js", "./js/mods/breathe.js", "./js/mods/write.js", "./js/mods/call.js",
+  "./js/mods/moves.js", "./js/mods/cards.js", "./js/mods/words.js", "./js/mods/beat.js", "./js/mods/sketch.js"];
+self.addEventListener("install", (e) => { e.waitUntil(caches.open(VERSION).then(c => c.addAll(SHELL.map(u => new Request(u, { cache:"reload" })))).then(() => self.skipWaiting())); });
 self.addEventListener("activate", (e) => { e.waitUntil(caches.keys().then(keys => Promise.all(keys.filter(k => k !== VERSION).map(k => caches.delete(k)))).then(() => self.clients.claim())); });
 self.addEventListener("fetch", (e) => {
   const url = new URL(e.request.url);
-  if (e.request.method !== "GET" || url.origin !== location.origin) return;
-  // network first for the app itself, so updates arrive; the cache is the fallback when offline
-  e.respondWith(fetch(e.request).then(r => { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); return r; })
-    .catch(() => caches.match(e.request).then(m => m || caches.match("./index.html"))));
+  if (e.request.method !== "GET" || url.origin !== location.origin || e.request.headers.has("range")) return;
+  // the network first, so releases arrive; the stored copy answers when there is no connection or it takes too long
+  const stored = () => caches.match(e.request, { ignoreSearch:true }).then(m => m || (e.request.mode === "navigate" ? caches.match("./index.html") : undefined));
+  const net = fetch(e.request).then(r => { if (r.ok && r.status === 200) { const copy = r.clone(); caches.open(VERSION).then(c => c.put(e.request, copy)); } return r; });
+  e.respondWith(new Promise((ok, no) => {
+    const slow = setTimeout(() => stored().then(m => m && ok(m)), 2500);
+    net.then(r => { clearTimeout(slow); ok(r); }, (err) => { clearTimeout(slow); stored().then(m => m ? ok(m) : no(err)); });
+  }));
 });

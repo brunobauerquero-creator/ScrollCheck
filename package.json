@@ -1,0 +1,19 @@
+{
+  "name": "scrollwell",
+  "private": true,
+  "description": "Development tools only. The published site has no build step and does not need this file.",
+  "type": "module",
+  "scripts": {
+    "start": "node tools/serve.mjs",
+    "check": "node tools/check.mjs",
+    "vendor": "node tools/vendor.mjs",
+    "posters": "node tools/posters.mjs"
+  },
+  "devDependencies": {
+    "@fontsource-variable/fredoka": "^5.3.1",
+    "@fontsource-variable/nunito": "^5.3.1",
+    "esbuild": "^0.28.2",
+    "playwright": "^1.66.1",
+    "three": "^0.188.0"
+  }
+}

@@ -56,12 +56,12 @@ function viewPath(id) {
 ACTS["open-path"] = (el) => go(`path/${encodeURIComponent(el.dataset.v)}`);
 ACTS["micro-do"] = (el) => {
   const p = APP.state.paths.find(x => x.id === el.dataset.p), m = p?.steps[p.cur]?.micro.find(x => x.id === el.dataset.v); if (!m) return;
-  APP.state.doing = { id:m.id, t:m.t, d:"", cat:p.cat, min:m.min, ic:p.ic, kind:"path", path:p.id, start:Date.now(), paused:false, pausedFor:0 };
-  save(); go("now"); startTick();
+  history.replaceState(null, "", location.pathname + "#/now"); render(true);
+  Player.start({ id:m.id, t:m.t, d:"", cat:p.cat, min:m.min, ic:p.ic, where:m.where, kind:"path", path:p.id });
 };
 ACTS["micro-tick"] = (el) => {
   const st = APP.state, p = st.paths.find(x => x.id === el.dataset.p), m = p?.steps[p.cur]?.micro.find(x => x.id === el.dataset.v); if (!m) return;
-  if (p.log[m.id]) { delete p.log[m.id]; st.log = st.log.filter(l => l.cid !== m.id || l.date !== ymd(now())); save(); refresh(); return; }
+  if (p.log[m.id]) { delete p.log[m.id]; unlogToday(m.id); save(); refresh(); return; }
   logDone({ id:m.id, t:m.t, cat:p.cat, min:m.min, kind:"path", path:p.id });
   refresh(); $(`[data-act="micro-tick"][data-v="${CSS.escape(m.id)}"]`)?.classList.add("pop");
 };
@@ -101,23 +101,39 @@ function viewDay(which) {
   const blocks = dayPlan(date), cal = isOn("ics") ? "your calendar file" : isOn("gcal") ? "Google Calendar" : isOn("outlook") ? "Outlook" : null;
   APP.dayList = blocks.filter(b => b.c).map(b => b.c);
   APP.dayBlocks = { date:ymd(date), blocks };
-  const mNow = base.getHours() * 60 + base.getMinutes();
+  const mNow = base.getHours() * 60 + base.getMinutes(), today = which === "today", past = (b) => today && b.m + b.len <= mNow, isNow = (b) => today && b.m <= mNow && mNow < b.m + b.len;
+  const row = (b) => {
+    const tag = b.kind === "cal" ? (b.src === "ics" ? "Calendar file" : b.src === "added" ? "Added" : "Calendar") : b.kind === "sug" ? "Idea" : b.kind === "wind" ? "Evening" : "Free";
+    return `<li class="tl ${b.kind} ${isNow(b) ? "isnow" : ""}" data-key="${b.m}:${b.kind}"><span class="tl-t">${b.s}</span><span class="tl-dot"></span>
+      <div class="tl-c"><span class="tl-k">${isNow(b) ? "Now, " + tag.toLowerCase() : tag}</span><b>${esc(b.t)}</b>${b.d ? `<span>${esc(b.d)}</span>` : ""}
+      ${b.kind === "sug" && b.c && !past(b) ? `<div class="tl-a">${today && (isNow(b) || b.m - mNow < 90) ? `<button class="linkbtn" data-act="do" data-v="${esc(b.c.id)}">Do it now</button>` : ""}<button class="linkbtn" data-act="day-ics" data-v="${esc(b.c.id)}">Add to calendar</button></div>` : ""}</div></li>`;
+  };
+  // if nothing is planned for this moment, the moment itself comes first, with the same idea Now has
+  if (today && !blocks.some(isNow)) {
+    const ctx = getContext(), c = suggest(ctx, 1)[0], next = blocks.find(b => b.m > mNow), till = next ? next.m : mNow + 60;
+    if (c) { APP.dayList.push(c); blocks.push({ m:mNow, len:till - mNow, t:c.t, d:`Free until ${fromMin(till)}. ${c.d}`, kind:"sug", c, s:fromMin(mNow), e:fromMin(till) }); blocks.sort((a, b) => a.m - b.m); }
+  }
+  const gone = blocks.filter(past), rest = blocks.filter(b => !past(b));
   return `<section class="day">
-    <div class="hello">${eyebrow(longDate(date))}<h1>Your day, <span class="hl-sun">gaps filled</span></h1></div>
+    <div class="hello"><h1>${today ? `The rest of your day` : `Tomorrow`}</h1><p class="ctxline">${longDate(date)}</p></div>
+    ${dayArc(date, blocks, today ? mNow : null)}
     ${seg([["today", "Today"], ["tomorrow", "Tomorrow"]], which, "day-switch")}
-    <p class="small muted">${cal ? `Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `No calendar connected yet, so I'm planning around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
+    ${gone.length ? `<details class="earlier"><summary>Earlier today</summary><ol class="timeline">${gone.map(row).join("")}</ol></details>` : ""}
+    <ol class="timeline">${rest.map(row).join("")}</ol>
     ${!cal ? `<button class="card mini" data-act="conn" data-v="ics">${tile("upload", "t-sky")}<span><b>Bring your real calendar</b><span>Import a .ics file from any calendar app. It stays on this device.</span></span>${icon("chevron-right", 18)}</button>` : ""}
-    <ol class="timeline">${blocks.map(b => {
-      const isNow = which === "today" && b.m <= mNow && mNow < b.m + b.len;
-      const past = which === "today" && b.m + b.len <= mNow;
-      const tag = b.kind === "cal" ? `<span class="tag">${b.src === "ics" ? "Calendar file" : b.src === "added" ? "Added" : "Calendar"}</span>`
-        : b.kind === "sug" ? `<span class="tag fit">Suggested</span>` : b.kind === "wind" ? `<span class="tag q">Wind down</span>` : `<span class="tag">Free</span>`;
-      return `<li class="tl ${b.kind} ${isNow ? "isnow" : ""} ${past ? "past" : ""}"><span class="tl-t">${b.s}</span><span class="tl-dot"></span>
-        <div class="tl-c">${tag}${isNow ? `<span class="tag nowtag">Now</span>` : ""}<b>${esc(b.t)}</b>${b.d ? `<span>${esc(b.d)}</span>` : ""}
-        ${b.kind === "sug" && b.c ? `<div class="tl-a"><button class="linkbtn" data-act="day-ics" data-v="${esc(b.c.id)}">Add to calendar</button>${which === "today" && !past ? `<button class="linkbtn" data-act="do" data-v="${esc(b.c.id)}">Do it now</button>` : ""}</div>` : ""}</div></li>`;
-    }).join("")}</ol>
-    ${btn(`${icon("calendar-plus", 18)}Put all suggestions in my calendar`, "day-ics-all", "btn-ghost")}
+    <p class="small muted">${cal ? `Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `Planned around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
+    ${btn(`${icon("calendar-plus", 18)}Put the ideas in my calendar`, "day-ics-all", "btn-ghost")}
   </section>`;
+}
+/* the day as light: the sun's real path over your city, with what's planned standing on the horizon */
+function dayArc(date, blocks, mNow) {
+  const city = CITIES[APP.state.user.city] || CITIES.other, sun = sunLocal(date, city), m = (d) => d.getHours() * 60 + d.getMinutes(), rise = m(sun.rise), set = m(sun.set), X = (t) => 12 + t / 1440 * 376, H = 96;
+  const noon = (rise + set) / 2, half = (set - rise) / 2, y = (t) => H - Math.cos((t - noon) / half * Math.PI / 2) * 66, up = (t) => t > rise && t < set, pts = Array.from({ length:41 }, (_, i) => rise + (set - rise) * i / 40).map(t => `${X(t).toFixed(1)} ${y(t).toFixed(1)}`).join(" L");
+  const night = mNow != null && !up(mNow);
+  return `<div class="arc ${night ? "dark" : ""}"><svg viewBox="0 0 400 128" role="img" aria-label="Sunrise ${hm(sun.rise)}, sunset ${hm(sun.set)}"><path class="arc-day" d="M${X(rise)} ${H} L${pts} L${X(set)} ${H} Z"/><path class="arc-line" d="M${pts}"/><rect class="arc-sea" x="0" y="${H}" width="400" height="32"/>
+    ${blocks.filter(b => b.kind !== "free").map(b => `<rect class="arc-${b.kind}" x="${X(b.m).toFixed(1)}" y="${H - 7}" width="${Math.max(5, b.len / 1440 * 376).toFixed(1)}" height="${b.kind === "cal" ? 7 : 7}" rx="3"/>`).join("")}
+    ${mNow != null ? (up(mNow) ? `<circle class="arc-sun" cx="${X(mNow).toFixed(1)}" cy="${y(mNow).toFixed(1)}" r="12"/>` : `<circle class="arc-moon" cx="${X(mNow).toFixed(1)}" cy="${H - 34}" r="9"/>`) + `<path class="arc-now" d="M${X(mNow).toFixed(1)} ${H - 7} v14"/>` : ""}
+    <text x="${X(rise)}" y="119" text-anchor="middle">${hm(sun.rise)}</text><text x="${X(set)}" y="119" text-anchor="middle">${hm(sun.set)}</text></svg></div>`;
 }
 ACTS["day-switch"] = (el) => go(`day/${el.dataset.v}`);
 const blockStart = (b) => { const d = new Date(APP.dayBlocks.date + "T00:00:00"); d.setMinutes(b.m); return d; };
@@ -187,7 +203,7 @@ function checkPlan() {
       ${pool.length ? `<ul class="acts">${pool.map(x => actHTML(x, false, false)).join("")}</ul>` : `<p class="empty">Everything here is already in your plan.</p>`}</div>
     <div class="card"><b>Keep it with you</b><p class="small muted">Copy your plan into your notes.</p>${btn("Copy plan as text", "copy-plan", "btn-ghost")}</div>`;
 }
-ACTS["plan-tick"] = (el) => { const plan = APP.state.check.plan, id = el.dataset.v; plan.done[id] = !plan.done[id]; if (plan.done[id]) logDone({ id:"plan:" + id, t:ACT[id].title, cat:"practical", min:5, kind:"plan", planId:id }); save(); refresh(); if (plan.done[id]) $(`[data-act="plan-tick"][data-v="${id}"]`)?.classList.add("pop"); };
+ACTS["plan-tick"] = (el) => { const plan = APP.state.check.plan, id = el.dataset.v; plan.done[id] = !plan.done[id]; if (plan.done[id]) logDone({ id:"plan:" + id, t:ACT[id].title, cat:"practical", min:5, kind:"plan", planId:id }); else unlogToday("plan:" + id); save(); refresh(); if (plan.done[id]) $(`[data-act="plan-tick"][data-v="${id}"]`)?.classList.add("pop"); };
 ACTS["plan-rm"] = (el) => {
   const plan = APP.state.check.plan, id = el.dataset.v, w = plan.weeks.findIndex(ws => ws.includes(id)), i = plan.weeks[w].indexOf(id), was = !!plan.done[id];
   plan.weeks[w].splice(i, 1); delete plan.done[id]; save(); refresh();
@@ -256,7 +272,6 @@ function viewYou() {
       <div class="days">${days.map((x, i) => `<div><div class="d ${active.has(x) ? "y" : ""} ${x === ymd(now()) ? "today" : ""}">${icon("check", 16)}</div>${"MTWTFSS"[i]}</div>`).join("")}</div>
       ${byCat.length ? `<div class="cbars">${byCat.map(([c, m]) => `<div class="cbar"><span>${CAT_LABEL[c] || c}</span><div class="track"><i style="width:${m / maxC * 100}%"></i></div><small>${fmtMin(m)}</small></div>`).join("")}</div>` : `<p class="empty">Nothing logged this week yet. Your first good thing is one tap away on Now.</p>`}</div>
 
-    <div class="card"><b class="h3">Badges</b><div class="badges">${badges().map(b => `<div class="bd ${b.on ? "" : "lock"}"><i>${icon(b.ic)}</i>${b.l}</div>`).join("")}</div></div>
 
     <h2 class="sec">Connections and privacy</h2>
     <div class="card"><p class="small muted">Read on this device only. Nothing is sold, nothing is posted. ${connected.length} of ${CONNECTORS.length} connected.</p>${connList()}

@@ -1,0 +1,80 @@
+/* Someone to move with: a little figure shows each move at the right pace and tells you when to change. It ends by itself. */
+const ST = { t:0, h:0, ua:[5, -5], la:[7, -3], ul:[2, -2], ll:[0, 0] };
+const F = { t:0, h:0, ua:[14, -14], la:[8, -8], ul:[8, -8], ll:[4, -4], front:true };           // front view, arms by the side
+const UP = { ...F, ua:[168, -168], la:[176, -176] };
+const PLANK = { t:64, h:70, ua:[0, 2], la:[0, 2], ul:[-64, -62], ll:[-64, -62] }, LOW = { t:80, h:78, ua:[-70, -68], la:[63, 63], ul:[-80, -79], ll:[-80, -79] };
+const FOLD = { t:122, h:158, ua:[-28, -30], la:[-34, -36], ul:[3, -3], ll:[-3, 2] }, DOG = { t:134, h:150, ua:[62, 65], la:[62, 65], ul:[-34, -30], ll:[-26, -30] };
+const FOUR = { t:69, h:62, ua:[0, 3], la:[0, 3], ul:[0, 4], ll:[-90, -90] }, CHILD = { t:101, h:100, ua:[82, 80], la:[88, 88], ul:[68, 66], ll:[-90, -90] }, COBRA = { t:40, h:14, ua:[-58, -56], la:[34, 32], ul:[-90, -89], ll:[-90, -90] };
+const LUNGE = { t:2, h:0, ua:[172, 176], la:[176, 178], ul:[80, -54], ll:[-2, -56] }, SQUAT = { t:36, h:20, ua:[78, 74], la:[92, 88], ul:[78, 74], ll:[-24, -22] }, SIT = { t:-4, h:0, ua:[62, 60], la:[78, 76], ul:[90, 88], ll:[90, 88] };
+const SETS = {
+  stretch:{ name:"Loosen up", moves:[
+    { n:"Ear to shoulder", c:"Let your head get heavy. No pulling.", s:36, per:7, a:{ ...F, h:-26 }, b:{ ...F, h:26 } },
+    { n:"Reach and lean", c:"Long arms, slow sides.", s:40, per:8, a:{ ...UP, t:-17, h:-15, ua:[156, -184], la:[160, -190] }, b:{ ...UP, t:17, h:15, ua:[184, -156], la:[190, -160] } },
+    { n:"Hang forward", c:"Knees soft. Let your arms dangle.", s:40, per:9, a:{ ...FOLD, t:104, h:130, ua:[-6, -9], la:[-4, -8] }, b:FOLD },
+    { n:"Long lunge", c:"Sink a little lower each time you breathe out.", s:30, per:8, a:{ ...LUNGE, ul:[66, -44], ll:[4, -50] }, b:LUNGE, flip:true },
+    { n:"Round and arch", c:"Push the floor away, then let your belly drop.", s:40, per:7, a:{ ...FOUR, bend:-15, h:104 }, b:{ ...FOUR, bend:11, h:28 } },
+    { n:"Reach for your feet", c:"It doesn't matter how far you get.", s:36, per:8, a:SIT, b:{ ...SIT, t:44, h:56, ua:[74, 72], la:[84, 82] } },
+    { n:"Rest here", c:"Forehead down, arms long. Breathe into your back.", s:44, per:8, a:CHILD, b:{ ...CHILD, t:98, bend:-7 } } ] },
+  strong:{ name:"Three rounds", rounds:3, rest:14, moves:[
+    { n:"Squats", c:"Weight in your heels. Chest proud.", s:32, per:2.7, a:ST, b:SQUAT },
+    { n:"Push-ups", c:"On your knees is just as good.", s:28, per:2.6, a:PLANK, b:LOW },
+    { n:"Plank", c:"One straight line. Keep breathing.", s:28, per:5, a:PLANK, b:{ ...PLANK, t:63, h:66 } } ] },
+  flow:{ name:"A slow round of yoga", rounds:3, moves:[
+    { n:"Stand tall", c:"Breathe in, arms up.", s:9, per:9, a:{ ...ST }, b:{ ...ST, ua:[172, 178], la:[176, 180], h:-8 }, once:true }, { n:"Fold", c:"Breathe out, all the way down.", s:9, per:9, a:{ ...ST, t:20, ua:[120, 118], la:[120, 118] }, b:FOLD, once:true },
+    { n:"Plank", c:"Step back. Long line.", s:9, per:9, a:{ ...PLANK, t:70 }, b:PLANK, once:true }, { n:"Cobra", c:"Hips down, heart up.", s:10, per:10, a:{ ...COBRA, t:66, h:50, ua:[-72, -70], la:[60, 58] }, b:COBRA, once:true },
+    { n:"Downward dog", c:"Hips high. Stay for three breaths.", s:18, per:6, a:{ ...DOG, ul:[-34, -26], ll:[-26, -40] }, b:DOG } ] },
+  dance:{ name:"One song", moves:[
+    { n:"Just bounce", c:"Door closed? Music on. Nobody is watching.", s:26, per:.9, a:{ ...F, ua:[30, -30], la:[100, -100], ul:[16, -16], ll:[-14, 14] }, b:{ ...F, ua:[36, -36], la:[126, -126], ul:[8, -8], ll:[2, -2] } },
+    { n:"Hands up", c:"Higher. Sillier.", s:26, per:.9, a:{ ...UP, t:-9, h:12, ua:[150, -178], la:[170, -200], ul:[16, -10], ll:[-6, 4] }, b:{ ...UP, t:9, h:-12, ua:[178, -150], la:[200, -170], ul:[10, -16], ll:[-4, 6] } },
+    { n:"Side to side", c:"Big steps. Use the whole room.", s:28, per:1.4, sway:36, a:{ ...F, t:-10, h:-8, ua:[70, -20], la:[110, -60], ul:[30, -6], ll:[10, 4] }, b:{ ...F, t:10, h:8, ua:[20, -70], la:[60, -110], ul:[6, -30], ll:[-4, -10] } },
+    { n:"The twist", c:"Knees low, elbows wide.", s:26, per:.8, a:{ ...F, t:-6, ua:[62, -40], la:[150, -20], ul:[36, -18], ll:[-26, -20] }, b:{ ...F, t:6, ua:[40, -62], la:[20, -150], ul:[18, -36], ll:[20, 26] } },
+    { n:"Whatever you like", c:"Last part. All yours.", s:30, per:1, hop:14, a:{ ...F, ua:[120, -60], la:[170, -20], ul:[20, -20], ll:[-20, 20] }, b:{ ...UP, ua:[60, -120], la:[20, -170], ul:[6, -6], ll:[2, -2] } } ] },
+};
+const mix = (a, b, k) => typeof a === "number" ? a + ((b ?? a) - a) * k : a.map((v, i) => v + ((b?.[i] ?? v) - v) * k);
+const rad = Math.PI / 180;
+export default {
+  id:"moves", title:"Someone to move with", about:"A figure that does each move with you, at the right pace, and says when to change. Stretching, a short workout, slow yoga or one song to dance to.",
+  states:{ "Stretch":{ set:"stretch" }, "Workout":{ set:"strong" }, "Yoga":{ set:"flow" }, "Dance":{ set:"dance" }, "Last move":{ set:"stretch", from:6 } },
+  create(env, o) {
+    const S = SETS[o.set] || SETS.stretch, { host, el } = env, list = []; host.classList.add("mv");
+    for (let r = 0; r < (S.rounds || 1); r++) S.moves.forEach(m => { list.push({ ...m, round:r }); if (m.flip) list.push({ ...m, n:"Other side", side:-1, round:r }); if (S.rest && !(r === S.rounds - 1 && m === S.moves.at(-1))) list.push({ n:"Rest", c:"Shake it out. Next in a moment.", s:S.rest, per:4, a:F, b:{ ...F, ua:[18, -18], bend:2 }, rest:true, round:r }); });
+    host.innerHTML = `<div class="mv-stage"><svg viewBox="-130 -205 260 235" role="img" aria-label="A figure showing the move"><ellipse class="mv-floor" cx="0" cy="8" rx="118" ry="13"/><g class="mv-fig"></g></svg></div>
+      <div class="mv-t"><h2 aria-live="polite"></h2><p></p></div><div class="mv-bar" aria-hidden="true">${list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
+      <div class="mv-btns"><button class="btn btn-ghost mv-skip">Skip this one</button><button class="btn btn-ghost mv-hold" aria-pressed="false">Pause</button></div>`;
+    const fig = host.querySelector(".mv-fig"), h2 = host.querySelector("h2"), p = host.querySelector(".mv-t p"), bars = [...host.querySelectorAll(".mv-bar b")];
+    let i = Math.min(o.from || 0, list.length - 1), t = -2.2, clock = 0, held = false, over = false, prev = null, blend = 1;
+    function pose(m, tt) { const q = m.once ? Math.min(1, tt / (m.per * .62)) : .5 - Math.cos(tt / m.per * Math.PI * 2) / 2, k = env.reduced ? 1 : q * q * (3 - 2 * q), out = {}; for (const n of ["t", "h", "ua", "la", "ul", "ll"]) out[n] = mix(m.a[n], m.b[n], k); out.bend = mix(m.a.bend || 0, m.b.bend || 0, k); out.x = m.sway ? (k - .5) * 2 * m.sway : 0; out.y = m.hop ? Math.abs(Math.sin(tt / m.per * Math.PI * 2)) * m.hop : 0; out.front = !!m.a.front; return out; }
+    function draw(m, P) {
+      const dir = (a, l) => [Math.sin(a * rad) * l, Math.cos(a * rad) * l], add = (a, b) => [a[0] + b[0], a[1] + b[1]], T = [Math.sin(P.t * rad) * 64, -Math.cos(P.t * rad) * 64], w = P.front ? 1 : 0;
+      const hip = [0, 0], sh = T, limb = (base, a, b, l1, l2) => { const k = add(base, dir(a, l1)); return [base, k, add(k, dir(b, l2))]; };
+      const arms = [0, 1].map(j => limb(add(sh, [w * (j ? -17 : 17), 2]), P.ua[j], P.la[j], 33, 31)), legs = [0, 1].map(j => limb(add(hip, [w * (j ? -9 : 9), 0]), P.ul[j], P.ll[j], 44, 43)), head = add(sh, [Math.sin(P.h * rad) * 31, -Math.cos(P.h * rad) * 31]);
+      const low = Math.max(...arms.map(a => a[2][1] + 5), ...legs.map(l => Math.max(l[2][1], l[1][1]) + 8), 13, sh[1] + 13), pts = [hip, sh, head, ...arms.flat(), ...legs.flat()].map(q => q[0]), cx = (Math.min(...pts) + Math.max(...pts)) / 2;
+      const L = (q, c, s) => `<path d="M${q.map(v => v.map(n => n.toFixed(1)).join(" ")).join(" L")}" stroke="${c}" stroke-width="${s}"/>`, foot = (l, c) => { const f = w ? [l[2][0] + (l[2][0] > 0 ? 5 : -5), l[2][1] + 3] : add(l[2], [Math.cos(P.ll[0] * rad) > .5 || true ? 9 * Math.cos((P.ll[0]) * rad) : 0, 3]); return `<path d="M${l[2][0].toFixed(1)} ${l[2][1].toFixed(1)} L${f[0].toFixed(1)} ${f[1].toFixed(1)}" stroke="${c}" stroke-width="14"/>`; };
+      const nx = -T[1] / 64, ny = T[0] / 64, mid = [T[0] / 2 + nx * -P.bend, T[1] / 2 + ny * -P.bend];
+      const back = w ? "" : L(arms[1], "#4FB0DE", 13) + L(legs[1], "#2F3E6B", 17) + foot(legs[1], "#C9584A");
+      const eye = w ? `<circle cx="${head[0] - 6}" cy="${head[1] - 1}" r="2.6"/><circle cx="${head[0] + 6}" cy="${head[1] - 1}" r="2.6"/><path d="M${head[0] - 5} ${head[1] + 6} q5 5 10 0" fill="none" stroke="#1F2A44" stroke-width="2.4"/>` : (() => { const f = [Math.cos(P.h * rad), Math.sin(P.h * rad)]; return `<circle cx="${head[0] + f[0] * 9}" cy="${head[1] + f[1] * 9}" r="2.8"/>`; })();
+      fig.innerHTML = `<g transform="translate(${((m.side || 1) * -cx + P.x).toFixed(1)} ${(-low + 10 - P.y).toFixed(1)}) scale(${m.side || 1} 1)" fill="none" stroke-linecap="round" stroke-linejoin="round">${back}
+        ${w ? L(legs[0], "#1F2A44", 17) + L(legs[1], "#1F2A44", 17) + foot(legs[0], "#FF6F59") + foot(legs[1], "#FF6F59") : L(legs[0], "#1F2A44", 18) + foot(legs[0], "#FF6F59")}
+        <path d="M0 0 Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${T[0].toFixed(1)} ${T[1].toFixed(1)}" stroke="#FF6F59" stroke-width="${w ? 38 : 30}"/>
+        ${w ? L(arms[0], "#66C7F4", 14) + L(arms[1], "#66C7F4", 14) : L(arms[0], "#66C7F4", 14)}
+        <g fill="#1F2A44" stroke="none"><circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="18" fill="#66C7F4"/>${eye}</g></g>`;
+    }
+    const mixP = (a, b, k) => { if (!a || a.front !== b.front) return b; const o2 = { ...b }; for (const n of ["t", "h", "ua", "la", "ul", "ll", "bend", "x", "y"]) o2[n] = mix(a[n], b[n], k); return o2; };
+    let lastP = null;
+    const label = () => { const m = list[i]; h2.textContent = m.n; p.textContent = m.c; host.querySelector(".mv-skip").textContent = m.rest ? "Skip the rest" : "Skip this one"; };
+    function next() {
+      bars[i].style.transform = "scaleX(1)"; prev = lastP; blend = 0; i++; clock = 0;
+      if (i >= list.length) { i = list.length - 1; over = true; h2.textContent = "And done."; p.textContent = "Shake it out. Have some water."; host.classList.add("over"); env.sound.soft(); env.buzz([30, 60, 30]); env.after(1800, () => env.done({ set:o.set })); return; }
+      label(); env.buzz(20); env.sound.tone(660, { len:.4, vol:.08 }); env.emit("step", { move:list[i].n });
+    }
+    function step(dt) {
+      if (over) { const P = mixP(prev, pose({ a:F, b:UP, per:4, once:true }, clock += dt), Math.min(1, blend += dt * 2)); draw({}, P); return; }
+      if (held) return; t += dt; if (t > 0) clock += dt; const m = list[i]; if (blend < 1) blend = Math.min(1, blend + dt / .7);
+      const P = pose(m, clock); lastP = blend < 1 ? mixP(prev, P, blend * blend * (3 - 2 * blend)) : P; draw(m, lastP);
+      bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
+    }
+    env.on(host.querySelector(".mv-skip"), "click", () => { if (!over) next(); });
+    env.on(host.querySelector(".mv-hold"), "click", (e) => { held = !held; e.target.textContent = held ? "Go on" : "Pause"; e.target.setAttribute("aria-pressed", String(held)); });
+    return { start() { for (let j = 0; j < i; j++) bars[j].style.transform = "scaleX(1)"; label(); draw(list[i], pose(list[i], 0)); env.loop(step, env.reduced ? 2 : 40); } };
+  },
+};
