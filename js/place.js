@@ -22,7 +22,7 @@ const Place = (() => {
   const KEY = "scrollwell.poster";
   let ready = false, failed = false, on = false, want = "now", waiting = [], tone = ["rgb(124,200,242)", "rgb(88,180,228)"];
   const host = () => $("#place"), api = () => (ready ? Stage.api(host()) : null);
-  const opts = () => ({ things:placeThings(), sky:skyNow() });
+  const opts = () => ({ things:placeThings(), sky:skyNow(), mail:Post.due().length > 0, isles:isles() });
   /* before the 3D is ready, last time's picture or a painted sky in the right light stands in, so the first screen is never empty */
   function paper() {
     const h = host(), s = skyNow().s, p = store.get(KEY), sky = s > 1.12 && s < 1.9 ? ["#121A36", "#2C3E75", "#1B2C5C"] : s > .9 && s < 1.12 ? ["#7F8FD0", "#FFB07C", "#5C80C4"] : ["#7CC8F2", "#FFEADD", "#58B4E4"];
@@ -62,28 +62,3 @@ const Place = (() => {
   return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get flat() { return failed || !can3D(); }, get on() { return on; }, get tone() { return tone; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
 })();
 document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); document.body.classList.toggle("sky-mid", e.detail.lum > .1 && e.detail.lum < .36); });
-
-/* a thing remembers what you did */
-function memory(it) {
-  const w = thingWord(it), d = new Date(it.at), n = Math.round((new Date(ymd(now()) + "T12:00") - new Date(ymd(d) + "T12:00")) / 864e5);
-  const when = n < 1 ? "Today" : n < 2 ? "Yesterday" : n < 7 ? DAYS[d.getDay()] : `${d.getDate()} ${MONTHS[d.getMonth()]}`;
-  return { title:it.t, line:`${when}. ${cap(w.a)}${n >= 2 ? `, growing for ${n} days` : ""}.`, note:it.note || "", voice:it.voice || [] };
-}
-function viewPlace() {
-  const st = APP.state, list = st.place, cur = list.find(p => p.id === APP.picked), i = list.indexOf(cur), first = list[0];
-  const m = cur && memory(cur);
-  return `<section class="placev"><div class="placev-top"><button class="iconbtn" data-act="nav" data-v="now" aria-label="Back to Now">${icon("chevron-left")}</button><h1>Your place</h1><button class="iconbtn" data-act="place-list" aria-label="List of everything here">${icon("list-todo")}</button></div>
-    <div class="placev-view" data-place tabindex="0" role="img" aria-label="Your island with ${plural(list.length, "good thing")} on it. Use the buttons below to go through them."></div>
-    <div class="placev-card card" aria-live="polite">${m ? `<h2>${esc(m.title)}</h2><p class="muted">${esc(m.line)}</p>${m.note ? `<p class="keepnote">${esc(m.note)}</p>` : ""}${m.voice.length ? `<div class="clips">${m.voice.map(v => Voice.clip(v)).join("")}</div>` : ""}` : list.length ? `<h2>${plural(list.length, "good thing")} since ${esc(fmtDate(first.at))}</h2><p class="muted">Tap one to remember it. They keep growing while you're away.</p>` : `<h2>This is yours</h2><p class="muted">Every good thing you do puts something here that stays. It grows with time, not with visits.</p>`}
-      ${list.length ? `<div class="placev-nav"><button class="btn btn-ghost" data-act="place-step" data-v="-1" ${i === 0 || !list.length ? "disabled" : ""}>${icon("chevron-left", 18)}Earlier</button><button class="btn btn-ghost" data-act="place-step" data-v="1" ${i === list.length - 1 && cur ? "disabled" : ""}>Later${icon("chevron-right", 18)}</button></div>` : btn("What to do now", "nav", "btn-primary", 'data-v="now"')}</div></section>`;
-}
-function pickThing(id, move = true) { APP.picked = id; refresh(); const a = Place.api; if (a) { a.mark(id); if (move) a.view("explore", 700, id || null); } }
-ACTS["place-step"] = (el) => { const l = APP.state.place, i = l.findIndex(p => p.id === APP.picked), d = +el.dataset.v; pickThing(l[i < 0 ? (d < 0 ? l.length - 1 : 0) : clamp(i + d, 0, l.length - 1)].id); };
-ACTS["place-list"] = () => openSheet(`<h2>Everything here</h2><p class="muted small">Newest first. This list is only for you.</p><ul class="memlist">${[...APP.state.place].reverse().slice(0, 200).map(p => { const m = memory(p); return `<li><button data-act="place-pick" data-v="${esc(p.id)}"><b>${esc(m.title)}</b><span>${esc(m.line)}</span></button></li>`; }).join("") || "<li>Nothing yet. Your first good thing is waiting on Now.</li>"}</ul>`, { label:"Everything in your place", cls:"tall" });
-ACTS["place-pick"] = (el) => { closeSheet(); if (route().view !== "place") { APP.picked = el.dataset.v; go("place"); setTimeout(() => pickThing(el.dataset.v), 60); } else pickThing(el.dataset.v); };
-ACTS["place-open"] = () => { APP.picked = null; go("place"); };
-document.addEventListener("mod:pick", (e) => {
-  if (e.target.id !== "place") return; const id = e.detail.thing, v = route().view;
-  if (v === "place") return pickThing(id);
-  if (v === "now") { APP.picked = id; go("place"); if (id) setTimeout(() => pickThing(id), 60); }
-});

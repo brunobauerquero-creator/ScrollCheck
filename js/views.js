@@ -8,12 +8,28 @@ function viewPaths() {
     <div class="hello"><h1>Who you're becoming</h1></div>
     <button class="futurecard" data-act="${fut ? "nav" : "edit-setup"}" data-v="${fut ? "future" : 4}"><img src="img/future.webp" alt="" width="700" height="420"><span><b>${fut ? "Walk into your future" : "Picture your future"}</b><span>${fut ? "From today's small step to twenty years from now" : "Where would you like to be in 5, 10 and 20 years?"}</span></span></button>
     ${fut ? `<dl class="futwords">${[["In 5 years", u.future.y5], ["In 10", u.future.y10], ["In 20", u.future.y20]].filter(x => x[1]).map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : ""}
+    ${deskCards()}
+    <h2 class="sec">Your paths</h2>
     ${act.map(p => pathCard(p)).join("")}
     ${btn(`${icon("plus", 18)}Add a path`, "sheet-addpath", "btn-ghost")}
     ${plan ? `<button class="card mini" data-act="nav" data-v="check/plan">${tile("heart-pulse", "t-coral")}<span><b>Scroll less, four weeks</b><span>${esc(WEEKS[planWeek()].name)} this week</span></span>${icon("chevron-right", 18)}</button>` : ""}
     ${paused.length ? `<h2 class="sec">Resting</h2>${paused.map(p => `<button class="card mini" data-act="open-path" data-v="${esc(p.id)}">${tile(p.ic, "t-white")}<span><b>${esc(p.label)}</b><span>Waits at "${esc(p.steps[Math.min(p.cur, p.steps.length - 1)].t)}"</span></span>${icon("chevron-right", 18)}</button>`).join("")}` : ""}
   </section>`;
 }
+/* four rooms behind the paths, each with one line about how it stands */
+function deskCards() {
+  const b = Study.best(), n = Post.due().length, all = Post.open().length, m = Goals.road().find(g => g.rest > 0), k = APP.state.place.length, card = (v, ic, tone, t, d) => `<button class="room" data-act="nav" data-v="${v}">${tile(ic, tone)}<b>${t}</b><span>${d}</span></button>`;
+  return `<div class="rooms">${card("study", "graduation-cap", "t-sky", "Study", b ? `Next: ${esc(b.topic?.t || b.s.name)}` : Study.subjects().length ? "Nothing due today" : "Exams, topics, a calm screen")}${card("post", "mail", "t-sun", "Post office", n ? `${plural(n, "letter")}, time to begin` : all ? `${all} waiting, no hurry` : "Doctor, car, deadlines")}${card("money", "piggy-bank", "t-coral", "Money road", m ? `${esc(m.t)}${m.at ? `, ${monthsWord(m.months)}` : ""}` : "When is it enough?")}${card("journey", "route", "t-white", "Your journey", k ? `${plural(k, "good thing")} so far` : "Behind you and ahead")}</div>`;
+}
+/* where someone stands on a path, in steps, with the small tasks as parts of a step */
+const climbAt = (p) => Math.round((p.cur + (p.cur < p.steps.length ? microDoneCount(p) / (p.steps[p.cur].micro.length + 1) : 0)) * 100) / 100;
+/* what small steps lead to: when the top would be reached at a pace someone picks. Only a look ahead, nothing is planned or counted */
+function paceLine(p) {
+  const left = p.steps.slice(p.cur).reduce((a, s) => a + s.micro.length, 0) - microDoneCount(p), every = APP.pace || 3, d = new Date(now()); d.setDate(d.getDate() + Math.max(1, Math.round(left * every)));
+  return `<div class="pace"><p><b>${plural(left, "small task")}</b> to the top. One of them</p>${seg([[1, "every day"], [3, "twice a week"], [7, "once a week"]], every, "pace")}<p>and you stand up there around <b>${d.getDate()} ${MONTHS[d.getMonth()]}${d.getFullYear() !== now().getFullYear() ? ` ${d.getFullYear()}` : ""}</b>.</p></div>`;
+}
+ACTS.pace = (el) => { APP.pace = +el.dataset.v; refresh(); };
+AFTER.path = () => { const p = APP.state.paths.find(x => x.id === route().params[0]); if (p) (APP.climbed ||= {})[p.id] = climbAt(p); };
 /* the path as a path: stones you stepped on, the one you stand on, and the way ahead */
 function trail(p) {
   const n = p.steps.length, X = (i) => 20 + i * (320 / Math.max(1, n - 1)), Y = (i) => 40 + Math.sin(i * 1.7 + hashStr(p.id) % 6) * 13, pts = Array.from({ length:n }, (_, i) => [X(i), Y(i)]);
@@ -49,7 +65,9 @@ function viewPath(id) {
     <button class="backlink" data-act="nav" data-v="paths">${icon("chevron-left", 18)}All paths</button>
     <div class="row">${tile(p.ic, "t-sky", "lg")}<div><h1>${esc(p.label)}</h1><p class="muted">${esc(p.goal)}</p></div></div>
     ${st.user.future.y5 && FUTURE_ARCH.includes(p.arch) ? `<p class="note">${icon("compass", 16)} Part of your 5-year picture: ${esc(st.user.future.y5)}</p>` : ""}
-    ${trail(p)}
+    <div class="climbv" role="img" aria-label="${done ? "You are at the top" : `You are at part ${p.cur + 1} of ${p.steps.length}`}"><div data-mod="climb" data-key="climb:${esc(p.id)}" data-opts="${esc(JSON.stringify({ kind:"mountain", n:p.steps.length, at:climbAt(p), from:APP.climbed?.[p.id] ?? climbAt(p), look:st.user.look }))}"></div></div>
+    ${done ? "" : paceLine(p)}
+    ${Goals.isTrip(p) ? tripCard(p) : ""}
     ${done ? `<div class="card done-card">${tile("trophy", "t-sun", "lg")}<h2>You walked the whole path.</h2><p class="muted">Pick a new goal, or go deeper on this one.</p>${btn("Add a new path", "sheet-addpath")}</div>` : `
     <div class="card stepnow">
       ${eyebrow("This step")}<h2>${esc(cur.t)}</h2><p class="muted">${esc(cur.d)}</p>
@@ -366,7 +384,7 @@ INS["ics-file"] = (el) => {
     try {
       const events = parseICS(String(r.result));
       if (!events.length) throw new Error("none");
-      APP.state.ics = { name:f.name.slice(0, 40), events:events.slice(-1500) };
+      APP.state.ics = { name:f.name.slice(0, 40), events:events.slice(-1500), exams:icsExams(String(r.result)) };
       APP.state.conn.ics = { on:true, at:ymd(now()) }; save(); closeSheet(); refresh();
       toast(`Imported ${plural(events.length, "event")}. Day and Now now use your real calendar.`);
     } catch { toast("I couldn't read events in that file. Is it a .ics calendar export?"); }
@@ -384,8 +402,8 @@ ACTS["sheet-hood"] = () => {
 
 /* data */
 ACTS.export = async () => {
-  const ids = (APP.state.place || []).flatMap(p => (p.voice || []).map(x => x.id)), voices = ids.length ? await Clips.pack(ids).catch(() => ({})) : {};
-  const blob = new Blob([JSON.stringify({ app:"ScrollWell", v:3, exported:new Date().toISOString(), mode:APP.mode, state:APP.state, voices }, null, 2)], { type:"application/json" });
+  const list = APP.state.place || [], ids = (k) => list.flatMap(p => (p[k] || []).map(x => x.id)), voices = ids("voice").length ? await Clips.pack(ids("voice")).catch(() => ({})) : {}, photos = ids("photos").length ? await Photos.pack(ids("photos")).catch(() => ({})) : {};
+  const blob = new Blob([JSON.stringify({ app:"ScrollWell", v:3, exported:new Date().toISOString(), mode:APP.mode, state:APP.state, voices, photos }, null, 2)], { type:"application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `scrollwell-${ymd(now())}.json`; document.body.appendChild(a); a.click();
   setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Here is everything, as one file.");
 };
@@ -393,9 +411,9 @@ INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;
   const r = new FileReader();
   r.onload = async () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); next.voice = next.voiceOk = null; loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything; a yes to the microphone is given on this device, not in a file
-    go("now"); toast("Welcome back. Your data is restored."); await Clips.unpack(j.voices).catch(() => toast("Everything is back except your recordings.")); } catch { toast("That doesn't look like a ScrollWell export."); } };
+    go("now"); toast("Welcome back. Your data is restored."); await Promise.all([Clips.unpack(j.voices), Photos.unpack(j.photos)]).catch(() => toast("Everything is back except some photos or recordings.")); refresh(); } catch { toast("That doesn't look like a ScrollWell export."); } };
   r.readAsText(f);
 };
 ACTS["delete-all"] = () => openSheet(`<h2>Delete everything?</h2><p class="muted">Your profile, Scroll Check, paths, connections and logs will be removed from this device. This can't be undone.</p>
   <div class="btn-row">${btn("Yes, delete everything", "delete-yes", "btn-danger")}${btn("Keep my data", "close-sheet", "btn-ghost")}</div>`, { label:"Delete everything" });
-ACTS["delete-yes"] = () => { Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).forEach(k => store.del(k)); Clips.clear().catch(() => {}); Place.forget(); loadMode("own"); Place.reset(); closeSheet(); go("welcome"); toast("Everything is deleted."); };
+ACTS["delete-yes"] = () => { Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).forEach(k => store.del(k)); Clips.clear().catch(() => {}); Photos.clear().catch(() => {}); Place.forget(); loadMode("own"); Place.reset(); closeSheet(); go("welcome"); toast("Everything is deleted."); };

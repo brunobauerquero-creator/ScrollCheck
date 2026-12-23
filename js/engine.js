@@ -17,7 +17,7 @@ const fmtMin = (m) => { m = Math.round(m); const h = Math.floor(m / 60), r = m %
 const plural = (n, one, many) => `${n} ${n === 1 ? one : (many || one + "s")}`;
 const DAYS = ["Sunday","Monday","Tuesday","Wednesday","Thursday","Friday","Saturday"];
 const MONTHS = ["January","February","March","April","May","June","July","August","September","October","November","December"];
-const fmtDate = (s) => { const d = new Date(String(s).slice(0, 10) + "T12:00:00"); return isNaN(d) ? String(s) : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
+const fmtDate = (s) => { const d = s instanceof Date ? s : new Date(String(s).slice(0, 10) + "T12:00:00"); return isNaN(d) ? String(s) : `${d.getDate()} ${MONTHS[d.getMonth()]}`; };
 const longDate = (d) => `${DAYS[d.getDay()]} ${d.getDate()} ${MONTHS[d.getMonth()]}`;
 function hashStr(s) { let h = 2166136261; for (let i = 0; i < s.length; i++) { h ^= s.charCodeAt(i); h = Math.imul(h, 16777619); } return h >>> 0; }
 const seeded = (s) => (hashStr(s) % 1000) / 1000;
@@ -56,7 +56,8 @@ function blankState() {
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
-    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false, voice:null, voiceOk:null, voiceLang:null };
+    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false, voice:null, voiceOk:null, voiceLang:null,
+    study:{ subjects:[], focus:25, rest:5, no:[] }, letters:[], projects:[], trips:{}, money:null };
 }
 
 /* People who used the first Scroll Check on this device keep their result and plan. */
@@ -83,7 +84,7 @@ function loadMode(mode) {
   save();
 }
 function normaliseState(s) {
-  const b = blankState();
+  const b = blankState(); if (s.persona && s.letters === undefined) sampleDesk(s, s.persona);
   for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
     tidyState(s, b);
   // everything done before the place existed is on it too
@@ -105,11 +106,12 @@ function tidyState(s, b) {
     checkins:strs(c.checkins).filter(d => day(d)), news:c.news ? { date:day(news.date), seen:strs(news.seen), smiles:strs(news.smiles), days:strs(news.days).filter(d => day(d)) } : null };
   s.paths = arr(s.paths).filter(p => Array.isArray(p.steps) && p.steps.length && ARCHETYPES[p.arch]).map(p => { const steps = arr(p.steps).map(t => ({ t:str(t.t), d:str(t.d), micro:arr(t.micro).map(m => ({ id:str(m.id, 120), t:str(m.t), min:num(m.min, 10), e:num(m.e, 1), where:str(m.where, 10) })) })); return { id:str(p.id, 60), label:str(p.label, 80), ic:pic(p.ic), cat:CATS_OK.includes(p.cat) ? p.cat : "learn", arch:p.arch, goal:str(p.goal, 120), steps, cur:clamp(Math.floor(num(p.cur)), 0, steps.length), started:day(p.started, ymd(now())), log:dates(p.log), paused:p.paused === "user" ? "user" : !!p.paused }; });
   s.conn = Object.fromEntries(Object.entries(obj(s.conn)).filter(([k]) => CONNECTORS.some(x => x.id === k)).map(([k, v]) => [k, { on:!!obj(v).on, at:day(obj(v).at) }]));
-  s.ics = Array.isArray(obj(s.ics).events) ? { name:str(s.ics.name, 40), events:arr(s.ics.events).filter(e => date(e.start) && date(e.end)).map(e => ({ t:str(e.t, 80), w:str(e.w, 80), start:e.start, end:e.end, rrule:str(e.rrule) })) } : null;
+  s.ics = Array.isArray(obj(s.ics).events) ? { name:str(s.ics.name, 40), exams:arr(s.ics.exams).filter(e => day(e.date)).map(e => ({ t:str(e.t, 80), date:e.date })), events:arr(s.ics.events).filter(e => date(e.start) && date(e.end)).map(e => ({ t:str(e.t, 80), w:str(e.w, 80), start:e.start, end:e.end, rrule:str(e.rrule) })) } : null;
   s.added = arr(s.added).filter(a => day(a.date) && time(a.s) && time(a.e)).map(a => ({ date:a.date, s:a.s, e:a.e, t:str(a.t, 80), w:str(a.w, 80) }));
   s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ id:str(l.id, 120), cid:str(l.cid, 120), t:str(l.t), cat:l.cat, min:num(l.min), at:l.at, date:day(l.date, ymd(new Date(l.at))), src:str(l.src, 20), path:str(l.path, 60) || null, golden:!!l.golden }));
-  if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(arr(p.voice).some(Clips.valid) ? { voice:arr(p.voice).filter(Clips.valid).slice(0, 6).map(v => ({ id:v.id, sec:v.sec })) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
+  if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(p.where ? { where:str(p.where, 60) } : {}), ...(arr(p.photos).some(Photos.valid) ? { photos:arr(p.photos).filter(Photos.valid).slice(0, 6).map(v => ({ id:v.id, w:v.w, h:v.h })) } : {}), ...(arr(p.voice).some(Clips.valid) ? { voice:arr(p.voice).filter(Clips.valid).slice(0, 6).map(v => ({ id:v.id, sec:v.sec })) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
   s.skips = Object.fromEntries(Object.entries(obj(s.skips)).filter(([k]) => day(k)).map(([k, v]) => [k, strs(v, 120)])); s.catches = Object.fromEntries(Object.entries(obj(s.catches)).filter(([k, v]) => day(k) && Number.isFinite(v)));
+  Study.tidy(s); Post.tidy(s); Goals.tidy(s);
   s.voice = ["write", "keep"].includes(s.voice) ? s.voice : null; s.voiceOk = ["local", "remote"].includes(s.voiceOk) ? s.voiceOk : null; s.voiceLang = /^[a-z]{2,3}(-[A-Za-z0-9]{2,8}){0,2}$/.test(s.voiceLang || "") ? s.voiceLang : null;
   s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && Number.isFinite(x.v) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:x.v }));
   const x = obj(s.ctx); s.ctx = { minutes:Number.isFinite(x.minutes) ? x.minutes : null, energy:Number.isFinite(x.energy) ? x.energy : null, where:["home", "any", "commute", "out"].includes(x.where) ? x.where : null };
@@ -259,7 +261,7 @@ function personaState(p) {
   const s = blankState(), u = s.user;
   Object.assign(u, { name:p.name, age:p.age, stage:p.stage, city:p.city, future:{ ...p.future }, interests:[...p.interests], mentors:[...p.mentors],
     custom:p.custom.map(c => ({ ...c })), more:[...p.more], moments:[...p.moments], rhythm:{ ...p.rhythm }, look:{ ...p.look } });
-  s.onboard.done = true; s.persona = p.id;
+  s.onboard.done = true; s.persona = p.id; sampleDesk(s, p.id);
   const sc = score(p.check);
   s.check.result = { answers:{ ...p.check }, scores:sc, date:ymd(daysAgo(17)), example:false };
   s.check.plan = recommend(p.check, sc); s.check.plan.start = ymd(daysAgo(10));
@@ -372,6 +374,8 @@ function parseICS(text) {
   }
   return events.map(e => ({ t:e.t || "Busy", w:e.w || "", start:e.start.toISOString(), end:(e.end || new Date(+e.start + 36e5)).toISOString(), rrule:e.rrule || "" }));
 }
+/* exams in a calendar file, also the ones that are entered as whole days */
+function icsExams(text) { const out = [], today = ymd(now()); for (const ev of text.replace(/\r?\n[ \t]/g, "").split("BEGIN:VEVENT").slice(1)) { const t = ev.match(/^SUMMARY[^:]*:(.*)$/m)?.[1]?.trim(), d = ev.match(/^DTSTART[^:]*:(\d{4})(\d{2})(\d{2})/m); if (t && d && EXAM.test(t) && `${d[1]}-${d[2]}-${d[3]}` >= today) out.push({ t:t.replace(/\\(.)/g, "$1").slice(0, 80), date:`${d[1]}-${d[2]}-${d[3]}` }); } return out.slice(0, 20); }
 function icsDate(v) {
   const m = v.match(/^(\d{4})(\d{2})(\d{2})(?:T(\d{2})(\d{2})(\d{2})?(Z)?)?/);
   if (!m) return null;
@@ -404,10 +408,11 @@ function icsEventsOn(events, date) {
 }
 /* .ics export: put any suggestion, or the whole day, into the calendar app the person already uses. */
 function downloadICS(items, filename = "scrollwell.ics") {
+  items = items.map(it => ({ ...it, title:String(it.title).replace(/[\r\n]+/g, " ") })); // a title stays one line, or it could add lines of its own to the calendar
   const f = (d) => d.toISOString().replace(/[-:]/g, "").replace(/\.\d{3}/, "");
   const lines = ["BEGIN:VCALENDAR","VERSION:2.0","PRODID:-//ScrollWell//What to Do//EN","CALSCALE:GREGORIAN"];
   items.forEach((it, i) => lines.push("BEGIN:VEVENT", `UID:${Date.now()}-${i}@scrollwell`, `DTSTAMP:${f(new Date())}`, `DTSTART:${f(it.start)}`, `DTEND:${f(it.end)}`,
-    `SUMMARY:${it.title.replace(/[,;]/g, "\\$&")}`, `DESCRIPTION:${(it.desc || "").replace(/[,;]/g, "\\$&").replace(/\n/g, "\\n")}`, "END:VEVENT"));
+    `SUMMARY:${it.title.replace(/[,;]/g, "\\$&")}`, `DESCRIPTION:${(it.desc || "").replace(/[,;]/g, "\\$&").replace(/\n/g, "\\n")}`, ...(it.alarms || []).flatMap(d => ["BEGIN:VALARM", "ACTION:DISPLAY", `DESCRIPTION:${it.title.replace(/[,;]/g, "\\$&")}`, `TRIGGER:-P${d}D`, "END:VALARM"]), "END:VEVENT"));
   lines.push("END:VCALENDAR");
   const blob = new Blob([lines.join("\r\n")], { type:"text/calendar" }), a = document.createElement("a");
   a.href = URL.createObjectURL(blob); a.download = filename; document.body.appendChild(a); a.click();
@@ -597,14 +602,16 @@ function candidates(ctx) {
   // 9. small to-dos into small gaps
   if (hasKind("tasks")) [...data.tasks, ...(data.notes || [])].slice(0, 3).forEach((t, i) => add({ id:"task:" + i, kind:"task", t, d:"From your to-do list. Small gaps are made for small tasks.", cat:"practical", min:10, e:1, ic:"list-todo",
     tod:["morning","midday","afternoon","evening"], src:["tasks"], tag:kindSource("tasks")?.name, why:["On your to-do list"], tools:[`${kindSource("tasks")?.mcp?.server || "tasks"}.get_tasks() → "${t}"`] }));
-  // 10. body signals
+  // 10. the study plan and the post office
+  Study.cands(add); Post.cands(add);
+  // 11. body signals
   if (ctx.health) {
     if (ctx.shortSleep) add({ id:"health:nap", kind:"health", t:"Take it easy today", d:`You slept ${ctx.health.sleep}. A 20 minute nap or an early night beats another coffee.`, cat:"rest", min:20, e:1, ic:"bed", where:"home", tod:["midday","afternoon","evening"],
       src:["health"], tag:"Health", urg:10, why:[`Short night: ${ctx.health.sleep}`], tools:[`health.sleep_summary(last_night) → ${ctx.health.sleep}`] });
     if (ctx.health.steps < 6000) add({ id:"health:steps", kind:"health", t:"A 15 minute walk", d:`${ctx.health.steps.toLocaleString("en")} steps so far. A short walk gets you past ${(ctx.health.steps + 1800).toLocaleString("en")}.`, cat:"outside", min:15, e:1, ic:"footprints", where:"out",
       tod:["morning","midday","afternoon","evening"], v:["outside","sport"], src:["health"], tag:"Health", why:["A slow day for your legs"], tools:[`health.steps_today() → ${ctx.health.steps}`] });
   }
-  // 11. at night, the best next thing is sleep
+  // 12. at night, the best next thing is sleep
   if (ctx.T === "night" || ctx.T === "late") {
     add({ id:"sleep", kind:"sleep", t:ctx.T === "night" ? "Sleep" : "Start winding down", d:ctx.T === "night" ? "Phone out of the bedroom, lights off. Tomorrow's first good thing is already waiting." : "Phone on the charger outside the bedroom, a few pages of a book, lights low.",
       cat:"rest", min:ctx.T === "night" ? 1 : 20, e:1, where:"home", ic:"moon", tod:["late","night"], v:["sleep","calm"], urg:ctx.T === "night" ? 50 : 12, why:[ctx.T === "night" ? "It's past your bedtime" : "Bedtime is close"] });
@@ -701,7 +708,7 @@ function parseAsk(text) {
   if (/bored|boring|nothing to do/.test(t)) { add("create", "learn", "outside", "social"); r.mood = "bored"; }
   if (/lonely|alone|someone|friend|social|people|talk|call/.test(t)) { add("social"); r.mood = r.mood || "lonely"; }
   if (/outside|walk|fresh air|sun|nature|park|out of the house/.test(t)) add("outside");
-  if (/learn|study|practi[cs]e|language|read/.test(t)) add("learn");
+  if (/learn|practi[cs]e|language|read/.test(t)) add("learn"); if (/stud(y|ying)|revise|exam|lecture/.test(t)) add("focus", "focus"); if (/organi[sz]e|sort (something|things) out|paperwork|to.?do|errand|admin/.test(t)) add("practical");
   if (/move|sport|workout|exercise|run|gym|stretch/.test(t)) add("move");
   if (/calm|stress|anxious|overwhelm|relax|breathe|worried|nervous/.test(t)) { add("calm"); r.mood = r.mood || "stressed"; }
   if (/creative|make|draw|write|cook|bake|music|play/.test(t)) add("create");
@@ -759,6 +766,7 @@ function logDone(c, minutes, extra = {}) {
   st.log.unshift(entry); st.place.push({ id:entry.id, cat:entry.cat, t:entry.t, at:entry.at, ...extra });
   st.log = st.log.slice(0, 400);
   if (c.kind === "path") { const p = st.paths.find(x => x.id === c.path); if (p) p.log[c.id] = ymd(d); }
+  if (c.kind === "letter") Post.worked(c.letter); if (c.kind === "lecture") { const s = Study.find(c.subj); if (s) s.gone = ymd(now()); } if (c.kind === "project") { const p = st.projects.find(x => x.id === c.project); if (p) { p.asked = ymd(now()); const t = (extra.note || "").split("\n").map(x => x.trim()).filter(Boolean)[0]; if (t) Post.add({ t, from:p.id, lead:14 }); } }
   if (c.kind === "plan" && st.check.plan) st.check.plan.done[c.planId] = true;
   save(); return entry;
 }

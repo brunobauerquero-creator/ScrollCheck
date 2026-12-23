@@ -38,5 +38,6 @@ async function run(s) {
   await ctx.close();
 }
 const spec = JSON.parse(readFileSync(specFile, "utf8"));
-for (let i = 0; i < spec.length; i += 3) await Promise.all(spec.slice(i, i + 3).map(s => run(s).catch(e => console.log(s.name, "FAILED", e.message.split("\n")[0]))));
+const AT_ONCE = +process.env.SHOTS_AT_ONCE || 3; // fewer at a time on a busy machine
+for (let i = 0; i < spec.length; i += AT_ONCE) await Promise.all(spec.slice(i, i + AT_ONCE).map(s => run(s).catch(e => console.log(s.name, "FAILED", e.message.split("\n")[0]))));
 await browser.close(); server.close();

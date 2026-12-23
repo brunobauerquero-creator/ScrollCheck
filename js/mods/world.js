@@ -59,7 +59,7 @@ export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 34);
 const beach = (a, t, R) => { const q = R * wob(a) * t; return [Math.cos(a) * q, Math.sin(a) * q]; };
 const tideLine = (y) => { const want = 1 - (y + 1) / 1.5; let a = .42, b = 1.1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; smooth(.42, 1.1, m) < want ? a = m : b = m; } return a; };
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
-  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, peek:{ y:.115, near:.6, tilt:14 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
+  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, peek:{ y:.115, near:.6, tilt:14 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 }, far:{ y:.37, near:.68, tilt:29 },
 };
 
 export default {
@@ -71,7 +71,7 @@ export default {
   })(),
   create(env, opts) {
     const bay = opts.scene === "shore", soil = (x, z, q) => ground(x, z, q, bay);
-    const st = { things:opts.things || [], sky:{ s:.4, month:5, ...opts.sky }, view:opts.view || "now", yaw:0, spin:0, clock:null, focus:null, beam:null, dim:0, close:0, closer:0 };
+    const st = { things:opts.things || [], sky:{ s:.4, month:5, ...opts.sky }, view:opts.view || "now", yaw:0, spin:0, clock:null, mail:!!opts.mail, isles:opts.isles || [], focus:null, beam:null, dim:0, close:0, closer:0 };
     const canvas = env.el("canvas", "place-canvas"); canvas.setAttribute("aria-hidden", "true"); env.host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:"low-power" });
     gl.outputColorSpace = T.SRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -131,7 +131,7 @@ export default {
     beam.position.set(6.7, 0, -1.7); scene.add(beam);
 
     /* ---------------------------------------------------------- build the island from your things */
-    let land = null, movers = [], spots = new Map(), R = 9, fresh = null;
+    let land = null, movers = [], spots = new Map(), marks = new Map(), sea2 = null, R = 9, fresh = null;
     const still = new T.Group(); root.add(still);
     function clear(g) { g.traverse(o => { if (o.geometry) { o.geometry.dispose(); junk.delete(o.geometry); } if (o.material?.map && o.material !== halo) { o.material.map.dispose(); o.material.dispose(); } }); g.clear(); }
     function terrain(season, snow) {
@@ -180,7 +180,8 @@ export default {
       land = mesh(terrain(season, st.sky.snow)); land.castShadow = true; still.add(land); seaU.R.value = R;
       const put = (kind, x, z, ry, g, id, k = 1) => { const y = soil(x, z, R) - .04, r = rng(hash(id)), n0 = l.p.length; c.at(x, y, z, ry, k); l.at(x, y, z, ry, k); BUILD[kind](c, l, g, r, ctx); for (let i = n0; i < l.p.length; i += 108) lights.push(l.p[i], l.p[i + 1], l.p[i + 2]); };
       put("home", -1.6, 1.3, .12, 1, "home"); put("lighthouse", 6.7, -1.7, -.5, 1, "lh"); beam.position.y = soil(6.7, -1.7, R) + 3.38;
-      { const a = bay ? 2.32 : Math.atan2(6.6, -2.6), r = R * wob(a) * (bay ? .66 : .93); c.at(Math.cos(a) * r, bay ? .06 : -.1, Math.sin(a) * r, -.36, bay ? .8 : 1); BUILD.jetty(c); }
+      { const a = bay ? 2.32 : Math.atan2(6.6, -2.6), r = R * wob(a) * (bay ? .66 : .93); c.at(Math.cos(a) * r, bay ? .06 : -.1, Math.sin(a) * r, -.36, bay ? .8 : 1); BUILD.jetty(c); marks = new Map([["home", { x:-1.6, z:1.3, up:1.5 }], ["lh", { x:6.7, z:-1.7, up:2.7 }], ["jetty", { x:Math.cos(a) * r, z:Math.sin(a) * r, up:.4 }]]); }
+      if (!opts.scene) { const a = .46, [x, z] = beach(a, .875, R); put("post", x, z, .7, st.mail ? 1 : 0, "post"); marks.set("post", { x, z, up:1.1 }); } // by the water, where nothing else ever stands
       [[-3.6, .1, .5], [-6.1, -3.2, .8], [-5.2, -5, .55], [-1.4, -5.8, .7], [4.6, -5.4, .85], [2.6, -5.9, .4]].forEach(([x, z, g], i) => put("tree", x, z, i, g * .8, "wild" + i + (i === 2 ? "a" : "")));
       { const q = rng(11); for (let i = 0; i < 46; i++) { const a = q() * 6.283, r = Math.sqrt(q()) * R * .8 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathDist(x, z) < .55 || soil(x, z, R) < .36) continue; c.at(x, soil(x, z, R), z, q() * 6, .7 + q() * .5);
         if (i % 3) c.add(cone(.05, .3, 4), "#7DB57E", { x:-.06, y:.1, rz:.3, sway:1 }).add(cone(.05, .38, 4), "#8CC48A", { y:.14, sway:1 }).add(cone(.05, .28, 4), "#7DB57E", { x:.07, y:.1, rz:-.3, sway:1 });
@@ -196,6 +197,12 @@ export default {
       if (fresh) setFresh(fresh.id);
       gl.shadowMap.needsUpdate = true;
     }
+    /* the goals around the island, built the first time someone looks that far */
+    let calling = false; async function archipelago(show) {
+      if (!show) { if (sea2) sea2.group.visible = false; return; } if (sea2) { sea2.group.visible = true; sea2.tags.visible = !st.isle; return; } if (calling || !st.isles.length) return; calling = true;
+      const { isles } = await import("./isles.js"); calling = false; if (st.gone) return; sea2 = isles(st.isles, { R, wob, clay, glow, season:seasonOf(st.sky.month ?? 5), snow:!!st.sky.snow }); scene.add(sea2.group); sea2.group.visible = st.view === "far"; sea2.tags.visible = !st.isle; kick(); env.emit("isles", { n:st.isles.length });
+    }
+    env.onClean(() => { st.gone = true; sea2?.dispose(); });
     function single(it) {
       const sp = spots.get(it.id), g = grown(it.days ?? 0), grp = new T.Group();
       if (BUILD[sp.kind]) { const c = new Clay(), l = new Clay(); BUILD[sp.kind](c, l, g, rng(hash(it.id)), { season:seasonOf(st.sky.month ?? 5), snow:!!st.sky.snow }); grp.add(mesh(c)); if (!l.empty) grp.add(mesh(l, glow, false)); grp.position.set(sp.x, soil(sp.x, sp.z, R) - .04, sp.z); grp.rotation.y = sp.ry; return { grp, tick:null }; }
@@ -209,7 +216,7 @@ export default {
       st.night = L.night; const soft = (c, k = 1) => c.lerp(mist, grey * .62 * k);
       const dk = 1 - st.dim * .93;
       skyU.top.value.copy(soft(L.top)).multiplyScalar(dk); skyU.hor.value.copy(soft(L.hor)).multiplyScalar(dk); skyU.sunC.value.copy(L.sun).multiplyScalar(dk); st.sun = D.v; seaU.dir.value.copy(D.v); seaU.dir.value.y = Math.max(.02, D.v.y); skyU.night.value = L.night; skyU.day.value = D.day ? 1 : 0; skyU.veil.value = grey;
-      seaU.deep.value.copy(soft(L.deep, .8)).multiplyScalar(dk); seaU.shallow.value.copy(soft(L.shallow, .5)).multiplyScalar(dk); if (bay) seaU.shallow.value.copy(seaU.deep.value).lerp(new T.Color("#A9E2E6").multiplyScalar(dk * lerp(1, .55, L.night)), .62); // the shallows never look like sand seaU.shine.value = (1 - grey) * (D.day ? .9 : .5) * dk;
+      seaU.deep.value.copy(soft(L.deep, .8)).multiplyScalar(dk); seaU.shallow.value.copy(soft(L.shallow, .5)).multiplyScalar(dk); if (bay) seaU.shallow.value.copy(seaU.deep.value).lerp(new T.Color("#A9E2E6").multiplyScalar(dk * lerp(1, .55, L.night)), .62); /* the shallows never look like sand */ seaU.shine.value = (1 - grey) * (D.day ? .9 : .5) * dk;
       hemi.color.copy(L.up); hemi.groundColor.copy(L.down); hemi.intensity = (L.ai + grey * .5 * (1 - L.night)) * dk; sun.color.copy(L.sun); sun.intensity = L.si * (1 - grey * .72) * dk; fill.color.copy(L.sun).lerp(L.up, .55); fill.intensity = lerp(.35, 1.15, smooth(.8, .97, ((s % 2) + 2) % 2 > 1.9 ? .97 : clamp(((s % 2) + 2) % 2))) * lerp(1, .55, L.night) * dk;
       const v = D.v.clone(); v.y = Math.max(v.y, .16); sun.position.copy(v.normalize().multiplyScalar(34));
       glow.color.set("#BFE3F4").lerp(new T.Color("#FFDC7A"), smooth(.25, .8, L.night + grey * .2)).multiplyScalar(lerp(1, .8, st.dim)); halo.opacity = smooth(.3, 1, L.night) * .8 * (1 - st.dim * .6);
@@ -222,11 +229,13 @@ export default {
     /* ---------------------------------------------------------- camera */
     const C = { x:.5, y:.36, near:1, tilt:15, yaw:0, ry:0, fx:0, fz:0, fy:0 }, goal = { ...C }; let move = null, W = 1, H = 1;
     function aim(name, ms = 900, focus = null) {
-      const v = VIEWS[name] || VIEWS.now; st.view = name; Object.assign(goal, { x:.5, ry:name === "explore" ? C.ry : 0 }, v, { fx:0, fz:0, fy:0 });
-      if (focus && spots.get(focus)) { const s = spots.get(focus); goal.fx = s.x; goal.fz = s.z; goal.fy = (s.kind === "kite" ? 3 : 0) + (BUILD[s.kind] || s.kind !== "boat" ? soil(s.x, s.z, R) : 0) - .3; if (name === "explore") { goal.near = 1.6; goal.y = .42; goal.fx *= .8; goal.fz *= .8; } }
+      const v = VIEWS[name] || VIEWS.now; st.view = name; Object.assign(goal, { x:.5, ry:name === "explore" || name === "far" ? C.ry : 0 }, v, { fx:0, fz:0, fy:0 });
+      if (focus && at(focus)) { const s = at(focus); goal.fx = s.x; goal.fz = s.z; goal.fy = (s.kind === "kite" ? 3 : 0) + (BUILD[s.kind] || s.kind !== "boat" ? soil(s.x, s.z, R) : 0) - .3; if (name === "explore") { goal.near = 1.6; goal.y = .42; goal.fx *= .8; goal.fz *= .8; } }
       // walk around the island until the thing is on the near side, the short way round
       if (goal.fx || goal.fz) { const want = Math.atan2(goal.fx, goal.fz) * .92 - st.yaw; goal.ry = C.ry + ((want - C.ry + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
       if (name === "light") { goal.fx = 3.6; goal.fz = -.6; goal.fy = 2; }
+      if (name === "far") { goal.fx = goal.fz = goal.fy = 0; const s = focus && sea2?.spots.get(focus); if (s) { goal.near = 1.75; goal.fx = s.x * .9; goal.fz = s.z * .9; goal.fy = 1.2; const want = Math.atan2(s.x, s.z) * .8 - st.yaw; goal.ry = C.ry + ((want - C.ry + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; } }
+      st.isle = name === "far" ? focus : null; if (name === "far" || sea2) archipelago(name === "far");
       if (opts.frame) Object.assign(goal, opts.frame);
       if (env.reduced || !ms) { Object.assign(C, goal, { yaw:C.yaw }); move = null; place(); return; }
       move = { from:{ ...C }, t:0, len:ms / 1000 };
@@ -277,23 +286,25 @@ export default {
     }
     /* a soft ring of light around the thing that is being looked at */
     const halo2 = new T.Mesh(new T.TorusGeometry(1, .045, 8, 48).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color:"#FFE08A", transparent:true, opacity:.9 })); halo2.visible = false; scene.add(halo2);
-    function mark(id) { const s = id && spots.get(id); halo2.visible = !!s; if (s) halo2.position.set(s.x, s.kind === "boat" || s.kind === "paperboat" ? .06 : soil(s.x, s.z, R) + .1, s.z); }
+    const at = (id) => spots.get(id) || marks.get(id);
+    function mark(id) { const s = id && at(id); halo2.visible = !!s; if (s) halo2.position.set(s.x, s.kind === "boat" || s.kind === "paperboat" ? .06 : soil(s.x, s.z, R) + .1, s.z); }
     const puff = new T.Group(); for (let i = 0; i < 14; i++) puff.add(mesh(new Clay().add(ball(.17, 1), ["#FFFFFF", SUN, "#FFE1DB"][i % 3]), clay, false)); puff.visible = false; scene.add(puff);
 
     /* ---------------------------------------------------------- touch: drag to look around, tap to remember */
     let drag = null;
     const inPlace = (e) => e.target.closest?.("[data-place]") && !e.target.closest("button, a, input");
     env.on(document, "pointerdown", (e) => { if (!inPlace(e) || drag) return; drag = { id:e.pointerId, x:e.clientX, y:e.clientY, x0:e.clientX, y0:e.clientY, t:performance.now(), v:0 }; st.spin = 0; });
-    env.on(document, "pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, now = performance.now(); drag.v = lerp(drag.v, -dx / Math.max(W, 390) * 3.4 / Math.max(.008, (now - drag.t) / 1000), .5); drag.t = now; drag.x = e.clientX; st.yaw -= dx / Math.max(W, 390) * 3.4; if (st.view !== "explore") st.yaw = clamp(st.yaw, -.9, .9); if (env.reduced) kick(); });
+    env.on(document, "pointermove", (e) => { if (!drag || e.pointerId !== drag.id) return; const dx = e.clientX - drag.x, now = performance.now(); drag.v = lerp(drag.v, -dx / Math.max(W, 390) * 3.4 / Math.max(.008, (now - drag.t) / 1000), .5); drag.t = now; drag.x = e.clientX; st.yaw -= dx / Math.max(W, 390) * 3.4; if (st.view !== "explore" && st.view !== "far") st.yaw = clamp(st.yaw, -.9, .9); if (env.reduced) kick(); });
     const drop = (e) => {
       if (!drag || e.pointerId !== drag.id) return; const d = drag; drag = null; const far = Math.hypot(e.clientX - d.x0, e.clientY - d.y0);
       if (e.type === "pointerup" && far < 8) return pickAt(e.clientX, e.clientY);
       if (!env.reduced && performance.now() - d.t < 60) st.spin = clamp(d.v, -3, 3);
     };
     env.on(document, "pointerup", drop); env.on(document, "pointercancel", drop);
-    const screen = (id) => { const s = spots.get(id); if (!s) return null; const up = s.kind === "kite" ? 4 : s.kind === "house" || s.kind === "tree" ? 1.3 : .7, v = new T.Vector3(s.x, (s.kind === "boat" || s.kind === "paperboat" ? 0 : soil(s.x, s.z, R)) + up, s.z), far = v.distanceTo(cam.position); v.project(cam); const b = env.host.getBoundingClientRect(); return { x:b.left + (v.x + 1) / 2 * b.width, y:b.top + (1 - v.y) / 2 * b.height, far }; };
+    const screen = (id) => { const s = at(id); if (!s) return null; const up = s.up || s.kind === "kite" ? 4 : s.kind === "house" || s.kind === "tree" ? 1.3 : .7, v = new T.Vector3(s.x, (s.kind === "boat" || s.kind === "paperboat" ? 0 : soil(s.x, s.z, R)) + up, s.z), far = v.distanceTo(cam.position); v.project(cam); const b = env.host.getBoundingClientRect(); return { x:b.left + (v.x + 1) / 2 * b.width, y:b.top + (1 - v.y) / 2 * b.height, far }; };
     function pickAt(x, y) {
-      let best = null, top = 38; for (const it of st.things) { const p = screen(it.id), d = Math.hypot(p.x - x, p.y - y) + p.far * .02; if (d < top) { top = d; best = it; } }
+      if (st.view === "far") { let isle = null, near = 64; const b = env.host.getBoundingClientRect(); for (const [id, s] of sea2?.spots || []) { const v = new T.Vector3(s.x, s.y, s.z).project(cam), d = Math.hypot(b.left + (v.x + 1) / 2 * b.width - x, b.top + (1 - v.y) / 2 * b.height - y); if (d < near) { near = d; isle = id; } } const m = new T.Vector3(0, 1, 0).project(cam); env.emit("pick", { thing:null, isle, main:!isle && Math.hypot(b.left + (m.x + 1) / 2 * b.width - x, b.top + (1 - m.y) / 2 * b.height - y) < 90, view:"far" }); return; }
+      let best = null, top = 38; for (const it of [...st.things, ...[...marks.keys()].map(id => ({ id }))]) { const p = screen(it.id), d = Math.hypot(p.x - x, p.y - y) + p.far * .02; if (d < top) { top = d; best = it; } }
       env.emit("pick", { thing:best?.id || null, view:st.view });
     }
 
@@ -311,7 +322,7 @@ export default {
     return {
       start() { resize(); live(); env.emit("ready", {}); },
       resume() { kick(); },
-      update(o) { let build = false; if (o.things && (o.things.length !== st.things.length || JSON.stringify(o.things) !== JSON.stringify(st.things))) { st.things = o.things; build = true; } if (o.sky) { const was = st.sky; st.sky = { ...o.sky }; if (seasonOf(was.month ?? 5) !== seasonOf(o.sky.month ?? 5) || !!was.snow !== !!o.sky.snow) build = true; } if (build) { fresh = null; rebuild(); } applySky(); if (o.view && o.view !== st.view) aim(o.view); if (env.reduced || build) kick(); },
+      update(o) { let build = false; if (o.mail != null && o.mail !== st.mail) { st.mail = o.mail; build = true; } if (o.isles && JSON.stringify(o.isles) !== JSON.stringify(st.isles)) { st.isles = o.isles; if (sea2) { scene.remove(sea2.group); sea2.dispose(); sea2 = null; if (st.view === "far") archipelago(true); } } if (o.things && (o.things.length !== st.things.length || JSON.stringify(o.things) !== JSON.stringify(st.things))) { st.things = o.things; build = true; } if (o.sky) { const was = st.sky; st.sky = { ...o.sky }; if (seasonOf(was.month ?? 5) !== seasonOf(o.sky.month ?? 5) || !!was.snow !== !!o.sky.snow) build = true; } if (build) { fresh = null; rebuild(); } applySky(); if (o.view && o.view !== st.view) aim(o.view); if (env.reduced || build) kick(); },
       /* put the island into the gap a screen leaves for it: y is its middle (0 to 1 of the height), room is the gap in pixels */
       fit(y, room, x = .5, across = W) { VIEWS.now.y = clamp(y, .15, .7); VIEWS.now.x = x; const need = room / H, base = .3 * Math.min(1, W / H / .46); VIEWS.now.near = W > 900 ? clamp(across / W * 1.75, .7, 1.2) : clamp(need / base, .62, 1.06); if (st.view === "now") { Object.assign(goal, VIEWS.now); if (!move) Object.assign(C, goal, { yaw:C.yaw }); kick(); } },
       view:(name, ms, focus) => { aim(name, ms, focus); if (env.reduced) kick(); },

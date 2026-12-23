@@ -56,6 +56,10 @@ function gainsOf(c, ctx) {
     case "event": out.push("People who like the same thing", "It's today, so no long planning"); break;
     case "study": out.push("25 minutes less for the last evening", "You know what is still left to do"); break;
     case "task": out.push("One thing less on your list", "Small enough for right now"); break;
+    case "revise": out.push(c.t.startsWith("List") ? "You see everything on one page" : "You find out what already sits", "One topic less for the last evening"); break;
+    case "lecture": out.push("Five minutes now instead of an hour later", "You notice what you didn't understand"); break;
+    case "letter": out.push("It's begun, and beginning is the hard part", "It stops knocking at the back of your mind"); break;
+    case "project": out.push("Your project has a next step again", "I'll bring it back in time"); break;
     case "plan": out.push(PLAN_GAIN[ACT[c.planId]?.cat] || "Time that belongs to you", "You chose it for your 4-week plan"); break;
     case "health": out.push(...(c.cat === "rest" ? ["Twenty minutes that belong to nobody else", "You don't have to push through today"] : ["You get up and out", "Short enough to fit in now"])); break;
     case "sleep": out.push("Nothing more to do today", "Tomorrow's first good thing is already waiting"); break;
@@ -71,6 +75,8 @@ function servesOf(c) {
   if (p) { out.push({ ic:p.ic, t:p.label, d:p.goal }); if (u.future.y5 && FUTURE_ARCH.includes(p.arch)) out.push({ ic:"compass", t:"Your 5-year picture", d:u.future.y5 }); }
   const own = c.kind === "friend" ? ["friends"] : c.v || [], fits = VALUES.filter(v => u.more.includes(v.id) && (own.length ? own.includes(v.id) : v.cats.includes(c.cat)));
   fits.slice(0, c.cat === "social" ? 1 : 2).forEach(v => out.push({ ic:v.ic, t:v.label, d:`You want ${v.why}` }));
+  const s = c.subj && Study.find(c.subj); if (s) out.unshift({ ic:"graduation-cap", t:s.name, d:s.exam ? `The exam is ${inDays(Study.left(s))}` : "Your subject" });
+  const pr = st.projects.find(x => x.id === (c.project || Post.all().find(l => l.id === c.letter)?.from)); if (pr) out.unshift({ ic:"briefcase", t:pr.name, d:"Your project" }); else if (c.kind === "letter") out.push({ ic:"mail", t:"A free head", d:"Done is off your mind" });
   if (c.kind === "plan") out.push({ ic:"heart-pulse", t:"Your 4-week plan", d:`Week ${planWeek() + 1}: a little less scrolling` });
   if (["calm", "rest"].includes(c.cat)) out.push({ ic:"moon", t:"Switching off", d:"Rest counts. It doesn't need another reason." });
   if (!out.length && c.cat === "social") out.push({ ic:"users", t:"Someone who matters", d:"Not one of your goals, and still worth it." });

@@ -42,7 +42,7 @@ function render(fromNav = false) {
   if (st.onboard.done && (v === "welcome" || v === "")) v = "now";
   const views = {
     welcome:viewWelcome, setup:() => viewSetup(+r.params[0] || 0), quiz:viewQuiz, now:viewNow, paths:viewPaths,
-    path:() => viewPath(r.params[0]), place:viewPlace, future:viewFuture, look:viewLook, day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
+    path:() => viewPath(r.params[0]), place:viewPlace, future:viewFuture, look:viewLook, journey:viewJourney, study:viewStudy, post:viewPost, money:viewMoney, day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
   };
   const html = (views[v] || viewNow)();
   const changed = v !== lastView || fromNav;
@@ -56,7 +56,7 @@ function paint(v, html, enter = true) {
   const main = $("#main");
   if (enter) { main.className = "view enter"; main.innerHTML = html; } else { main.classList.remove("enter"); morph(main, html); }
   chrome(v); Stage.sync(main);
-  if (v === "now" || v === "welcome" || v === "catch" && APP.catch?.phase === "still") Place.show("now"); else if (v === "place") Place.show("explore"); else if (v === "setup" || v === "quiz") Place.show(route().view === "setup" && SETUP[+route().params[0] || 0]?.id === "build" ? "now" : "peek"); else Place.hide();
+  if (v === "now" || v === "welcome" || v === "catch" && APP.catch?.phase === "still") Place.show("now"); else if (v === "place") Place.show(APP.placeAll ? "far" : "explore"); else if (v === "setup" || v === "quiz") Place.show(route().view === "setup" && SETUP[+route().params[0] || 0]?.id === "build" ? "now" : "peek"); else Place.hide();
   AFTER[v]?.(); Edges.update();
 }
 const AFTER = {};
@@ -67,7 +67,7 @@ function chrome(v) {
   const st = APP.state, p = persona();
   const tabsOn = st.onboard.done && !["welcome","setup","quiz","catch","place","future","look"].includes(v);
   document.body.classList.toggle("no-tabs", !tabsOn);
-  const tabv = v === "path" ? "paths" : v;
+  const tabv = ["path", "journey", "study", "post", "money"].includes(v) ? "paths" : v;
   morph($("#tabs"), `<div class="tabs-in">${TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.v}" ${t.v === tabv ? 'aria-current="page"' : ""}><span class="ti">${icon(t.ic)}</span>${t.l}</button>`).join("")}</div>`);
   document.body.classList.toggle("dim", !!$(".now.dim"));
   morph($("#banner"), (v === "now" ? `<button class="iconbtn place-open" data-act="place-open" aria-label="Visit your place">${icon("trees")}</button>` : "") + (p && !["catch", "place", "future", "look"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : ""));

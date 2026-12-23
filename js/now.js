@@ -147,7 +147,7 @@ function viewNow() {
       <form class="askbar" data-form="ask" role="search"><label class="sr" for="in-ask">Tell me how you feel or how long you have</label>
         <input id="in-ask" name="q" placeholder="Or: how is it right now?" autocomplete="off" maxlength="120">${Voice.button("in-ask", { ask:true })}
         <button type="submit" aria-label="Ask">${icon("send", 20)}</button></form>
-      <div class="askchips">${(night ? ["I can't sleep","I feel lonely"] : ["10 minutes","I'm bored","Something social","I'm tired","Get me outside"]).map(q => `<button data-act="ask-chip" data-v="${q}">${q}</button>`).join("")}<button data-act="sheet-tune">${icon("sliders-horizontal", 15)}Tune</button></div>
+      <div class="askchips">${(night ? ["I can't sleep","I feel lonely"] : ["10 minutes","I'm bored","Something social","I'm tired","Get me outside","Help me study"]).map(q => `<button data-act="ask-chip" data-v="${q}">${q}</button>`).join("")}<button data-act="sheet-tune">${icon("sliders-horizontal", 15)}Tune</button></div>
       ${night ? "" : todayCards(ctx)}
       <p class="shore-end">That's everything. Nothing below here.</p>
     </div>`}</div>

@@ -113,6 +113,11 @@ export const BUILD = {
     else for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2; c.add(cone(.13, .4, 4), SUN, { x:Math.cos(a) * .2, y:2.02 + Math.sin(a) * .2, rz:a - Math.PI / 2, sz:.5 }); }
   },
   shell(c, l, g, r) { const col = [CORAL, SUN, "#FFF6EC", "#FFB3A6"][Math.floor(r() * 4)]; for (let i = -2; i <= 2; i++) c.add(new T_Capsule(.03, .15 - Math.abs(i) * .02, 3, 7), col, { x:Math.sin(i * .36) * .1, y:.045, z:-Math.cos(i * .36) * .1, rx:-Math.PI / 2 + .12, rz:-i * .36 }); c.add(ball(.05, 1), col, { y:.045, sy:.7 }); },
+  post(c, l, g) { // g is 1 when there is a letter for you: then the little flag is up
+    c.add(box(1.25, .95, 1), SUN, { y:.48 }).add(roof(1.65, .62, 1.3), CORAL, { y:1.16 }).add(box(.3, .56, .06), INK, { x:-.3, y:.28, z:.51 }).add(box(.62, .07, .34), CREAM, { x:.27, y:.72, z:.62, rx:.3 });
+    l.add(box(.44, .34, .05), "#fff", { x:.27, y:.5, z:.51 }); c.add(box(.36, .24, .02), "#fff", { x:-.3, y:.78, z:.52 }).add(cyl(.035, .045, .62, 6), DARKWOOD, { x:1, y:.31, z:.34 }).add(box(.24, .22, .4), "#3E6FA3", { x:1, y:.7, z:.34 });
+    c.add(cyl(.018, .018, .36, 5), CREAM, { x:1.14, y:g ? .92 : .7, z:.34, rx:g ? 0 : Math.PI / 2 }).add(box(.02, .13, .2), CORAL, { x:1.14, y:g ? 1.05 : .7, z:g ? .43 : .52 });
+  },
   rock(c, l, g, r) { c.add(ball(.5 + r() * .3, 1), "#C8BFD2", { y:.05, sy:.6, ry:r() * 6 }); },
   sign(c, l, g, r, ctx) { c.add(cyl(.05, .06, 1.1, 6), WOOD, { y:.55 }).add(box(1, .42, .08), ctx.color || CORAL, { y:1.05 }).add(cone(.21, .3, 4), ctx.color || CORAL, { x:.6, y:1.05, rz:-Math.PI / 2, sz:.2 }); },
 };

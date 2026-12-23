@@ -24,6 +24,10 @@ function playerFor(c) {
     g_sketch:() => has("sketch") && ({ mod:"sketch", o:{ min:c.min } }),
   };
   const hit = byId[c.id]?.(); if (hit) return hit;
+  if (c.kind === "revise") { const s = Study.find(c.subj), n = s && Study.next(s); if (n?.kind === "list") return write([`Topics of ${s.name}, one per line`], { big:true, ph:"Open your notes or the reading list" }); if (n) return { mod:"study", o:{ blocks:Study.session(n, c.min) } }; }
+  if (c.kind === "lecture") return write([c.t], { big:true, ph:"What was it about? Without looking" });
+  if (c.kind === "project") return write([c.t], { ph:"The next small step" });
+  if (c.kind === "letter") return timer({ line:"", first:c.d || "", go:"Start", during:"Only this one thing. The rest of the pile can wait." });
   if (c.kind === "mail") { const who = c.t.replace(/^(Call|Send|Reply to)\s+/, "").replace(/\s+back$/, ""); if (/^Call/.test(c.t)) return { mod:"call", o:{ way:"call", mood:"promise", who } }; if (/^Reply/.test(c.t)) return { mod:"call", o:{ way:"message", mood:"reply", who } }; }
   if (c.kind === "friend") return { mod:"call", o:{ way:"message", mood:"missed", who:c.t.replace(/^Message\s+/, "") } };
   if (c.kind === "path") { const p = APP.state.paths.find(x => x.id === c.path), s = p && pathPlayer(c, p, t); if (s) return s; }
@@ -69,14 +73,14 @@ const Player = (() => {
   /* start doing something */
   async function start(c, was) {
     if (cur) close();
-    const spec = was?.spec || playerFor(c), light = spec.mod === "timer", beach = ["moves", "breathe"].includes(spec.mod) && !!Place.api, o = { ...spec.o }; if (spec.mod === "moves") o.look = APP.state.user.look;
+    const spec = was?.spec || playerFor(c), light = spec.mod === "timer", beach = ["moves", "breathe", "study"].includes(spec.mod) && !!Place.api, o = { ...spec.o }; if (["moves", "study"].includes(spec.mod)) o.look = APP.state.user.look;
     cur = { c, spec, at:was?.start || Date.now(), light };
     if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else if (beach) { Place.hide(); o.place = { things:placeThings().map(({ art, ...t }) => t), sky:skyNow() }; } else if (spec.mod === "breathe") Place.hide(); else { Place.show("peek"); Place.then(a => a?.view("peek", 900)); }
     const host = screen(light ? "light" : `${spec.mod}${beach ? " pl-beach" : spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light || ["call", "write", "sketch"].includes(spec.mod) ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
     await Stage.mount(host, spec.mod, o); host.tabIndex = -1; host.focus({ preventScroll:true });
   }
-  const slim = (c, spec, start, min) => ({ id:c.id, t:c.t, d:c.d || "", cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, where:c.where || null, start, runs:min || null, mod:spec.mod });
+  const slim = (c, spec, start, min) => ({ id:c.id, t:c.t, d:c.d || "", cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, where:c.where || null, subj:c.subj || null, letter:c.letter || null, project:c.project || null, start, runs:min || null, mod:spec.mod });
 
   /* the finish: hold, it lands, goodbye */
   function finish(result = {}) {
@@ -95,6 +99,7 @@ const Player = (() => {
   function land() {
     if (!cur || cur.landed) return; const { c, result = {}, mins } = cur; cur.landed = true;
     const extra = { ...(result.note ? { note:result.note.slice(0, 1200) } : {}), ...(result.voice?.length ? { voice:result.voice.slice(0, 6) } : {}), ...(result.art ? { art:result.art, kind:"boat" } : {}) };
+    if (c.kind === "revise" && result.note) { const s = Study.find(c.subj); if (s && !s.topics.length) result.note.split("\n").map(x => x.trim()).filter(Boolean).slice(0, 80).forEach(t => s.topics.push({ id:Study.uid("t"), t:t.slice(0, 80), lv:null, last:null, n:0 })); }
     const l = logDone(c, mins, extra), it = APP.state.place.at(-1), st = APP.state; st.doing = null; st.rest = { until:Date.now() + 45 * 6e4, id:l.id }; save();
     const h = $("[data-pl-host]", root()); if (h) Stage.unmount(h);
     root().className = "player pl-land"; root().replaceChildren();

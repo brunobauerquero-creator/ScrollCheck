@@ -1,0 +1,29 @@
+/* A big thing as a way up. Your figure walks from where it stood last time to where it stands now, then rests. What is ahead is there to see, but it doesn't call.
+   "mountain" for paths, "stairs" for subjects, where every step is a topic. */
+import { person, useLook } from "./person.js"; 
+const ease = (k) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2, LV = ["#FFB3A6", "#FEE08A", "#8FD3B4"];
+export default {
+  id:"climb", title:"The way up", about:"A path as a mountain with camps, a subject as a staircase. When something was done since the last visit, your figure walks up the new part once.",
+  states:{ "Mountain, a new part":{ kind:"mountain", n:6, at:2.5, from:1.6 }, "At the top":{ kind:"mountain", n:5, at:5, from:4.4 }, "Just begun":{ kind:"mountain", n:6, at:0, from:0 }, "Stairs, topics of a subject":{ kind:"stairs", steps:[2, 2, 1, 0, null, null, null], from:2 } },
+  create(env, o) {
+    const cv = env.el("canvas", "cb"), { host } = env; host.append(cv); cv.setAttribute("aria-hidden", "true"); let W = 1, H = 1, k = 1, at = 0, x = cv.getContext("2d"), walk = 0, t = 0; const stairs = o.kind === "stairs", sorted = stairs ? [...o.steps].sort((a, b) => (b ?? -1) - (a ?? -1)) : null, n = stairs ? sorted.length : o.n, goal = stairs ? sorted.filter(v => v !== null).length : o.at, begin = Math.min(goal, o.from ?? goal);
+    const P = (u) => { u = Math.max(0, Math.min(1, u)); if (stairs) { const s = Math.min(n, u * n), w = (W - 96) / n; return [40 + s * w - (s ? w * .45 : 0), H - 26 - Math.ceil(s - .001) * (H - 108) / n]; } const z = Math.sin(u * 9.2) * (1 - u) * W * .2; return [W * (.2 + .42 * u) + z * .8 + W * .02, H - 26 - u * (H - 84)]; };
+    const poly = (c, pts) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.closePath(); x.fillStyle = c; x.fill(); }, flag = (a, b, s, c) => { x.strokeStyle = "#1F2A44"; x.lineWidth = 2.6; x.lineCap = "round"; x.beginPath(); x.moveTo(a, b); x.lineTo(a, b - 26 * s); x.stroke(); poly(c, [[a + 1, b - 26 * s], [a + 18 * s, b - 20 * s], [a + 1, b - 14 * s]]); };
+    function draw() {
+      x.setTransform(k, 0, 0, k, 0, 0); const g = x.createLinearGradient(0, 0, 0, H); g.addColorStop(0, "#A9DCF6"); g.addColorStop(.75, "#FFEBDC"); g.addColorStop(1, "#FCDFC4"); x.fillStyle = g; x.fillRect(0, 0, W, H); x.fillStyle = "#FEC601"; x.beginPath(); x.arc(W * .85, H * .2, 17, 0, 7); x.fill(); x.fillStyle = "rgba(255,255,255,.9)"; for (const [a, b, s] of [[.12, .17, 1], [.62, .11, .7]]) { const q = a * W + Math.sin(t * .1 + a * 9) * 6; for (const [i, j, r] of [[0, 0, 11], [12, 3, 8], [-12, 4, 8]]) { x.beginPath(); x.ellipse(q + i * s, b * H + j * s, r * s * 1.25, r * s * .8, 0, 0, 7); x.fill(); } }
+      poly("#CFE3C0", [[0, H], [0, H * .72], [W * .2, H * .58], [W * .42, H * .74], [W * .7, H * .56], [W, H * .72], [W, H]]);
+      if (stairs) {
+        const w = (W - 96) / n, h = (H - 108) / n; poly("#A9D59B", [[0, H], [0, H - 24], [38, H - 26], [W - 60, H - 34 - h * n], [W, H - 40 - h * n], [W, H]]);
+        for (let i = 0; i < n; i++) { const X = 38 + i * w, Y = H - 26 - (i + 1) * h, v = sorted[i], on = i < Math.ceil(at - .001); x.fillStyle = v === null || !on ? "#E4D8E0" : "#FFF6EC"; x.fillRect(X, Y, w + 1, H - Y); x.fillStyle = v === null || !on ? "#D3C5D0" : LV[v]; x.fillRect(X, Y, w + 1, 7); }
+        const X = 38 + n * w, Y = H - 26 - n * h; x.fillStyle = "#FFF6EC"; x.fillRect(X, Y, W - X, H - Y); x.fillStyle = "#FFFFFF"; x.fillRect(X + 9, Y - 27, 36, 27); poly("#FF6F59", [[X + 4, Y - 26], [X + 27, Y - 44], [X + 50, Y - 26]]); x.fillStyle = at >= n ? "#FFDC7A" : "#CBE8F6"; x.fillRect(X + 16, Y - 19, 8, 11); x.fillRect(X + 30, Y - 19, 8, 11);
+      } else {
+        const [tx, ty] = P(1); poly("#B9A7A6", [[W * .02, H], [W * .2, H * .62], [W * .3, H * .52], [tx - 14, ty + 14], [tx, ty], [tx + 15, ty + 20], [W * .78, H * .5], [W * .99, H]]); poly("#A89594", [[tx, ty], [tx + 15, ty + 20], [W * .78, H * .5], [W * .99, H], [W * .66, H], [tx + 6, H * .5]]); poly("#fff", [[tx, ty - 1], [tx + 15, ty + 20], [tx + 25, ty + 36], [tx + 9, ty + 29], [tx - 2, ty + 38], [tx - 14, ty + 27], [tx - 27, ty + 34], [tx - 13, ty + 13]]); poly("#A9D59B", [[0, H], [0, H * .8], [W * .16, H * .74], [W * .34, H * .86], [W * .62, H * .87], [W * .84, H * .78], [W, H * .84], [W, H]]);
+        const line = (a, b, c, d) => { x.beginPath(); for (let u = a; u <= b + 1e-6; u += .012) { const [i, j] = P(Math.min(u, b)); u === a ? x.moveTo(i, j) : x.lineTo(i, j); } x.setLineDash(d); x.strokeStyle = c; x.lineWidth = 5; x.lineCap = "round"; x.stroke(); x.setLineDash([]); }; line(at / n, 1, "rgba(255,255,255,.9)", [1, 10]); if (at > .02) line(0, at / n, "#FF6F59", []);
+        for (let i = 1; i < n; i++) { const [a, b] = P(i / n); if (at >= i - .01) { poly("#3E6FA3", [[a - 9, b + 3], [a, b - 11], [a + 9, b + 3]]); poly("#FFDC7A", [[a - 3, b + 3], [a, b - 4], [a + 3, b + 3]]); } else { x.fillStyle = "#fff"; x.beginPath(); x.arc(a, b, 5, 0, 7); x.fill(); } } flag(tx, ty + 2, at >= n ? 1.25 : 1, at >= n ? "#FF6F59" : "#FEC601");
+      }
+      const [a, b] = P(at / n), s = .3; useLook(o.look); x.fillStyle = "rgba(31,42,68,.16)"; x.beginPath(); x.ellipse(a, b + 1, 12, 3.4, 0, 0, 7); x.fill(); person(x, a - 2, b - 74 * s, s, { smile:1, arm:at >= n ? 1 : null, look:walk ? 0 : -.1, walk:walk ? 1 : 0, t });
+    }
+    env.onResize(({ w, h }) => { W = w; H = h; k = Math.min(devicePixelRatio || 1, 2); cv.width = w * k; cv.height = h * k; draw(); });
+    return { start() { at = env.reduced ? goal : begin; draw(); if (env.reduced || goal - begin < .01) return; const len = Math.min(4.6, 1.8 + (goal - begin) * 1.4); let q = -.5; walk = 1; const off = env.loop((dt) => { q += dt; t += dt; at = begin + (goal - begin) * ease(Math.max(0, Math.min(1, q / len))); if (q >= len) { at = goal; walk = 0; off(); } draw(); }, 40); } };
+  },
+};

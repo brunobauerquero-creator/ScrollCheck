@@ -136,7 +136,18 @@ Worked as it should: 30 pictures a second in the exercises, exercises wait while
 - A security review of 4.5.0 found gaps, closed in 4.5.1, each with a check: consent now counts per language and only for who handles the sound, a preference or an imported file is no consent, and calling something off also stops a microphone that was still waiting for permission.
 - Found on the way: calling Mum counted as "time with friends". Now family is family.
 
+## Islands, study, letters, long goals (4.6.0)
+The yardstick for all of it was the owner's sentence: the app should never lose its calm. So every new picture moves once and then rests (checked), Now did not get a single new block, and each new screen begins with one thing.
+- **Landscapes.** Ten kinds of land for the kinds of goals: mountain, staircase with a library, terraces, harbour, village, town, stage, workshop, lanterns, grove. What is done is built, what is ahead is only marked out. Nothing ever breaks or sinks.
+- **Study.** Read before building: Dunlosky 2013, Roediger and Karpicke 2006, Cepeda 2008, Biwer 2023, Smits 2025, Albulescu 2022, as abstracts from Europe PMC. Testing yourself and spreading it out are well supported, so the plan is built on them. A best rhythm for breaks is not: one study found fixed breaks helped mood and concentration, another found no overall difference. So 25 and 5 is offered as a start, and the app says so. The gap between two tests goes from 30 percent of the time left at one week to 7.5 percent at one year, inside the ranges Cepeda measured.
+- **Letters.** One at a time, never a count in red, no word of reproach when a date has passed. The app cannot remind anyone while it is closed and says so; the calendar file has alarms.
+- **Money.** What is left each month, goals one after the other, and what interest would add at a rate the person chooses. No products, no tips. It says that rates change and that whatever promises more can lose value.
+- **Photos** were turned down once, because they become a feed of yourself. Now they belong to one thing on the island and are seen only there. They are drawn anew, which removes the place hidden in the file.
+- Notes apps, bank and booking are listed as connections and shown with sample data, labelled as such. What works for real today: pasting a table of contents, and calendar files, including exams entered as whole days.
+- Bugs found on the way: a comment had swallowed the line that dims the glitter of the sea at night, and house, lighthouse and jetty never answered a tap.
+
 ## Still weak
+- Subjects, bank and bookings need real connections, which need accounts and a server. That is a decision for the owner.
 - Speaking was tested with a stand-in for the browser's recognition and with a generated tone, not with a real voice. On the simulated iPhone only up to the choice, because the next step would open the Mac's own microphone.
 - A simulator runs on a Mac. Speed, warmth, battery, vibration and turning the phone over still need a real phone.
 - No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.

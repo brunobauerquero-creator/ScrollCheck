@@ -1,21 +1,6 @@
 /* Speaking instead of typing, wherever there is something to write. Two ways, and the person chooses:
    "write" turns speech into words with the browser's own recognition, on the device when the browser can do that,
    "keep"  records the voice and stores it on this device only. Nothing listens before a tap, and it always ends by itself. */
-const Clips = (() => { // recordings, in the browser's database, apart from the text
-  let db = null; const open = () => db ||= new Promise((ok, no) => { const r = indexedDB.open("scrollwell", 1); r.onupgradeneeded = () => r.result.createObjectStore("voice"); r.onsuccess = () => ok(r.result); r.onerror = () => { db = null; no(r.error); }; });
-  const run = async (mode, f) => { const s = (await open()).transaction("voice", mode).objectStore("voice"), q = f(s); return new Promise((ok, no) => { q.onsuccess = () => ok(q.result); q.onerror = () => no(q.error); }); };
-  const OK_ID = /^v[a-z0-9]{6,24}$/, OK_SOUND = /^data:audio\/(mp4|webm|ogg|mpeg|aac)[^,]{0,40};base64,[\w+/=]+$/;
-  const text = (b) => new Promise((ok, no) => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.onerror = () => no(r.error); r.readAsDataURL(b); });
-  return {
-    put:(id, blob) => run("readwrite", s => s.put(blob, id)), get:(id) => run("readonly", s => s.get(id)), drop:(ids) => Promise.all(ids.map(id => run("readwrite", s => s.delete(id)))), clear:() => run("readwrite", s => s.clear()),
-    valid:(v) => !!v && OK_ID.test(v.id) && Number.isFinite(v.sec),
-    /* recordings that nothing points to any more, for example after closing the app in the middle */
-    async sweep() { const keys = await run("readonly", s => s.getAllKeys()), all = Object.keys(localStorage).filter(k => k.startsWith("scrollwell.")).map(k => localStorage.getItem(k)).join(); return this.drop(keys.filter(k => !all.includes(k))); },
-    async pack(ids) { const out = {}; for (const id of ids) { const b = await run("readonly", s => s.get(id)); if (b) out[id] = await text(b); } return out; },
-    async unpack(all) { for (const [id, d] of Object.entries(all && typeof all === "object" ? all : {})) { if (!OK_ID.test(id) || typeof d !== "string" || d.length > 8e6 || !OK_SOUND.test(d)) continue; const [head, body] = d.split(","), raw = atob(body), u = new Uint8Array(raw.length); for (let i = 0; i < raw.length; i++) u[i] = raw.charCodeAt(i); await run("readwrite", s => s.put(new Blob([u], { type:head.slice(5).split(";")[0] }), id)); } },
-  };
-})();
-
 const Voice = (() => {
   const SR = window.SpeechRecognition || window.webkitSpeechRecognition, LIMIT = 180, ANDROID = /android/i.test(navigator.userAgent);
   const canKeep = () => !!(navigator.mediaDevices?.getUserMedia && window.MediaRecorder && window.indexedDB); let refused = false; const canWrite = () => !!SR && !refused;

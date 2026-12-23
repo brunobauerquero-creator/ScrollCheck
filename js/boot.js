@@ -30,6 +30,6 @@
   const edge = () => document.body.classList.toggle("scrolled", window.scrollY > 4);
   window.addEventListener("scroll", edge, { passive:true }); edge();
 
-  if (window.indexedDB) setTimeout(() => Clips.sweep().catch(() => {}), 4000);
+  if (window.indexedDB) setTimeout(() => Promise.all([Clips.sweep(), Photos.sweep()]).catch(() => {}), 4000);
   if ("serviceWorker" in navigator && (location.protocol === "https:" || q.has("sw"))) navigator.serviceWorker.register("./sw.js").catch(() => {});
 })();

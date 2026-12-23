@@ -43,6 +43,13 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 28 | **A figure with a real body, that can look like you.** Skin, build, hair, headscarf, beard, glasses and clothes, changed in You or not at all | You recognise yourself in the one who moves with you. Nobody is asked to | live |
 | 29 | **A deck of five.** Four ideas that fit right now and "nothing at all", to swipe through. Closed: what it's for and the best thing about it. Open: everything you get, and which of your goals it serves | You choose because you want to, not because you were told | live |
 | 30 | **Say it instead of typing**, wherever something is written. Written down, or kept as your voice on this device | Some things are easier said | live |
+| 31 | **Everything on the island remembers.** Each house, boat and tree is something you did: when, where, your words, your voice, your photos | Looking back at what was, instead of at what others post | live |
+| 32 | **Every goal is an island with a landscape of its own**, and every step a part of the bridge. Sport is a mountain, learning a staircase, saving a field that ripens, travel a harbour | You see how far you've come, and that the way goes on | live |
+| 33 | **The journey**, one line with today in the middle | Behind you and ahead of you belong together | live |
+| 34 | **Big things as a climb, small things as a hill.** Your own figure walks up to where you stand; every good thing is one stone | Small steps are easier to believe in when you see what they become | live |
+| 35 | **Study.** What to do next in each subject, a time that is free, and a companion that reads quietly beside you | The hardest part is knowing where to begin | live |
+| 36 | **The post office.** What has a date, one letter at a time, also for your own projects | A pile makes you look away, one letter doesn't | live |
+| 37 | **Travel without a date, money as a road** | Goals that take years need a picture too | live |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |
@@ -53,7 +60,7 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | A mascot that misses you | Guilt |
 | Music generator, ambient mixer | A place to stay, not a way out |
 | AI chat in the player | There is no AI service, and it would be pretending |
-| Photo of what you did | Becomes a feed of yourself |
+| A stream of all your photos | Becomes a feed of yourself. Photos belong to the one thing they show, and are seen when you visit it |
 | Things that need watering | Obligation |
 
 ## Order of work
