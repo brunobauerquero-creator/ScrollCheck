@@ -57,7 +57,7 @@ function paint(v, html, enter = true) {
   if (enter) { main.className = "view enter"; main.innerHTML = html; } else { main.classList.remove("enter"); morph(main, html); }
   chrome(v); Stage.sync(main);
   if (v === "now" || v === "welcome" || v === "catch" && APP.catch?.phase === "still") Place.show("now"); else if (v === "place") Place.show("explore"); else if (v === "setup" || v === "quiz") Place.show(route().view === "setup" && SETUP[+route().params[0] || 0]?.id === "build" ? "now" : "peek"); else Place.hide();
-  AFTER[v]?.();
+  AFTER[v]?.(); Edges.update();
 }
 const AFTER = {};
 /* refresh the current screen in place, keeping the scroll position */
@@ -112,6 +112,8 @@ document.addEventListener("change", (e) => { const el = e.target.closest("[data-
 document.addEventListener("submit", (e) => { const f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); FORMS[f.dataset.form]?.(f, e); } });
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") { if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
+  // "return" on the phone keyboard puts it away, so the button underneath can be reached
+  if (e.key === "Enter" && e.target.matches?.("input") && !e.target.form && !e.isComposing) e.target.blur();
   if (!Player.open() && QUIZKEYS(e)) e.preventDefault();
 });
 

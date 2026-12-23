@@ -1,7 +1,7 @@
 /* ScrollWell app look: blush ground, white sticker cards with a flat pop shadow, coral as the one accent per screen,
    sky for calm, sunshine for wins, ink for text and icons. Fredoka for headlines, Nunito for everything else. */
 :root{
-  color-scheme:light;
+  color-scheme:only light;
   --blush:#F7F0F5; --blush-deep:#EFE3EC; --surface:#FFFFFF;
   --coral:#FF6F59; --coral-soft:#FFE1DB; --coral-ink:#A93A27;
   --sky:#66C7F4; --sky-soft:#DDF2FC; --sky-ink:#1A6F99;

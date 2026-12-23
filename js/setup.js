@@ -1,6 +1,7 @@
 /* Welcome, onboarding (five short chapters with the Scroll Check inside) and the Scroll Check quiz. */
 
 /* ------------------------------------------------------------ welcome */
+const homeApp = () => navigator.standalone === true || matchMedia("(display-mode: standalone)").matches;
 function viewWelcome() {
   const st = APP.state;
   const resume = st.onboard.step > 0;
@@ -13,7 +14,8 @@ function viewWelcome() {
       ${st.migrated ? `<p class="note">${icon("circle-check", 16)} Welcome back. Your Scroll Check result from ${esc(fmtDate(st.check.result.date))} is still here.</p>` : ""}
       ${btn("Give me one good thing now", "quick-start")}
       ${btn(resume ? "Continue setting up" : "Make it mine first, about 6 minutes", "start-setup", "btn-ghost")}
-      <p class="small muted center">No account. Everything stays on this device.</p></article>
+      <p class="small muted center">No account. Everything stays on this device.</p>
+      ${homeApp() ? `<details class="rules bringit"><summary>Already set up in Safari?</summary><p class="small muted">The iPhone keeps this app and Safari apart. In Safari, open ScrollWell, go to You and tap Export. Then choose that file here.</p><label class="btn btn-ghost filebtn">${icon("upload", 18)}Bring it over<input type="file" accept="application/json,.json" data-change="import"></label></details>` : ""}</article>
     <div class="shore">
       <h2 class="sec">This small island becomes yours</h2>
       <p class="muted">Each good thing you do puts something on it that stays: a tree for a walk, a house with the light on for a call. It grows with time, not with visits. So the best thing you can do for it is put the phone down.</p>

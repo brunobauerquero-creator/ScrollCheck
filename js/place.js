@@ -20,12 +20,13 @@ function skyNow(at = now()) {
 
 const Place = (() => {
   const KEY = "scrollwell.poster";
-  let ready = false, failed = false, on = false, want = "now", waiting = [];
+  let ready = false, failed = false, on = false, want = "now", waiting = [], tone = ["rgb(124,200,242)", "rgb(88,180,228)"];
   const host = () => $("#place"), api = () => (ready ? Stage.api(host()) : null);
   const opts = () => ({ things:placeThings(), sky:skyNow() });
   /* before the 3D is ready, last time's picture or a painted sky in the right light stands in, so the first screen is never empty */
   function paper() {
     const h = host(), s = skyNow().s, p = store.get(KEY), sky = s > 1.12 && s < 1.9 ? ["#121A36", "#2C3E75", "#1B2C5C"] : s > .9 && s < 1.12 ? ["#7F8FD0", "#FFB07C", "#5C80C4"] : ["#7CC8F2", "#FFEADD", "#58B4E4"];
+    tone = [sky[0], sky[2]].map(c => `rgb(${[1, 3, 5].map(i => parseInt(c.slice(i, i + 2), 16))})`);
     const still = s > 1.1 && s < 1.9 ? "night" : s > .88 && s < 1.1 || s > 1.9 ? "evening" : "day";
     h.style.background = p && p.mode === APP.mode && Math.abs(p.s - s) < .2 ? `center/cover url(${p.img})` : `center top/cover no-repeat url(img/place-${still}.webp), linear-gradient(${sky[0]}, ${sky[1]} 24%, ${sky[2]} 38%, ${sky[2]})`;
     setDark(s > 1.05 && s < 1.93);
@@ -37,7 +38,7 @@ const Place = (() => {
     if (!can3D()) { failed = true; h.classList.add("flat"); waiting.splice(0).forEach(f => f(null)); return; }
     const a = await Stage.mount(h, "world", { ...opts(), view:want });
     if (!a) { failed = true; h.classList.add("flat"); waiting.splice(0).forEach(f => f(null)); return; }
-    ready = true; h.classList.add("up"); frame(); waiting.splice(0).forEach(f => f(a));
+    ready = true; h.classList.add("up"); frame(); Edges.update(); waiting.splice(0).forEach(f => f(a));
     setTimeout(snap, 1500);
   }
   const can3D = () => { try { const c = document.createElement("canvas").getContext("webgl2"); c?.getExtension("WEBGL_lose_context")?.loseContext(); return !!c; } catch { return false; } };
@@ -58,7 +59,7 @@ const Place = (() => {
   function sync() { const a = api(); if (a) a.update(opts()); else if (!ready) paper(); }
   const then = (f) => ready ? f(api()) : failed ? f(null) : waiting.push(f);
   const forget = () => { store.del(KEY); host().style.background = ""; };
-  return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get flat() { return failed || !can3D(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
+  return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get flat() { return failed || !can3D(); }, get on() { return on; }, get tone() { return tone; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
 })();
 document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); document.body.classList.toggle("sky-mid", e.detail.lum > .1 && e.detail.lum < .36); });
 

@@ -58,12 +58,12 @@ const Player = (() => {
   function screen(kind, html) {
     const r = root(); if (r.hidden) { r.hidden = false; document.body.classList.add("playing"); $(".app").inert = true; $("#tabs").inert = true; }
     const s = skyNow().s; r.className = `player pl-${kind}${s > 1.06 && s < 1.94 ? " dark" : ""}`; const old = r.querySelector("[data-pl-host]"); if (old) Stage.unmount(old);
-    r.innerHTML = html; return r.querySelector("[data-pl-host]");
+    r.innerHTML = html; Edges.update(); return r.querySelector("[data-pl-host]");
   }
   function close() {
     const r = root(); if (r.hidden) return; const h = r.querySelector("[data-pl-host]"); if (h) Stage.unmount(h);
     r.hidden = true; r.replaceChildren(); document.body.classList.remove("playing"); $(".app").inert = false; $("#tabs").inert = false; cur = null; Stage.awake(false);
-    Place.api?.breathe(null); Place.api?.clock(null); Place.api?.dim(0); Place.api?.mark(null); document.body.style.removeProperty("--dim");
+    Place.api?.breathe(null); Place.api?.clock(null); Place.api?.dim(0); Place.api?.mark(null); document.body.style.removeProperty("--dim"); Edges.update();
   }
   const bar = (c, solid) => `<div class="pl-top"><button class="iconbtn" data-act="pl-stop" aria-label="Stop, nothing is logged">${icon("x")}</button><span class="pl-title">${solid ? esc(c.t) : ""}</span><button class="iconbtn" data-act="pl-sound" aria-pressed="${Stage.Sound.on}" aria-label="Sound">${icon(Stage.Sound.on ? "volume-2" : "volume-x")}</button></div>`;
   /* start doing something */

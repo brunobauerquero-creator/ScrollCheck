@@ -385,7 +385,7 @@ ACTS["sheet-hood"] = () => {
 ACTS.export = () => {
   const blob = new Blob([JSON.stringify({ app:"ScrollWell", v:3, exported:new Date().toISOString(), mode:APP.mode, state:APP.state }, null, 2)], { type:"application/json" });
   const a = document.createElement("a"); a.href = URL.createObjectURL(blob); a.download = `scrollwell-${ymd(now())}.json`; document.body.appendChild(a); a.click();
-  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Your data is downloaded.");
+  setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 1000); toast("Here is everything, as one file.");
 };
 INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;

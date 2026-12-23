@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T16:10",
- "seconds": 77,
- "passed": 82,
+ "when": "2026-12-23T17:14",
+ "seconds": 84,
+ "passed": 85,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -37,16 +37,16 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 212 KB, place 159 KB, compressed"
-  },
-  {
-   "group": "flows",
-   "name": "jonas: do it, finish it, goodbye, rest",
-   "status": "pass"
+   "note": "first screen 214 KB, place 159 KB, compressed"
   },
   {
    "group": "flows",
    "name": "lena: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "jonas: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -78,12 +78,12 @@
   },
   {
    "group": "flows",
-   "name": "adam: do it, finish it, goodbye, rest",
+   "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "sofia: do it, finish it, goodbye, rest",
+   "name": "adam: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -137,12 +137,6 @@
   },
   {
    "group": "flows",
-   "name": "Sunday: the week as a film, with an end",
-   "status": "pass",
-   "note": "5 things"
-  },
-  {
-   "group": "flows",
    "name": "sofia: caught opening Instagram",
    "status": "pass",
    "note": "Write down what's on your mind"
@@ -155,9 +149,9 @@
   },
   {
    "group": "flows",
-   "name": "claire: caught opening Instagram",
+   "name": "Sunday: the week as a film, with an end",
    "status": "pass",
-   "note": "Stretch for 5 minutes"
+   "note": "5 things"
   },
   {
    "group": "flows",
@@ -166,8 +160,25 @@
   },
   {
    "group": "flows",
-   "name": "good night is calm and dark",
+   "name": "claire: caught opening Instagram",
+   "status": "pass",
+   "note": "Stretch for 5 minutes"
+  },
+  {
+   "group": "flows",
+   "name": "the home screen app can bring a setup over from Safari",
    "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "return on the phone keyboard puts it away",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "a good thing within a minute, without any questions",
+   "status": "pass",
+   "note": "\"Write down what's on your mind\""
   },
   {
    "group": "flows",
@@ -176,9 +187,8 @@
   },
   {
    "group": "flows",
-   "name": "a good thing within a minute, without any questions",
-   "status": "pass",
-   "note": "\"Write down what's on your mind\""
+   "name": "good night is calm and dark",
+   "status": "pass"
   },
   {
    "group": "flows",
@@ -219,22 +229,22 @@
   },
   {
    "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "sketch: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "sketch: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -321,17 +331,22 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
+   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
    "name": "with reduced motion the clock still runs true",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -342,7 +357,7 @@
   },
   {
    "group": "modules",
-   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
    "status": "pass"
   },
   {
@@ -352,19 +367,14 @@
   },
   {
    "group": "modules",
-   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
-   "status": "pass"
+   "name": "the phone test page runs through",
+   "status": "pass",
+   "note": "14 lines"
   },
   {
    "group": "modules",
    "name": "world: starts, pauses and cleans up in 7 states, with and without motion",
    "status": "pass"
-  },
-  {
-   "group": "modules",
-   "name": "the phone test page runs through",
-   "status": "pass",
-   "note": "14 lines"
   },
   {
    "group": "offline",
@@ -373,15 +383,20 @@
   },
   {
    "group": "phones",
-   "name": "a small phone: every activity can be seen and used",
-   "status": "pass",
-   "note": "275 px for the figure"
+   "name": "Safari's bars get the colour at the edge, and nobody else's dark mode",
+   "status": "pass"
   },
   {
    "group": "phones",
    "name": "a phone on its side: every activity can be seen and used",
    "status": "pass",
-   "note": "396 px for the figure"
+   "note": "474 px for the figure"
+  },
+  {
+   "group": "phones",
+   "name": "a small phone: every activity can be seen and used",
+   "status": "pass",
+   "note": "275 px for the figure"
   },
   {
    "group": "place",
@@ -395,19 +410,19 @@
   },
   {
    "group": "place",
-   "name": "things land, stay where they are and can be remembered",
-   "status": "pass",
-   "note": "61 draw calls, 42592 triangles"
-  },
-  {
-   "group": "place",
    "name": "a slow phone gets fewer pixels, not fewer things",
    "status": "pass",
    "note": "simpler after 2 steps"
   },
   {
+   "group": "place",
+   "name": "things land, stay where they are and can be remembered",
+   "status": "pass",
+   "note": "61 draw calls, 42592 triangles"
+  },
+  {
    "group": "screens",
-   "name": "jonas: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
@@ -419,19 +434,19 @@
   },
   {
    "group": "screens",
+   "name": "claire: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "51 screens"
+  },
+  {
+   "group": "screens",
    "name": "lena: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
   {
    "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "51 screens"
-  },
-  {
-   "group": "screens",
-   "name": "claire: every screen at 360, 390 and desktop width",
+   "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "51 screens"
   },
@@ -439,13 +454,13 @@
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 2149 ms, place after 2187 ms, 0.69 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 911 ms, place after 2302 ms, 1.08 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.07, moves 0.08, beat 0 ms"
+   "note": "breathe 0.11, moves 0.22, beat 0.02 ms"
   },
   {
    "group": "webkit",

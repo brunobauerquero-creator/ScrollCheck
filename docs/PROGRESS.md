@@ -114,8 +114,21 @@ Walked through every screen and activity in WebKit at the sizes Safari really le
 | Speech card stuck to the left edge on wide screens, tempo buttons off centre | Centred |
 | Turning the phone in the middle of an exercise, a drawing, a note or the look editor | Nothing is lost, nothing restarts |
 
+## On a simulated iPhone (4.4.2)
+Xcode 27.3, iPhone 18 Pro with iOS 27.3, in the real Safari and as a home screen app: every screen, all eleven activities, finger drawing, press and hold, swiping, the phone keyboard, dark mode, turning the phone, leaving and coming back, locking, no connection, a dead connection.
+| Finding | What happened |
+|---|---|
+| Safari's forced dark mode reversed the row of skin tones, so a dark tone looked light and the other way round | The page says it is made for light only, and Safari respects that |
+| The bars above and below the page kept a random colour from loading, bright blue on pale pages, still lit while the goodbye goes dark | `js/edges.js`: two thin edges carry the colour that is really there and are renewed when it changes |
+| With Safari's tab bar only 292 px are left sideways: buttons lay on each other, the camera covered the drawing sheet | Laid out for that height, clear of the camera |
+| "Return" on the keyboard did nothing and left it over the button | It puts the keyboard away |
+| Connected, but nothing arrives, as on a train: 10.5 seconds until the island was there | 4.3 seconds. After one request has waited in vain, the stored copy answers at once |
+| The iPhone keeps the home screen app apart from Safari, so a finished setup was gone | The app's welcome screen can bring it over from an export |
+Worked as it should: 30 pictures a second in the exercises, exercises wait while you're away, phone-down mode counts through the lock, everything works without a connection, VoiceOver gets headings and named buttons.
+
 ## Still weak
+- A simulator runs on a Mac. Speed, warmth, battery, vibration and turning the phone over still need a real phone.
 - No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.
 - The films are still flat drawings. They are explainers, so this is a style, not a gap, but it shows.
 - An island with one kind of activity gets crowded with one kind of thing (Claire's windmills).
-- Speed, vibration, turning the phone over and voices still wait for the first result from a real phone.
+- Voices still wait for the first result from a real phone.

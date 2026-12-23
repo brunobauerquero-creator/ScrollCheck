@@ -67,6 +67,7 @@ js/stage.js           the contract every living part follows: start, pause, fini
 js/modules.js         the list of living parts
 js/mods/              the living parts, loaded when needed (world.js is the 3D place)
 js/place.js           what is on your island and the light it stands in
+js/edges.js           gives the iPhone the right colour for its bars
 js/do.js              which player helps with what, the finish, the goodbye
 js/ui.js, now.js, setup.js, views.js, boot.js   screens and navigation
 lab/                  the gallery

@@ -341,6 +341,8 @@ export default {
       tide(y, wetTo = -9, damp = 0) { sea.position.y = y; seaU.shift.value = tideLine(y) - tideLine(0); seaU.line.value = tideLine(0) + .004; seaU.thin.value = 1; sea.material.transparent = true; clay.userData.wet.value = wetTo; clay.userData.damp.value = damp; if (env.reduced) kick(); },
       /* n shells in reach of the highest wave */
       shells(n) { const out = []; for (let i = 0; i < n; i++) { const c = new Clay(), l = new Clay(), a = SHORE + (i - (n - 1) / 2) * .052, [x, z] = beach(a, .672 + (i % 2) * .022, R); BUILD.shell(c, l, 1, rng(hash("shell" + i)), {}); const m = mesh(c); m.position.set(x, soil(x, z, R) + .01, z); m.rotation.y = i * 1.7; m.scale.setScalar(.62); scene.add(m); out.push(m); } gl.shadowMap.needsUpdate = true; return out; },
+      /* the usual colour of the picture at this height, as red, green, blue: the middle one of eleven, so a lamp or a cloud does not count */
+      edge(y) { kick(); const c = document.createElement("canvas"), k = canvas.width / W; c.width = 11; c.height = 1; const x = c.getContext("2d"); x.drawImage(canvas, 0, Math.min(H - 2, Math.max(0, y - 1)) * k, canvas.width, 2 * k, 0, 0, 11, 1); const d = x.getImageData(0, 0, 11, 1).data; return Array.from({ length:11 }, (_, i) => [...d.slice(i * 4, i * 4 + 3)]).sort((a, b) => a[0] + a[1] + a[2] - b[0] - b[1] - b[2])[5]; },
       poster(w = 240) { kick(); const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * H / W); c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL("image/webp", .6); },
       destroy() { clear(still); junk.forEach(g => g.dispose()); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); gl.dispose(); gl.forceContextLoss(); },
     };
