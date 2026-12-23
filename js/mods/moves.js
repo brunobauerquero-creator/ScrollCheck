@@ -1,8 +1,8 @@
 import { can3D } from "./place-light.js";
-import { makeFigure } from "./figure.js";
+import { makeFigure } from "./figure.js"; import { clean, colours } from "./looks.js";
 /* Someone to move with: a little figure shows each move at the right pace and tells you when to change. It ends by itself. */
 const ST = { t:0, h:0, ua:[5, -5], la:[7, -3], ul:[2, -2], ll:[0, 0] };
-const F = { t:0, h:0, ua:[14, -14], la:[8, -8], ul:[8, -8], ll:[4, -4], front:true };           // front view, arms by the side
+const F = { t:0, h:0, ua:[11, -11], la:[6, -6], ul:[6, -6], ll:[3, -3], front:true };           // front view, arms by the side
 const UP = { ...F, ua:[168, -168], la:[176, -176] };
 /* Every pose is worked out so that what should touch the mat does: hands, knees, toes. f says how each foot stands. */
 const PLANK = { t:70, h:74, ua:[0, 2], la:[0, 2], ul:[-70, -69], ll:[-70, -69], f:["toes", "toes"] }, LOW = { t:85, h:86, ua:[-70, -68], la:[63, 63], ul:[-85, -84], ll:[-85, -84], f:["toes", "toes"] };
@@ -53,6 +53,7 @@ export default {
     let i = Math.min(o.from || 0, list.length - 1), t = -2.2, clock = 0, held = false, over = false, prev = null, blend = 1;
     function pose(m, tt) { const q = m.once ? Math.min(1, tt / (m.per * .4)) : .5 - Math.cos(tt / m.per * Math.PI * 2) / 2, q2 = q * q * (3 - 2 * q), k = env.reduced ? 1 : m.per >= 10 && !m.once ? q2 * q2 * (3 - 2 * q2) : q2, out = {}; out.f = m.b.f; // slow stretches stay a while at each end
       for (const n of ["t", "h", "ua", "la", "ul", "ll"]) out[n] = mix(m.a[n], m.b[n], k); out.bend = mix(m.a.bend || 0, m.b.bend || 0, k); out.x = m.sway ? (k - .5) * 2 * m.sway : 0; out.y = m.hop ? Math.abs(Math.sin(tt / m.per * Math.PI * 2)) * m.hop : 0; out.front = !!m.a.front; return out; }
+    const K = colours(clean(o.look));
     function draw(m, P) {
       const dir = (a, l) => [Math.sin(a * rad) * l, Math.cos(a * rad) * l], add = (a, b) => [a[0] + b[0], a[1] + b[1]], T = [Math.sin(P.t * rad) * 64, -Math.cos(P.t * rad) * 64], w = P.front ? 1 : 0;
       const hip = [0, 0], sh = T, limb = (base, a, b, l1, l2) => { const k = add(base, dir(a, l1)); return [base, k, add(k, dir(b, l2))]; };
@@ -60,19 +61,19 @@ export default {
       const low = Math.max(...arms.map(a => a[2][1] + 5), ...legs.map(l => Math.max(l[2][1], l[1][1]) + 8), 13, sh[1] + 13), pts = [hip, sh, head, ...arms.flat(), ...legs.flat()].map(q => q[0]), cx = (Math.min(...pts) + Math.max(...pts)) / 2;
       const L = (q, c, s) => `<path d="M${q.map(v => v.map(n => n.toFixed(1)).join(" ")).join(" L")}" stroke="${c}" stroke-width="${s}"/>`, foot = (l, c) => { const f = w ? [l[2][0] + (l[2][0] > 0 ? 5 : -5), l[2][1] + 3] : add(l[2], [Math.cos(P.ll[0] * rad) > .5 || true ? 9 * Math.cos((P.ll[0]) * rad) : 0, 3]); return `<path d="M${l[2][0].toFixed(1)} ${l[2][1].toFixed(1)} L${f[0].toFixed(1)} ${f[1].toFixed(1)}" stroke="${c}" stroke-width="14"/>`; };
       const nx = -T[1] / 64, ny = T[0] / 64, mid = [T[0] / 2 + nx * -P.bend, T[1] / 2 + ny * -P.bend];
-      const back = w ? "" : L(arms[1], "#4FB0DE", 13) + L(legs[1], "#2F3E6B", 17) + foot(legs[1], "#C9584A");
+      const back = w ? "" : L(arms[1], K.shade, 13) + L(legs[1], K.legs, 17) + foot(legs[1], "#C9584A");
       const eye = w ? `<g transform="rotate(${(P.h * 1.15).toFixed(1)} ${head[0].toFixed(1)} ${head[1].toFixed(1)}) translate(${head[0].toFixed(1)} ${head[1].toFixed(1)})"><circle cx="-6" cy="-1" r="2.6"/><circle cx="6" cy="-1" r="2.6"/><path d="M-5 6 q5 5 10 0" fill="none" stroke="#1F2A44" stroke-width="2.4"/><path d="M-17 -6 Q-12 -21 3 -19 Q15 -17 17 -6 Q4 -13 -17 -6Z"/></g>` : (() => { const f = [Math.cos(P.h * rad), Math.sin(P.h * rad)]; return `<circle cx="${head[0] + f[0] * 9}" cy="${head[1] + f[1] * 9}" r="2.8"/><path transform="translate(${head[0].toFixed(1)} ${head[1].toFixed(1)}) rotate(${P.h.toFixed(1)})" d="M15 -10 Q4 -23 -9 -17 Q-22 -9 -16 7 Q-10 -6 15 -10Z"/>`; })();
       fig.innerHTML = `<g transform="translate(${((m.side || 1) * -cx + P.x).toFixed(1)} ${(-low + 10 - P.y).toFixed(1)}) scale(${m.side || 1} 1)" fill="none" stroke-linecap="round" stroke-linejoin="round">${back}
-        ${w ? L(legs[0], "#1F2A44", 17) + L(legs[1], "#1F2A44", 17) + foot(legs[0], "#FF6F59") + foot(legs[1], "#FF6F59") : L(legs[0], "#1F2A44", 18) + foot(legs[0], "#FF6F59")}
-        <path d="M${T[0].toFixed(1)} ${T[1].toFixed(1)} L${head[0].toFixed(1)} ${head[1].toFixed(1)}" stroke="#4FB0DE" stroke-width="12"/>
-        <path d="M0 0 Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${T[0].toFixed(1)} ${T[1].toFixed(1)}" stroke="#FF6F59" stroke-width="${w ? 38 : 30}"/>
-        ${w ? L(arms[0], "#66C7F4", 14) + L(arms[1], "#66C7F4", 14) : L(arms[0], "#66C7F4", 14)}
-        <g fill="#1F2A44" stroke="none"><circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="18" fill="#66C7F4"/>${eye}</g></g>`;
+        ${w ? L(legs[0], K.legs, 17) + L(legs[1], K.legs, 17) + foot(legs[0], "#FF6F59") + foot(legs[1], "#FF6F59") : L(legs[0], K.legs, 18) + foot(legs[0], "#FF6F59")}
+        <path d="M${T[0].toFixed(1)} ${T[1].toFixed(1)} L${head[0].toFixed(1)} ${head[1].toFixed(1)}" stroke=K.shade stroke-width="12"/>
+        <path d="M0 0 Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${T[0].toFixed(1)} ${T[1].toFixed(1)}" stroke="${K.top}" stroke-width="${w ? 38 : 30}"/>
+        ${w ? L(arms[0], K.skin, 14) + L(arms[1], K.skin, 14) : L(arms[0], K.skin, 14)}
+        <g fill="#1F2A44" stroke="none"><circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="16.5" fill=K.skin/>${eye}</g></g>`;
     }
     const mixP = (a, b, k) => { if (!a || a.front !== b.front) return b; const o2 = { ...b }; for (const n of ["t", "h", "ua", "la", "ul", "ll", "bend", "x", "y"]) o2[n] = mix(a[n], b[n], k); return o2; };
     /* in 3D the figure stands on the person's own beach; without it, the drawing does the same moves */
     let man = null, world = null; const pin = host.querySelector(".mv-world"), flatDraw = draw;
-    if (deep) { env.onClean(() => { Stage.unmount(pin); man?.dispose(); }); Stage.mount(pin, "world", { ...o.place, view:"now", scene:"figure", at:.43 }).then(a => { if (!a) { host.classList.remove("mv-3d"); return; } world = a; man = makeFigure({ mat:o.set !== "dance" }); a.stand(man.root); show(list[i], lastP || pose(list[i], 0)); }); }
+    if (deep) { env.onClean(() => { Stage.unmount(pin); man?.dispose(); }); Stage.mount(pin, "world", { ...o.place, view:"now", scene:"figure", at:.43 }).then(a => { if (!a) { host.classList.remove("mv-3d"); return; } world = a; man = makeFigure({ mat:o.set !== "dance", look:o.look }); a.stand(man.root); show(list[i], lastP || pose(list[i], 0)); }); }
     function show(m, P) { if (!deep || (!man && !host.classList.contains("mv-3d"))) return flatDraw(m, P); if (!man) return; man.pose(P, m.side || 1); const base = Math.PI / 2 - 1.2, want = base + man.root.userData.turn; man.root.rotation.y += (want - man.root.rotation.y) * (env.reduced ? 1 : .12); world.shadow(); if (env.reduced) world.kick(); }
     let lastP = null;
     const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = `${Math.max(1, Math.ceil(list[i].s - clock))} seconds${q > 90 ? `, ${Math.round(q / 60)} minutes left` : ""}`; if (left.textContent !== n) left.textContent = n; };

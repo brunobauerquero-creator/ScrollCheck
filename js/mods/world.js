@@ -71,7 +71,7 @@ export default {
   })(),
   create(env, opts) {
     const bay = opts.scene === "shore", soil = (x, z, q) => ground(x, z, q, bay);
-    const st = { things:opts.things || [], sky:{ s:.4, month:5, ...opts.sky }, view:opts.view || "now", yaw:0, spin:0, clock:null, focus:null, beam:null, dim:0 };
+    const st = { things:opts.things || [], sky:{ s:.4, month:5, ...opts.sky }, view:opts.view || "now", yaw:0, spin:0, clock:null, focus:null, beam:null, dim:0, close:0, closer:0 };
     const canvas = env.el("canvas", "place-canvas"); canvas.setAttribute("aria-hidden", "true"); env.host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:"low-power" });
     gl.outputColorSpace = T.SRGBColorSpace; gl.shadowMap.enabled = true; gl.shadowMap.type = T.PCFSoftShadowMap; gl.shadowMap.autoUpdate = false;
@@ -236,7 +236,7 @@ export default {
         const shore = opts.scene === "shore", a = shore ? SHORE : FIGURE, dir = [Math.cos(a), Math.sin(a)], asp = W / H, [px, pz] = beach(a, shore ? .6 : .875, R), sway = Math.sin(wind.value * .23) * .05;
         cam.fov = shore ? 52 : 40; cam.aspect = asp;
         if (shore) { const x = px - dir[0] * 2.5, z = pz - dir[1] * 2.5, y = soil(px, pz, R) + 2.25; cam.position.set(x + sway, y, z); cam.lookAt(px + dir[0] * 6, y - 2.55, pz + dir[1] * 6); cam.clearViewOffset(); }
-        else { const near = Math.max(4.7, 1.42 / Math.tan(Math.atan(Math.tan(20 * Math.PI / 180) * asp))), g = soil(px, pz, R), sx = -dir[1], sz = dir[0]; cam.position.set(px + dir[0] * near + sx * (.7 + sway * 3), g + 1.75, pz + dir[1] * near + sz * .7); cam.lookAt(px, g + .72, pz); cam.setViewOffset(W, H, 0, (.5 - (opts.at ?? .36)) * H, W, H); }
+        else { const near = Math.max(opts.room ? 4.1 : 4.7, (opts.room ? .82 : 1.42) / Math.tan(Math.atan(Math.tan(20 * Math.PI / 180) * asp))) * (1 - .56 * st.close), g = soil(px, pz, R), sx = -dir[1], sz = dir[0]; cam.position.set(px + dir[0] * near + sx * (.7 + sway * 3), g + lerp(1.75, 1.72, st.close), pz + dir[1] * near + sz * .7); cam.lookAt(px, g + lerp(opts.room ? .82 : .72, 1.44, st.close), pz); cam.setViewOffset(W, H, 0, (.5 - (opts.at ?? .36)) * H, W, H); }
         cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const out2 = Math.hypot(cam.position.x, cam.position.z);
         skyU.line.value = -Math.sin(Math.atan2(cam.position.y, shore ? 70 - out2 : 66 + out2));
         const hz = Math.asin(skyU.line.value), D = st.sun, l = Math.hypot(D?.x ?? 0, D?.z ?? 1) || 1, e = Math.asin(clamp(D?.y ?? .5, -1, 1)) + hz; skyU.dir.value.set((D?.x ?? 0) / l * Math.cos(e), Math.sin(e), (D?.z ?? -1) / l * Math.cos(e)); dome.position.copy(cam.position); clouds.rotation.y = shore ? Math.PI : 0; return;
@@ -256,6 +256,7 @@ export default {
     function frame(dt, t) {
       wind.value = t; skyU.t.value = t; idle += dt;
       if (move) { move.t += dt; const k = inOut(clamp(move.t / move.len)); for (const n of ["x", "y", "ry", "near", "tilt", "fx", "fz", "fy"]) C[n] = lerp(move.from[n], goal[n], k); if (move.t >= move.len) move = null; }
+      if (st.close !== st.closer) st.close = Math.abs(st.closer - st.close) < .002 ? st.closer : st.close + (st.closer - st.close) * (1 - Math.exp(-dt * 6));
       if (!drag) { st.yaw += st.spin * dt; st.spin *= Math.exp(-dt * 3.2); if (Math.abs(st.spin) < .002) st.spin = 0; if (st.view !== "explore" && !st.spin) st.yaw = lerp(st.yaw, 0, 1 - Math.exp(-dt * 1.2)); }
       C.yaw = Math.sin(t * .11) * .07;
       movers.forEach(m => m.tick(t, dt)); clouds.children.forEach(c => { c.position.x += c.userData.v * dt * .6; if (c.position.x > 34) c.position.x = -34; });
@@ -332,6 +333,8 @@ export default {
       screen, get things() { return st.things; }, get info() { return { calls:gl.info.render.calls, triangles:gl.info.render.triangles }; },
       /* a guest on the beach: the figure that moves with you */
       stand(group) { const [x, z] = beach(FIGURE, .875, R); group.position.set(x, soil(x, z, R), z); group.rotation.y = Math.PI / 2 - FIGURE; scene.add(group); return group; },
+      /* 0 shows the whole guest, 1 the face */
+      closer(k) { st.closer = k; if (env.reduced) { st.close = k; kick(); } },
       get shadow() { return () => { gl.shadowMap.needsUpdate = true; }; }, kick:() => kick(), clay,
       /* the sea at any height, from low to high tide, and how dark the sand is that it just left */
       tide(y, wetTo = -9, damp = 0) { sea.position.y = y; seaU.shift.value = tideLine(y) - tideLine(0); seaU.line.value = tideLine(0) + .004; seaU.thin.value = 1; sea.material.transparent = true; clay.userData.wet.value = wetTo; clay.userData.damp.value = damp; if (env.reduced) kick(); },

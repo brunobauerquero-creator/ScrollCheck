@@ -18,7 +18,7 @@ function viewWelcome() {
       <h2 class="sec">This small island becomes yours</h2>
       <p class="muted">Each good thing you do puts something on it that stays: a tree for a walk, a house with the light on for a call. It grows with time, not with visits. So the best thing you can do for it is put the phone down.</p>
       <h2 class="sec">The idea in 38 seconds</h2>
-      <div data-mod="film" data-key="film-instead" data-opts='{"film":"instead"}'></div>
+      ${filmHost("instead")}
       <h2 class="sec">Or look through someone else's eyes</h2>
       <p class="muted small">Five sample people with sample data.</p>
       ${personaCards()}
@@ -207,6 +207,7 @@ function viewBuild(st) {
     <div class="now-side"><article class="hero-card">
       <p class="hc-d big-d">It's small on purpose. ${first ? `Your first step could be this: ${esc(first.t.charAt(0).toLowerCase() + first.t.slice(1))}.` : "Every good thing you do puts something here that stays."}</p>
       ${btn("Show me what to do now", "setup-finish")}
+      <button class="linkbtn center" data-act="look-open">${u.look ? "Change your figure" : "Or first make your figure look like you"}</button>
       <details class="rules"><summary>What I set up, and what I can't do alone</summary><ul class="reasons">${sum.map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${esc(t)}</span></li>`).join("")}</ul><p class="small">To step in when you open Instagram, I need two minutes in your phone's own settings. No app can do that for you.</p>${btn("Show me how", "sheet-catcher", "btn-ghost")}</details></article></div></section>`;
 }
 ACTS["setup-finish"] = () => { const st = APP.state; st.onboard.done = true; st.onboard.step = 0; syncPaths(); save(); go("now"); };

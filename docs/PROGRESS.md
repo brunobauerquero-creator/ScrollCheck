@@ -93,6 +93,16 @@ Asked what the app is, from pictures alone, the reviewer wrote: "A gentle compan
 | "5 minutes in all" counts down | "5 minutes left" |
 | Moves that face the floor need a sound | Offered at the start, off until turned on |
 
+## A figure that can look like you (4.4.0)
+- The blue figure became a person: real proportions, arms and legs that bend as one surface, a face, hands with fingers, hair and clothes. Shapes stay soft and simple, so it is still a figure and not a portrait. The same person appears in the films, the drawn fallback and the round picture in You.
+- Natural skin tones replace the blue. Eight tones from light to dark, all equal in the list. The start look is a middle tone that nobody has to keep.
+- The look is optional. It lives in You, and the end of the setup has one quiet link to it. No setup step asks, and nothing is guessed from name, age or city. "Start again" takes everything back.
+- No unlocking, no collecting, no new items over time: every choice is there from the first day.
+- The editor always shows daylight, because at dusk a chosen skin tone looked like a different one.
+- A real bug found on the way, also in 4.3.0: when the weather arrived, repainting the page removed the classes a living part had set on its host. It could break the feed in the catcher and the story in the check. Fixed in `js/morph.js`, with a check.
+- On a slow connection the walk into the future was empty until its 3D code had loaded. Its first words are now there at once.
+- Reviewed by its maker only: every pose and ten looks from several sides. No fresh-eyes review this time.
+
 ## Still weak
 - No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.
 - The films are still flat drawings. They are explainers, so this is a style, not a gap, but it shows.

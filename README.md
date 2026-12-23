@@ -15,6 +15,7 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 | Your place | One small 3D island that is yours, in your city's real daylight and weather. Every good thing you do puts something lasting on it. It grows with time, not with visits, and nothing on it ever withers |
 | Now | The next good thing for this moment: free time, energy, place, weather, daylight, your paths, promises, deadlines and events. "Why this?" shows the reasons. After you finish something, the app rests |
 | Players | "Do it" opens help with the thing itself: breathing with the tide, someone to move with, words out loud, a beat with chord shapes, a sketch pad, a sheet of paper, the first line of a hard call, or phone-down mode where the sun sets over exactly your time |
+| Your figure | The person who moves with you can look like you: skin, build, hair, headscarf, beard, glasses, clothes. Optional, in You. The setup never asks, and nothing is guessed from your name, age or city |
 | The finish | Press and hold, it lands on your island, the app says goodbye and goes dark |
 | Paths | Any goal becomes a path of small steps: 70 ready-made interests across 16 path types, plus anything typed in your own words. "Walk into your future" turns your picture of 5, 10 and 20 years into a landscape you scroll through |
 | Day | What is left of your day, in the light of your city, with ideas for the gaps. Exportable to any calendar app |

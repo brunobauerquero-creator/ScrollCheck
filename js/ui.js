@@ -38,11 +38,11 @@ function render(fromNav = false) {
   const r = route(), st = APP.state;
   let v = r.view;
   if (v === "catch") { paint("catch", viewCatch(r.params[0]), fromNav); lastView = v; return; } APP.catch = null;
-  if (!st.onboard.done && !["welcome","setup","quiz"].includes(v)) v = "welcome";
+  if (!st.onboard.done && !["welcome","setup","quiz","look"].includes(v)) v = "welcome";
   if (st.onboard.done && (v === "welcome" || v === "")) v = "now";
   const views = {
     welcome:viewWelcome, setup:() => viewSetup(+r.params[0] || 0), quiz:viewQuiz, now:viewNow, paths:viewPaths,
-    path:() => viewPath(r.params[0]), place:viewPlace, future:viewFuture, day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
+    path:() => viewPath(r.params[0]), place:viewPlace, future:viewFuture, look:viewLook, day:() => viewDay(r.params[0] || "today"), check:() => viewCheck(r.params[0] || "profile"), you:viewYou,
   };
   const html = (views[v] || viewNow)();
   const changed = v !== lastView || fromNav;
@@ -65,12 +65,12 @@ function refresh() { const y = window.scrollY; render(false); window.scrollTo({ 
 
 function chrome(v) {
   const st = APP.state, p = persona();
-  const tabsOn = st.onboard.done && !["welcome","setup","quiz","catch","place","future"].includes(v);
+  const tabsOn = st.onboard.done && !["welcome","setup","quiz","catch","place","future","look"].includes(v);
   document.body.classList.toggle("no-tabs", !tabsOn);
   const tabv = v === "path" ? "paths" : v;
   morph($("#tabs"), `<div class="tabs-in">${TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.v}" ${t.v === tabv ? 'aria-current="page"' : ""}><span class="ti">${icon(t.ic)}</span>${t.l}</button>`).join("")}</div>`);
   document.body.classList.toggle("dim", !!$(".now.dim"));
-  morph($("#banner"), (v === "now" ? `<button class="iconbtn place-open" data-act="place-open" aria-label="Visit your place">${icon("trees")}</button>` : "") + (p && !["catch", "place", "future"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : ""));
+  morph($("#banner"), (v === "now" ? `<button class="iconbtn place-open" data-act="place-open" aria-label="Visit your place">${icon("trees")}</button>` : "") + (p && !["catch", "place", "future", "look"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : ""));
 }
 
 /* ------------------------------------------------------------ sheets (bottom sheets) and toasts */
@@ -111,7 +111,7 @@ document.addEventListener("input", (e) => { const el = e.target.closest("[data-i
 document.addEventListener("change", (e) => { const el = e.target.closest("[data-change]"); if (el && INS[el.dataset.change]) INS[el.dataset.change](el, e); });
 document.addEventListener("submit", (e) => { const f = e.target.closest("[data-form]"); if (f) { e.preventDefault(); FORMS[f.dataset.form]?.(f, e); } });
 document.addEventListener("keydown", (e) => {
-  if (e.key === "Escape") { if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
+  if (e.key === "Escape") { if (APP.sheet) closeSheet(); else if (Player.open()) Player.stop(); else if (route().view === "look") ACTS["look-done"](); else if (["place", "future"].includes(route().view)) go(route().view === "place" ? "now" : "paths"); }
   if (!Player.open() && QUIZKEYS(e)) e.preventDefault();
 });
 

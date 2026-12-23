@@ -1,3 +1,4 @@
+import { person } from "./person.js";
 /* The films themselves: captions and drawings. Coordinates are a 390 by 520 picture. q runs 0 to 1 through a scene, t in seconds. */
 const INK = "#1F2A44", CORAL = "#FF6F59", SUN = "#FEC601", SKY = "#66C7F4", BLUSH = "#F7F0F5", DEEP = "#EFE3EC", CREAM = "#FFF6EC", GREEN = "#4DA086";
 const cl = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v)), ss = (a, b, v) => { const t = cl((v - a) / (b - a)); return t * t * (3 - 2 * t); }, mix = (a, b, k) => a + (b - a) * k, pop = (t) => { t = cl(t); return 1 + 2.4 * (t - 1) ** 3 + 1.4 * (t - 1) ** 2; };
@@ -6,15 +7,7 @@ const rr = (x, a, b, w, h, r, c) => { x.beginPath(); x.roundRect(a, b, w, h, r);
 const line = (x, pts, c, w) => { x.beginPath(); pts.forEach(([a, b], i) => i ? x.lineTo(a, b) : x.moveTo(a, b)); x.strokeStyle = c; x.lineWidth = w; x.lineCap = x.lineJoin = "round"; x.stroke(); };
 const text = (x, s, a, b, size, c = INK, w = 600, al = "center") => { x.font = `${w} ${size}px Fredoka, Nunito, sans-serif`; x.textAlign = al; x.fillStyle = c; x.fillText(s, a, b); };
 const at = (x, a, b, s, r, f) => { x.save(); x.translate(a, b); x.rotate(r); x.scale(s, s); f(); x.restore(); };
-/* the small person: the same blue figure that does the moves */
-function person(x, a, b, s, { look = 0, arm = 0, sit = false, phone = false, smile = 0, t = 0, walk = 0 } = {}) {
-  at(x, a, b, s, 0, () => {
-    const st = Math.sin(t * 7) * walk; if (sit) { line(x, [[0, -4], [34, -2], [36, 34]], INK, 17); line(x, [[0, -4], [28, 2], [28, 36]], "#2F3E6B", 17); } else { line(x, [[0, 0], [st * 16 + 4, 38], [st * 24, 74]], INK, 17); line(x, [[0, 0], [-st * 16 - 4, 38], [-st * 24 - 2, 74]], "#2F3E6B", 17); }
-    line(x, [[0, -6], [sit ? 4 : 0, -58]], CORAL, 34); const hx = (sit ? 6 : 0) + look * 9, hy = -92 + Math.abs(look) * 5; line(x, [[sit ? 4 : 0, -62], [hx, hy]], "#4FB0DE", 12);
-    dot(x, hx, hy, 21, SKY); x.fillStyle = INK; x.beginPath(); x.arc(hx, hy - 2, 21.500, Math.PI * 1.02, Math.PI * 1.98); x.quadraticCurveTo(hx + 8, hy - 15, hx - 21, hy - 3); x.fill(); dot(x, hx + 5 + look * 5, hy + 1 + Math.abs(look) * 6, 2.7, INK); dot(x, hx + 14 + look * 2, hy + 1 + Math.abs(look) * 6, 2.7, INK); x.beginPath(); x.arc(hx + 9 + look * 3, hy + 6 + Math.abs(look) * 6 - (smile < 0 ? -5 : 0), 5, smile < 0 ? Math.PI * 1.15 : .15 * Math.PI, smile < 0 ? Math.PI * 1.85 : .85 * Math.PI); x.strokeStyle = INK; x.lineWidth = 2.3; x.stroke();
-    const e = [26 + arm * 6, -32 - arm * 22], h = [44, -44 - arm * 40]; line(x, [[8, -52], e, h], SKY, 13); if (phone) { x.save(); x.translate(h[0] + 3, h[1] - 8); x.rotate(-.25); rr(x, -9, -17, 18, 32, 5, INK); rr(x, -6.500, -14, 13, 24, 2, "#DDF2FC"); x.restore(); }
-  });
-}
+export { useLook } from "./person.js";
 /* a phone with a feed running through it */
 function phone(x, a, b, w, h, f) { rr(x, a - w / 2 - 9, b - h / 2 - 9, w + 18, h + 18, 34, INK); x.save(); rr(x, a - w / 2, b - h / 2, w, h, 26); x.clip(); x.translate(a - w / 2, b - h / 2); f(w, h); x.restore(); }
 const PC = [["#FFD9A8", "#FF9C8B"], ["#DDF2FC", "#66C7F4"], ["#FFF1B8", "#F2A93B"], ["#E4DDF6", "#9FA8E8"], ["#D8F0E5", "#6DBB9A"]];

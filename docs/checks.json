@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T15:35",
- "seconds": 73,
- "passed": 74,
+ "when": "2026-12-23T15:57",
+ "seconds": 68,
+ "passed": 79,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -37,7 +37,7 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 210 KB, place 159 KB, compressed"
+   "note": "first screen 212 KB, place 159 KB, compressed"
   },
   {
    "group": "flows",
@@ -73,17 +73,17 @@
   },
   {
    "group": "flows",
+   "name": "keyboard only: do it and finish",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
    "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
    "name": "adam: do it, finish it, goodbye, rest",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
-   "name": "keyboard only: do it and finish",
    "status": "pass"
   },
   {
@@ -137,9 +137,9 @@
   },
   {
    "group": "flows",
-   "name": "sofia: caught opening Instagram",
+   "name": "Sunday: the week as a film, with an end",
    "status": "pass",
-   "note": "Write down what's on your mind"
+   "note": "5 things"
   },
   {
    "group": "flows",
@@ -149,14 +149,14 @@
   },
   {
    "group": "flows",
-   "name": "good night is calm and dark",
-   "status": "pass"
+   "name": "sofia: caught opening Instagram",
+   "status": "pass",
+   "note": "Write down what's on your mind"
   },
   {
    "group": "flows",
-   "name": "Sunday: the week as a film, with an end",
-   "status": "pass",
-   "note": "5 things"
+   "name": "good night is calm and dark",
+   "status": "pass"
   },
   {
    "group": "flows",
@@ -171,6 +171,11 @@
   },
   {
    "group": "flows",
+   "name": "your figure: offered after the setup, never asked for, kept and taken back",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
    "name": "a good thing within a minute, without any questions",
    "status": "pass",
    "note": "\"Write down what's on your mind\""
@@ -179,6 +184,18 @@
    "group": "flows",
    "name": "first visit: from the welcome to a first good thing",
    "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "a repaint, as when the weather arrives, leaves living parts as they are",
+   "status": "pass",
+   "note": "look, catch/Instagram, check/profile"
+  },
+  {
+   "group": "modules",
+   "name": "looks: the app and the figure know the same choices, and every one can be drawn",
+   "status": "pass",
+   "note": "20 combinations"
   },
   {
    "group": "modules",
@@ -197,12 +214,12 @@
   },
   {
    "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -242,13 +259,23 @@
   },
   {
    "group": "modules",
+   "name": "film: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "portrait: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
    "name": "moves: lasts as long as the app says",
    "status": "pass",
    "note": "5: 5.3, 7: 6.7, 3: 3, 10: 10.7, 20: 19.6 minutes"
   },
   {
    "group": "modules",
-   "name": "film: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "breathe: ends by itself",
    "status": "pass"
   },
   {
@@ -278,7 +305,7 @@
   },
   {
    "group": "modules",
-   "name": "breathe: ends by itself",
+   "name": "cards: a full round by keyboard",
    "status": "pass"
   },
   {
@@ -289,7 +316,12 @@
   },
   {
    "group": "modules",
-   "name": "cards: a full round by keyboard",
+   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
@@ -299,7 +331,7 @@
   },
   {
    "group": "modules",
-   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -310,17 +342,12 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "look: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -341,12 +368,12 @@
   },
   {
    "group": "place",
-   "name": "graphics taken away in the background come back",
+   "name": "growing with time only: older things are bigger, visits change nothing",
    "status": "pass"
   },
   {
    "group": "place",
-   "name": "growing with time only: older things are bigger, visits change nothing",
+   "name": "graphics taken away in the background come back",
    "status": "pass"
   },
   {
@@ -363,45 +390,45 @@
   },
   {
    "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "48 screens"
+   "note": "51 screens"
   },
   {
    "group": "screens",
    "name": "lena: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "48 screens"
+   "note": "51 screens"
   },
   {
    "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
+   "name": "adam: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "48 screens"
+   "note": "51 screens"
   },
   {
    "group": "screens",
    "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "48 screens"
+   "note": "51 screens"
   },
   {
    "group": "screens",
    "name": "claire: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "48 screens"
+   "note": "51 screens"
   },
   {
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 2162 ms, place after 2198 ms, 1.13 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 2092 ms, place after 2126 ms, 0.65 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.07, moves 0.13, beat 0.01 ms"
+   "note": "breathe 0.04, moves 0.08, beat 0 ms"
   },
   {
    "group": "webkit",

@@ -58,7 +58,7 @@ const Place = (() => {
   function sync() { const a = api(); if (a) a.update(opts()); else if (!ready) paper(); }
   const then = (f) => ready ? f(api()) : failed ? f(null) : waiting.push(f);
   const forget = () => { store.del(KEY); host().style.background = ""; };
-  return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
+  return { forget, show, hide, sync, frame, then, setDark, get api() { return api(); }, get flat() { return failed || !can3D(); }, get on() { return on; }, get view() { return want; }, reset() { if (ready) sync(); else if (on) paper(); } };
 })();
 document.addEventListener("mod:sky", (e) => { if (e.target.id === "place") Place.setDark(e.detail.dark); document.body.classList.toggle("sky-mid", e.detail.lum > .1 && e.detail.lum < .36); });
 

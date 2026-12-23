@@ -52,7 +52,7 @@ function save() { store.set(keyFor(APP.mode), APP.state); }
 
 function blankState() {
   return { v:3, created:ymd(now()),
-    user:{ name:"", age:"", stage:"", city:"", future:{ y5:"", y10:"", y20:"" }, interests:[], customInterests:[], mentors:[], custom:[], more:[], moments:[], rhythm:{ wake:"07:30", sleep:"23:30" } },
+    user:{ name:"", age:"", stage:"", city:"", future:{ y5:"", y10:"", y20:"" }, interests:[], customInterests:[], mentors:[], custom:[], more:[], moments:[], rhythm:{ wake:"07:30", sleep:"23:30" }, look:null },
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
@@ -94,7 +94,7 @@ function tidyState(s, b) {
   const obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = (v) => (Array.isArray(v) ? v : []).filter(x => x !== null && x !== undefined), str = (v, n = 200) => typeof v === "string" ? v.slice(0, n) : "", num = (v, or = 0) => Number.isFinite(v) ? v : or;
   const time = (v, or = "") => /^\d{1,2}:\d{2}$/.test(v) ? v : or, date = (v) => typeof v === "string" && !isNaN(new Date(v)), day = (v, or = "") => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : or, strs = (v, n = 80) => arr(v).filter(x => typeof x === "string").map(x => x.slice(0, n));
   const CATS_OK = Object.keys(CAT_LABEL), pic = (v) => ICONS[v] ? v : "check", dates = (o) => Object.fromEntries(Object.entries(obj(o)).filter(([, v]) => day(v)));
-  const u = s.user = { ...b.user, ...obj(s.user) };
+  const had = obj(s.user).look, u = s.user = { ...b.user, ...obj(s.user) }; u.look = had === undefined && s.persona ? tidyLook(PERSONAS.find(p => p.id === s.persona)?.look) : tidyLook(had);
   Object.assign(u, { name:str(u.name, 30), age:str(u.age, 20), stage:str(u.stage, 20), city:CITIES[u.city] ? u.city : "", future:Object.fromEntries(["y5", "y10", "y20"].map(k => [k, str(obj(u.future)[k], 140)])), interests:strs(u.interests).filter(id => INTERESTS.some(i => i.id === id)), mentors:strs(u.mentors), more:strs(u.more), moments:strs(u.moments),
     custom:arr(u.custom).map(c => ({ name:str(c.name, 30), qualities:strs(c.qualities) })), customInterests:arr(u.customInterests).filter(i => ARCHETYPES[i.arch]).map(i => ({ ...i, id:str(i.id, 60), label:str(i.label, 80), x:str(i.x, 80), goal:str(i.goal, 120), ic:pic(i.ic) })), rhythm:{ wake:time(obj(u.rhythm).wake, b.user.rhythm.wake), sleep:time(obj(u.rhythm).sleep, b.user.rhythm.sleep) } });
   s.onboard = { done:!!obj(s.onboard).done, step:num(obj(s.onboard).step) };
@@ -115,6 +115,14 @@ function tidyState(s, b) {
   const d = obj(s.doing); s.doing = Number.isFinite(d.start) && CATS_OK.includes(d.cat) ? { id:str(d.id, 120), t:str(d.t), d:str(d.d, 300), cat:d.cat, min:num(d.min, 10), ic:pic(d.ic), kind:str(d.kind, 20), path:str(d.path, 60) || null, planId:ACT[d.planId] ? d.planId : null, golden:!!d.golden, where:str(d.where, 10) || null, start:d.start, runs:Number.isFinite(d.runs) ? d.runs : null, mod:str(d.mod, 20) || null } : null;
   const w = obj(s.weather); if (Number.isFinite(w.temp) && Number.isFinite(w.code)) { const [label, ic, wet] = WCODE(w.code); s.weather = { temp:w.temp, code:w.code, wind:num(w.wind), live:!!w.live, city:str(w.city, 20), at:num(w.at), label, ic, wet }; } else s.weather = null;
   const q = obj(s.rest); s.rest = Number.isFinite(q.until) ? { until:q.until, id:str(q.id, 120), night:!!q.night } : null; s.seen = day(s.seen) || null; s.prefs = { sound:!!obj(s.prefs).sound }; s.created = day(s.created, ymd(now())); s.catcherSet = !!s.catcherSet; s.awake = num(s.awake); s.sawFeed = !!s.sawFeed;
+}
+/* how the small person looks: only known choices get through, nothing chosen stays nothing */
+const LOOK_WORDS = { hair:["short","buzz","waves","curls","afro","bob","tail","bun","scarf","none"], top:["tee","long","tank"], legs:["long","shorts"] }, LOOK_NUMBERS = { skin:8, hairColor:8, beard:3, build:3, topColor:8, legsColor:8 };
+function tidyLook(l) {
+  if (!l || typeof l !== "object") return null; const out = { glasses:l.glasses === true };
+  for (const [k, n] of Object.entries(LOOK_NUMBERS)) if (Number.isInteger(l[k]) && l[k] >= 0 && l[k] < n) out[k] = l[k];
+  for (const [k, list] of Object.entries(LOOK_WORDS)) if (list.includes(l[k])) out[k] = l[k];
+  return out;
 }
 const persona = () => APP.mode === "own" ? null : PERSONAS.find(p => p.id === APP.mode);
 
@@ -249,7 +257,7 @@ const pathPct = (p) => Math.round((Math.min(p.cur, p.steps.length) + (p.cur < p.
 function personaState(p) {
   const s = blankState(), u = s.user;
   Object.assign(u, { name:p.name, age:p.age, stage:p.stage, city:p.city, future:{ ...p.future }, interests:[...p.interests], mentors:[...p.mentors],
-    custom:p.custom.map(c => ({ ...c })), more:[...p.more], moments:[...p.moments], rhythm:{ ...p.rhythm } });
+    custom:p.custom.map(c => ({ ...c })), more:[...p.more], moments:[...p.moments], rhythm:{ ...p.rhythm }, look:{ ...p.look } });
   s.onboard.done = true; s.persona = p.id;
   const sc = score(p.check);
   s.check.result = { answers:{ ...p.check }, scores:sc, date:ymd(daysAgo(17)), example:false };

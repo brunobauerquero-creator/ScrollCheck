@@ -40,6 +40,7 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 25 | **One world.** The figure moves on the person's own beach, and breathing raises the real sea there | The help happens in your place, not in a drawing of another app | live |
 | 26 | **Word cards with a source for every phrase** (`docs/WORDS.md`) | Nobody should learn something nobody says | live |
 | 27 | **A test for real phones** at `/lab/phone/` | Two minutes on a phone answer what a computer can't | live |
+| 28 | **A figure with a real body, that can look like you.** Skin, build, hair, headscarf, beard, glasses and clothes, changed in You or not at all | You recognise yourself in the one who moves with you. Nobody is asked to | live |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |

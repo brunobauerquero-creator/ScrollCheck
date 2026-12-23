@@ -37,7 +37,7 @@ function viewFuture() {
   const st = APP.state, f = st.user.future, p = st.paths.find(x => !x.paused && x.cur < x.steps.length), m = p && todayMicro(p);
   const stops = [{ k:"Today", t:m ? m.t : "One small good thing", s:m ? `${fmtMin(m.min)}. You are here.` : "You are here." }, ...[["In 5 years", f.y5], ["In 10 years", f.y10], ["In 20 years", f.y20]].filter(x => x[1]).map(([k, t]) => ({ k, t }))];
   const end = { t:m ? `It's a long way, and today's part is ${fmtMin(m.min)}.` : "It's a long way, and today's part is small.", html:`<div class="btn-row">${m ? btn("Do today's step", "micro-do", "btn-primary", `data-p="${esc(p.id)}" data-v="${esc(m.id)}"`) : btn("What to do now", "nav", "btn-primary", 'data-v="now"')}${btn("Change the picture", "edit-setup", "btn-quiet", 'data-v="4"')}</div>` };
-  return `<section class="futurev"><button class="iconbtn fw-x" data-act="nav" data-v="paths" aria-label="Back to your paths">${icon("chevron-left")}</button><div data-mod="future" data-key="future" data-opts="${esc(JSON.stringify({ month:now().getMonth(), stops, between:p ? p.steps.slice(p.cur + 1, p.cur + 4).map(q => q.t) : [], end }))}"></div></section>`;
+  return `<section class="futurev"><button class="iconbtn fw-x" data-act="nav" data-v="paths" aria-label="Back to your paths">${icon("chevron-left")}</button><div data-mod="future" data-key="future" data-opts="${esc(JSON.stringify({ month:now().getMonth(), stops, between:p ? p.steps.slice(p.cur + 1, p.cur + 4).map(q => q.t) : [], end }))}"><div class="fw-text"><section><div class="fw-card"><p class="fw-k">Today</p><h2>${esc(stops[0].t)}</h2><p>${esc(stops[0].s)}</p></div></section></div></div></section>`; // the first words are there at once, the landscape follows when it has loaded
 }
 function viewPath(id) {
   const st = APP.state, p = st.paths.find(x => x.id === id);
@@ -181,7 +181,7 @@ function checkProfile() {
       ${mark(s.pull, "They let me go", "They keep me", "How strongly the apps hold you")}${mark(s.comp, "It leaves me alone", "It gets to me", "What comparing does to you")}
       <p class="small muted">From your answers on ${fmtDate(date)}. They describe a habit, not you.</p></div>
     <h2 class="sec">Why it pulls, in 37 seconds</h2>
-    <div data-mod="film" data-key="film-pull" data-opts='{"film":"pull"}'></div>
+    ${filmHost("pull")}
     <div class="btn-row">${btn("What we do about it", "check-sub", "btn-primary", 'data-v="plan"')}${btn("Take the check again", "quiz-start", "btn-ghost", 'data-from="check"')}</div>`;
 }
 const PROFILE_SAYS = { overloaded:"The feed pulls hard, and it doesn't leave you alone.", autopilot:"Your thumb opens it before you decide.", comparer:"It isn't the time. It's what it does to you.", intentional:"You use it more than it uses you." };
@@ -255,13 +255,26 @@ AFTER.check = () => {
   $$("[data-story]").forEach(a => newsObs.observe(a));
 };
 
+/* ------------------------------------------------------------ how the small person looks: always optional */
+const filmHost = (id) => `<div data-mod="film" data-key="film-${id}" data-opts="${esc(JSON.stringify({ film:id, look:APP.state.user.look }))}"></div>`;
+function viewLook() { // always in clear daylight, so a colour looks like the one you picked
+  return `<section class="lookv"><div class="lookv-top"><button class="iconbtn" data-act="look-done" aria-label="Back">${icon("chevron-left")}</button><button class="btn btn-sm lookv-reset" data-act="look-reset">Start again</button></div>
+    <h1 class="sr">Make it look like you</h1>
+    <div data-mod="look" data-key="look" class="lookv-host" data-opts="${esc(JSON.stringify({ look:APP.state.user.look, place:Place.flat ? null : { things:placeThings().map(({ art, ...t }) => t), sky:{ s:.3, month:now().getMonth(), cloud:.2 } } }))}"></div>
+    <div class="lookv-foot">${btn("Done", "look-done")}</div></section>`;
+}
+ACTS["look-open"] = () => { APP.lookFrom = location.hash.replace(/^#\/?/, "") || "you"; closeSheet(); go("look"); };
+ACTS["look-done"] = () => { const to = APP.lookFrom || "you"; APP.lookFrom = null; go(to); };
+ACTS["look-reset"] = () => { Stage.api($(".lookv-host"))?.reset(); };
+document.addEventListener("mod:change", (e) => { if (e.detail.id !== "look") return; APP.state.user.look = tidyLook(e.detail.look); save(); });
+
 /* ------------------------------------------------------------ YOU */
 function viewYou() {
   const st = APP.state, u = st.user, wk = weekLog(), cw = isoWeek(now()), thisLS = st.ls.find(x => x.wk === cw)?.v, hist = st.ls.filter(x => x.wk !== cw).slice(-5).map(x => x.v);
   const stage = LIFE_STAGES.find(s => s.id === u.stage), city = CITIES[u.city], connected = CONNECTORS.filter(c => isOn(c.id));
   const cats = [...new Set(wk.map(l => l.cat))].map(c => ({ learn:"learning", move:"moving", outside:"time outside", social:"people", create:"making things", calm:"quiet", rest:"rest", practical:"getting things sorted", culture:"culture", focus:"focus" })[c]), and = (l) => l.length < 2 ? l.join("") : `${l.slice(0, -1).join(", ")} and ${l.at(-1)}`;
   return `<section class="you">
-    <div class="me"><span class="ini xl">${esc((u.name || "?")[0])}</span><div><h1>${esc(u.name || "You")}</h1><p class="muted">${[u.age, stage?.label, city?.name].filter(Boolean).map(esc).join(", ")}</p></div><button class="iconbtn" data-act="sheet-profile" aria-label="Edit profile">${icon("square-pen")}</button></div>
+    <div class="me"><button class="me-pic" data-act="look-open" aria-label="Change how your figure looks"><span data-mod="portrait" data-key="portrait" data-opts="${esc(JSON.stringify({ look:u.look }))}"></span></button><div><h1>${esc(u.name || "You")}</h1><p class="muted">${[u.age, stage?.label, city?.name].filter(Boolean).map(esc).join(", ")}</p><button class="linkbtn" data-act="look-open">${u.look ? "Change your figure" : "Make the figure look like you"}</button></div><button class="iconbtn" data-act="sheet-profile" aria-label="Edit profile">${icon("square-pen")}</button></div>
     <div class="card"><h2 class="h3">How satisfied are you with your life these days?</h2>
       <div data-mod="mood" data-key="mood" data-opts="${esc(JSON.stringify({ hist, v:thisLS ?? null }))}"></div>
       <p class="small muted">Once a week is plenty. Of all the numbers, this is the one that matters here.</p>

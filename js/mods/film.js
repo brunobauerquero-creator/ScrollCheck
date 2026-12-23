@@ -1,11 +1,11 @@
 /* Short films made in code. A film is a list of scenes with a caption and a drawing; the player runs them without sound,
    shows where you are, can be paused and stepped through, and ends on its last picture. No autoplay, no next film. */
-import { FILMS } from "./films.js";
+import { FILMS, useLook } from "./films.js";
 export default {
   id:"film", title:"Short films", about:"Explainers of 20 to 45 seconds, drawn while you watch, with captions and no sound. Play, pause, step with the arrow keys. With reduced motion they become a set of still pictures.",
   states:Object.fromEntries(Object.entries(FILMS).map(([k, f]) => [f.title, { film:k, play:true }])),
   create(env, o) {
-    const { host, el, esc } = env, F = FILMS[o.film] || Object.values(FILMS)[0], total = F.scenes.reduce((a, s) => a + s.s, 0), W = 390, H = 520; host.classList.add("fl");
+    const { host, el, esc } = env, F = (useLook(o.look), FILMS[o.film]) || Object.values(FILMS)[0], total = F.scenes.reduce((a, s) => a + s.s, 0), W = 390, H = 520; host.classList.add("fl");
     host.innerHTML = `<div class="fl-screen" role="group" aria-label="Film: ${esc(F.title)}, ${Math.round(total)} seconds"><canvas aria-hidden="true"></canvas><button class="fl-big" aria-label="Play the film ${esc(F.title)}"><svg viewBox="0 0 24 24" width="34" height="34" aria-hidden="true"><path d="M8 5v14l11-7z" fill="currentColor"/></svg></button></div><p class="fl-cap" aria-live="polite"></p>
       <div class="fl-bar"><button class="iconbtn fl-play" aria-label="Play">${ICON.play}</button><div class="fl-segs">${F.scenes.map((s, i) => `<button style="flex:${s.s}" data-i="${i}" aria-label="Part ${i + 1} of ${F.scenes.length}: ${esc(s.c)}"><i><b></b></i></button>`).join("")}</div></div>`;
     const cv = host.querySelector("canvas"), x = cv.getContext("2d"), cap = host.querySelector(".fl-cap"), big = host.querySelector(".fl-big"), btn = host.querySelector(".fl-play"), segs = [...host.querySelectorAll(".fl-segs button")];
