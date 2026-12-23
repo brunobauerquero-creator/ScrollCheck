@@ -105,7 +105,7 @@ function viewDay(which) {
   const row = (b) => {
     const tag = b.kind === "cal" ? (b.src === "ics" ? "Calendar file" : b.src === "added" ? "Added" : "Calendar") : b.kind === "sug" ? "Idea" : b.kind === "wind" ? "Evening" : "Free";
     return `<li class="tl ${b.kind} ${isNow(b) ? "isnow" : ""}" data-key="${b.m}:${b.kind}"><span class="tl-t">${b.s}</span><span class="tl-dot"></span>
-      <div class="tl-c"><span class="tl-k">${isNow(b) ? "Now, " + tag.toLowerCase() : tag}</span><b>${esc(b.t)}</b>${b.d ? `<span>${esc(b.d)}</span>` : ""}
+      <div class="tl-c"><span class="tl-k">${isNow(b) ? (b.kind === "sug" ? "Right now" : "Now") : tag}</span><b>${esc(b.t)}</b>${b.d ? `<span>${esc(b.d)}</span>` : ""}
       ${b.kind === "sug" && b.c && !past(b) ? `<div class="tl-a">${today && (isNow(b) || b.m - mNow < 90) ? `<button class="linkbtn" data-act="do" data-v="${esc(b.c.id)}">Do it now</button>` : ""}<button class="linkbtn" data-act="day-ics" data-v="${esc(b.c.id)}">Add to calendar</button></div>` : ""}</div></li>`;
   };
   // if nothing is planned for this moment, the moment itself comes first, with the same idea Now has
@@ -118,10 +118,10 @@ function viewDay(which) {
     <div class="hello"><h1>${today ? `The rest of your day` : `Tomorrow`}</h1><p class="ctxline">${longDate(date)}</p></div>
     ${dayArc(date, blocks, today ? mNow : null)}
     ${seg([["today", "Today"], ["tomorrow", "Tomorrow"]], which, "day-switch")}
-    ${gone.length ? `<details class="earlier"><summary>Earlier today</summary><ol class="timeline">${gone.map(row).join("")}</ol></details>` : ""}
+    ${gone.length ? `<details class="earlier"><summary>${icon("chevron-right", 18)}Earlier today, ${plural(gone.length, "entry", "entries")}</summary><ol class="timeline">${gone.map(row).join("")}</ol></details>` : ""}
     <ol class="timeline">${rest.map(row).join("")}</ol>
     ${!cal ? `<button class="card mini" data-act="conn" data-v="ics">${tile("upload", "t-sky")}<span><b>Bring your real calendar</b><span>Import a .ics file from any calendar app. It stays on this device.</span></span>${icon("chevron-right", 18)}</button>` : ""}
-    <p class="small muted">${cal ? `Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `Planned around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
+    <p class="small muted">${cal ? `The dark bars above are your calendar. Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `Planned around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
     ${btn(`${icon("calendar-plus", 18)}Put the ideas in my calendar`, "day-ics-all", "btn-ghost")}
   </section>`;
 }
@@ -131,7 +131,7 @@ function dayArc(date, blocks, mNow) {
   const noon = (rise + set) / 2, half = (set - rise) / 2, y = (t) => H - Math.cos((t - noon) / half * Math.PI / 2) * 66, up = (t) => t > rise && t < set, pts = Array.from({ length:41 }, (_, i) => rise + (set - rise) * i / 40).map(t => `${X(t).toFixed(1)} ${y(t).toFixed(1)}`).join(" L");
   const night = mNow != null && !up(mNow);
   return `<div class="arc ${night ? "dark" : ""}"><svg viewBox="0 0 400 128" role="img" aria-label="Sunrise ${hm(sun.rise)}, sunset ${hm(sun.set)}"><path class="arc-day" d="M${X(rise)} ${H} L${pts} L${X(set)} ${H} Z"/><path class="arc-line" d="M${pts}"/><rect class="arc-sea" x="0" y="${H}" width="400" height="32"/>
-    ${blocks.filter(b => b.kind !== "free").map(b => `<rect class="arc-${b.kind}" x="${X(b.m).toFixed(1)}" y="${H - 7}" width="${Math.max(5, b.len / 1440 * 376).toFixed(1)}" height="${b.kind === "cal" ? 7 : 7}" rx="3"/>`).join("")}
+    ${blocks.filter(b => b.kind === "cal").map(b => `<rect class="arc-${b.kind}" x="${X(b.m).toFixed(1)}" y="${H - 7}" width="${Math.max(5, b.len / 1440 * 376).toFixed(1)}" height="${b.kind === "cal" ? 7 : 7}" rx="3"/>`).join("")}
     ${mNow != null ? (up(mNow) ? `<circle class="arc-sun" cx="${X(mNow).toFixed(1)}" cy="${y(mNow).toFixed(1)}" r="12"/>` : `<circle class="arc-moon" cx="${X(mNow).toFixed(1)}" cy="${H - 34}" r="9"/>`) + `<path class="arc-now" d="M${X(mNow).toFixed(1)} ${H - 7} v14"/>` : ""}
     <text x="${X(rise)}" y="119" text-anchor="middle">${hm(sun.rise)}</text><text x="${X(set)}" y="119" text-anchor="middle">${hm(sun.set)}</text></svg></div>`;
 }
@@ -381,7 +381,8 @@ ACTS.export = () => {
 INS.import = (el) => {
   const f = el.files?.[0]; if (!f) return;
   const r = new FileReader();
-  r.onload = () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw 0; loadMode("own"); APP.state = j.state; normaliseState(APP.state); save(); Place.reset(); go("now"); toast("Welcome back. Your data is restored."); } catch { toast("That doesn't look like a ScrollWell export."); } };
+  r.onload = () => { try { const j = JSON.parse(String(r.result)); if (j.app !== "ScrollWell" || !j.state?.user) throw new Error("not an export"); const next = j.state; normaliseState(next); loadMode("own"); APP.state = next; save(); Place.reset(); // checked completely before it replaces anything
+    go("now"); toast("Welcome back. Your data is restored."); } catch { toast("That doesn't look like a ScrollWell export."); } };
   r.readAsText(f);
 };
 ACTS["delete-all"] = () => openSheet(`<h2>Delete everything?</h2><p class="muted">Your profile, Scroll Check, paths, connections and logs will be removed from this device. This can't be undone.</p>

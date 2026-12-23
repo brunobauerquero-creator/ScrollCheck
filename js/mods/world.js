@@ -51,7 +51,7 @@ const pathDist = (x, z) => Math.min(...[PATH, PATH2].flatMap(p => p.slice(1).map
 export const KIND = { outside:"tree", social:"house", create:"kite", calm:"boat", rest:"sheep", practical:"garden", learn:"lamp", focus:"cairn", culture:"pavilion", move:"mill" };
 const LIKES = { tree:[[-6, -2.6], [-2, -5.6], [3.2, -5.4], [6.4, -3.4], [-7, .8]], house:[[-4.6, 2.2], [.9, .4], [3.7, 3.2], [-.4, -1.6]], garden:[[.4, 3.7], [2.2, 4.8], [-4, 4]], lamp:[[-1.6, 4], [1.3, 2.7], [3.6, 1.5], [5.2, .2]],
   cairn:[[6, 2.8], [4.8, 4.6], [7, 1]], pavilion:[[3.8, -1.2], [-2.6, -.8]], mill:[[-3.8, -3.4], [3.4, -3.6], [-5.6, -1]], sheep:[[2.6, .2], [4.8, -1.8], [-3, -.6], [.6, 5.4]], kite:[[-1, -3], [5, 0], [-5.6, 1.6]] };
-const ROOM = { tree:.95, house:1.55, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:1.3, sheep:.75, kite:.5 };
+const ROOM = { tree:.95, house:1.55, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:1.5, sheep:.75, kite:1.9 };
 function layout(things) {
   const spots = Array.from({ length:640 }, (_, i) => { const r = Math.sqrt((i + .5) / 640) * 15, a = i * 2.39996; return [Math.cos(a) * r, Math.sin(a) * r]; });
   const taken = [[-1.6, 1.3, 1.6], [6.7, -1.7, 1.2], [-3.6, .1, .8], [-6.1, -3.2, .9], [-5.2, -5, .8], [-1.4, -5.8, .8], [4.6, -5.4, .9], [2.6, -5.9, .7]], out = new Map(); let boats = 0;
@@ -81,7 +81,7 @@ function layout(things) {
 export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 16);
 
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
-  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.62, near:1.02, tilt:9 }, light:{ y:.6, near:1.5, tilt:7 },
+  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
 };
 
 export default {
@@ -127,7 +127,7 @@ export default {
 #include <colorspace_fragment>
         }` }));
     dome.renderOrder = -10; scene.add(dome);
-    const seaU = { deep:{ value:new T.Color() }, shallow:{ value:new T.Color() }, hor:skyU.hor, sunC:skyU.sunC, dir:skyU.dir, night:skyU.night, t:skyU.t, R:{ value:9 }, shine:{ value:1 } };
+    const seaU = { deep:{ value:new T.Color() }, shallow:{ value:new T.Color() }, hor:skyU.hor, sunC:skyU.sunC, dir:{ value:new T.Vector3(0, 1, 0) }, night:skyU.night, t:skyU.t, R:{ value:9 }, shine:{ value:1 } };
     const sea = new T.Mesh(new T.CircleGeometry(74, 72).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms:seaU,
       vertexShader:"varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }",
       fragmentShader:`varying vec3 w; uniform vec3 deep, shallow, hor, sunC, dir; uniform float t, R, night, shine;
@@ -206,7 +206,7 @@ export default {
         const m = MOVERS.sheep(g), y = ground(sp.x, sp.z, R); grp.add(mesh(m.still)); grp.position.set(sp.x, y, sp.z); grp.rotation.y = sp.ry; const ph = r() * 20;
         tick = (t) => { const c = (t + ph) % 11, hop = c < .5 && st.night < .6 ? Math.sin(c / .5 * Math.PI) : 0; grp.position.y = y + hop * .35; grp.rotation.z = hop * .12 - (st.night > .6 ? 0 : Math.max(0, Math.sin((t + ph) * .5)) * .1); };
       } else if (sp.kind === "kite") {
-        const y = ground(sp.x, sp.z, R), hgt = 3.4 + (hash(it.id) % 20) * .09 + g, col = [CORAL, SUN, "#3E8FD0"][hash(it.id) % 3], k = 1 + g * .3;
+        const y = ground(sp.x, sp.z, R), hgt = 3.4 + (hash(it.id) % 20) * .09 + g, col = [CORAL, SUN, "#3E8FD0"][(movers.length + hash(it.id) % 2) % 3], k = .74 + g * .2;
         const kite = paint(cloth([[0, -.95, 0], [.68, .16, 0], [0, .78, .0], [-.68, .16, 0]]), it.art ? "#fff" : col); kite.scale.setScalar(k); grp.add(kite);
         const tail = [0, 1, 2].map(i => { const b = mesh(new Clay().add(ball(.09, 0), [SUN, CREAM, CORAL][i]), clay, false); grp.add(b); return b; });
         const line = new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3)), new T.LineBasicMaterial({ color:"#FFFFFF", transparent:true, opacity:.65 })); line.frustumCulled = false; grp.add(line); const ph = r() * 6;
@@ -249,7 +249,7 @@ export default {
       const s = st.clock != null ? st.clock : st.sky.s, L = lightAt(s), D = sunDir(((s % 2) + 2) % 2), grey = clamp((st.sky.cloud || 0) * .75 + (st.sky.fog ? .5 : 0)), mist = new T.Color("#C9CEDC").multiplyScalar(lerp(1, .22, L.night));
       st.night = L.night; const soft = (c, k = 1) => c.lerp(mist, grey * .62 * k);
       const dk = 1 - st.dim * .93;
-      skyU.top.value.copy(soft(L.top)).multiplyScalar(dk); skyU.hor.value.copy(soft(L.hor)).multiplyScalar(dk); skyU.sunC.value.copy(L.sun).multiplyScalar(dk); skyU.dir.value.copy(D.v); skyU.night.value = L.night; skyU.day.value = D.day ? 1 : 0; skyU.veil.value = grey;
+      skyU.top.value.copy(soft(L.top)).multiplyScalar(dk); skyU.hor.value.copy(soft(L.hor)).multiplyScalar(dk); skyU.sunC.value.copy(L.sun).multiplyScalar(dk); st.sun = D.v; seaU.dir.value.copy(D.v); seaU.dir.value.y = Math.max(.02, D.v.y); skyU.night.value = L.night; skyU.day.value = D.day ? 1 : 0; skyU.veil.value = grey;
       seaU.deep.value.copy(soft(L.deep, .8)).multiplyScalar(dk); seaU.shallow.value.copy(soft(L.shallow, .5)).multiplyScalar(dk); seaU.shine.value = (1 - grey) * (D.day ? .9 : .5) * dk;
       hemi.color.copy(L.up); hemi.groundColor.copy(L.down); hemi.intensity = (L.ai + grey * .5 * (1 - L.night)) * dk; sun.color.copy(L.sun); sun.intensity = L.si * (1 - grey * .72) * dk; fill.color.copy(L.sun).lerp(L.up, .55); fill.intensity = lerp(.35, 1.15, smooth(.8, .97, ((s % 2) + 2) % 2 > 1.9 ? .97 : clamp(((s % 2) + 2) % 2))) * lerp(1, .55, L.night) * dk;
       const v = D.v.clone(); v.y = Math.max(v.y, .16); sun.position.copy(v.normalize().multiplyScalar(34));
@@ -278,6 +278,7 @@ export default {
       cam.aspect = asp; cam.position.set(tx + Math.sin(yaw) * Math.cos(tilt) * d, ty + Math.sin(tilt) * d, tz + Math.cos(yaw) * Math.cos(tilt) * d); cam.lookAt(tx, ty, tz);
       cam.setViewOffset(W, H, (.5 - C.x) * W, (.5 - C.y) * H, W, H); cam.updateProjectionMatrix(); cam.updateMatrixWorld();
       skyU.line.value = -Math.sin(Math.atan2(cam.position.y, Math.hypot(cam.position.x, cam.position.z) + 66)) + .0;
+      { const hz = Math.asin(skyU.line.value), e = Math.asin(clamp(st.sun?.y ?? .5, -1, 1)) + hz, c = Math.cos(e), l = Math.hypot(st.sun?.x ?? 0, st.sun?.z ?? 1) || 1; skyU.dir.value.set((st.sun?.x ?? 0) / l * c, Math.sin(e), (st.sun?.z ?? -1) / l * c); }
       dome.position.copy(cam.position); clouds.rotation.y = yaw;
     }
     const kick = () => { if (env.host.dataset.state !== "gone") { place(); gl.render(scene, cam); } };
@@ -348,7 +349,7 @@ export default {
         if (!st.things.some(x => x.id === it.id)) st.things = [...st.things, it];
         fresh = { id:it.id }; rebuild();
         if (env.reduced) { aim("plant", 0, it.id); kick(); onLand?.(); done?.(); return; }
-        fresh.grp.position.y = fresh.y + 7; aim("plant", 700, it.id); fresh.anim = { t:-.35, from:fresh.y + 7, done, onLand };
+        fresh.grp.position.y = fresh.y + 7; aim("plant", 1250, it.id); fresh.anim = { t:-.75, from:fresh.y + 7, done, onLand };
       },
       settle() { const id = fresh?.id; fresh = null; rebuild(); mark(id); kick(); },
       mark:(id) => { mark(id); kick(); },

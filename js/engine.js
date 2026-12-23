@@ -84,20 +84,36 @@ function loadMode(mode) {
 function normaliseState(s) {
   const b = blankState();
   for (const k of Object.keys(b)) if (s[k] === undefined) s[k] = b[k];
-  for (const k of Object.keys(b.user)) if (s.user[k] === undefined) s.user[k] = b.user[k];
-  tidyState(s, b);
+    tidyState(s, b);
   // everything done before the place existed is on it too
   if (!s.place) s.place = s.persona ? personaState(PERSONAS.find(p => p.id === s.persona)).place.filter(x => !s.log.some(l => l.id === x.id)).concat(placeFromLog(s.log)).sort((a, z) => a.at < z.at ? -1 : 1) : placeFromLog(s.log);
 }
-/* saved or imported data is not trusted: wrong shapes are dropped, so nothing odd reaches a screen */
+/* saved or imported data is not trusted: every branch is rebuilt from known shapes, and what doesn't fit is dropped */
 function tidyState(s, b) {
-  const time = (v, or) => /^\d{1,2}:\d{2}$/.test(v) ? v : or, str = (v, n = 200) => typeof v === "string" ? v.slice(0, n) : "", date = (v) => typeof v === "string" && !isNaN(new Date(v)), CATS_OK = Object.keys(CAT_LABEL), arr = (v) => Array.isArray(v) ? v : [];
-  s.user.rhythm = { wake:time(s.user.rhythm?.wake, b.user.rhythm.wake), sleep:time(s.user.rhythm?.sleep, b.user.rhythm.sleep) };
-  s.added = arr(s.added).filter(a => time(a.s) && time(a.e)); s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ ...l, t:str(l.t), min:+l.min || 0 }));
-  if (s.place) s.place = arr(s.place).filter(p => p && date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 80), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
-  if (s.weather && !(Number.isFinite(s.weather.temp) && Number.isFinite(s.weather.code))) s.weather = null;
-  if (s.weather) { const [label, ic, wet] = WCODE(s.weather.code); Object.assign(s.weather, { label, ic, wet }); }
-  s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:+x.v }));
+  const obj = (v) => v && typeof v === "object" && !Array.isArray(v) ? v : {}, arr = (v) => (Array.isArray(v) ? v : []).filter(x => x !== null && x !== undefined), str = (v, n = 200) => typeof v === "string" ? v.slice(0, n) : "", num = (v, or = 0) => Number.isFinite(v) ? v : or;
+  const time = (v, or = "") => /^\d{1,2}:\d{2}$/.test(v) ? v : or, date = (v) => typeof v === "string" && !isNaN(new Date(v)), day = (v, or = "") => /^\d{4}-\d{2}-\d{2}$/.test(v) ? v : or, strs = (v, n = 80) => arr(v).filter(x => typeof x === "string").map(x => x.slice(0, n));
+  const CATS_OK = Object.keys(CAT_LABEL), pic = (v) => ICONS[v] ? v : "check", dates = (o) => Object.fromEntries(Object.entries(obj(o)).filter(([, v]) => day(v)));
+  const u = s.user = { ...b.user, ...obj(s.user) };
+  Object.assign(u, { name:str(u.name, 30), age:str(u.age, 20), stage:str(u.stage, 20), city:CITIES[u.city] ? u.city : "", future:Object.fromEntries(["y5", "y10", "y20"].map(k => [k, str(obj(u.future)[k], 140)])), interests:strs(u.interests).filter(id => INTERESTS.some(i => i.id === id)), mentors:strs(u.mentors), more:strs(u.more), moments:strs(u.moments),
+    custom:arr(u.custom).map(c => ({ name:str(c.name, 30), qualities:strs(c.qualities) })), customInterests:arr(u.customInterests).filter(i => ARCHETYPES[i.arch]).map(i => ({ ...i, id:str(i.id, 60), label:str(i.label, 80), x:str(i.x, 80), goal:str(i.goal, 120), ic:pic(i.ic) })), rhythm:{ wake:time(obj(u.rhythm).wake, b.user.rhythm.wake), sleep:time(obj(u.rhythm).sleep, b.user.rhythm.sleep) } });
+  s.onboard = { done:!!obj(s.onboard).done, step:num(obj(s.onboard).step) };
+  // the check: answers are kept if they are numbers in range, and the scores are worked out again from them
+  const c = obj(s.check), r = obj(c.result), an = obj(r.answers), need = ["TIME", "BED", "MORNING", "LS", "PULL1", "PULL2", "PULL3", "PULL4", "COMP1", "COMP2", "COMP3", "COMP4"], plan = obj(c.plan), news = obj(c.news), known = (l) => strs(l).filter(id => ACT[id]);
+  s.check = { result:need.every(k => Number.isFinite(an[k])) ? { answers:{ ...Object.fromEntries(need.map(k => [k, an[k]])), PASSIVE:num(an.PASSIVE, 3), APPS:strs(an.APPS).filter(a => APPS.includes(a)), TRIGGER:TRIGGER_LABEL[an.TRIGGER] ? an.TRIGGER : "habit", GOAL:str(an.GOAL, 20) }, scores:score(an), date:day(r.date, ymd(now())), example:!!r.example, prev:Number.isFinite(r.prev) ? r.prev : undefined } : null,
+    plan:Array.isArray(plan.weeks) ? { weeks:[0, 1, 2, 3].map(w => known(plan.weeks[w])), done:Object.fromEntries(Object.keys(obj(plan.done)).filter(id => ACT[id] && plan.done[id]).map(id => [id, true])), start:day(plan.start, ymd(now())) } : null,
+    checkins:strs(c.checkins).filter(d => day(d)), news:c.news ? { date:day(news.date), seen:strs(news.seen), smiles:strs(news.smiles), days:strs(news.days).filter(d => day(d)) } : null };
+  s.paths = arr(s.paths).filter(p => Array.isArray(p.steps) && p.steps.length && ARCHETYPES[p.arch]).map(p => { const steps = arr(p.steps).map(t => ({ t:str(t.t), d:str(t.d), micro:arr(t.micro).map(m => ({ id:str(m.id, 120), t:str(m.t), min:num(m.min, 10), e:num(m.e, 1), where:str(m.where, 10) })) })); return { id:str(p.id, 60), label:str(p.label, 80), ic:pic(p.ic), cat:CATS_OK.includes(p.cat) ? p.cat : "learn", arch:p.arch, goal:str(p.goal, 120), steps, cur:clamp(Math.floor(num(p.cur)), 0, steps.length), started:day(p.started, ymd(now())), log:dates(p.log), paused:p.paused === "user" ? "user" : !!p.paused }; });
+  s.conn = Object.fromEntries(Object.entries(obj(s.conn)).filter(([k]) => CONNECTORS.some(x => x.id === k)).map(([k, v]) => [k, { on:!!obj(v).on, at:day(obj(v).at) }]));
+  s.ics = Array.isArray(obj(s.ics).events) ? { name:str(s.ics.name, 40), events:arr(s.ics.events).filter(e => date(e.start) && date(e.end)).map(e => ({ t:str(e.t, 80), w:str(e.w, 80), start:e.start, end:e.end, rrule:str(e.rrule) })) } : null;
+  s.added = arr(s.added).filter(a => day(a.date) && time(a.s) && time(a.e)).map(a => ({ date:a.date, s:a.s, e:a.e, t:str(a.t, 80), w:str(a.w, 80) }));
+  s.log = arr(s.log).filter(l => date(l.at) && CATS_OK.includes(l.cat)).map(l => ({ id:str(l.id, 120), cid:str(l.cid, 120), t:str(l.t), cat:l.cat, min:num(l.min), at:l.at, date:day(l.date, ymd(new Date(l.at))), src:str(l.src, 20), path:str(l.path, 60) || null, golden:!!l.golden }));
+  if (s.place) s.place = arr(s.place).filter(p => date(p.at) && CATS_OK.includes(p.cat)).map(p => ({ id:str(p.id, 120), cat:p.cat, t:str(p.t), at:p.at, ...(["boat", "paperboat"].includes(p.kind) ? { kind:p.kind } : {}), ...(p.note ? { note:str(p.note, 1200) } : {}), ...(/^data:image\/(webp|png);base64,[\w+/=]+$/.test(p.art || "") ? { art:p.art } : {}) }));
+  s.skips = Object.fromEntries(Object.entries(obj(s.skips)).filter(([k]) => day(k)).map(([k, v]) => [k, strs(v, 120)])); s.catches = Object.fromEntries(Object.entries(obj(s.catches)).filter(([k, v]) => day(k) && Number.isFinite(v)));
+  s.ls = arr(s.ls).filter(x => /^\d{4}-W\d{2}$/.test(x.wk) && Number.isFinite(x.v) && x.v >= 0 && x.v <= 10).map(x => ({ wk:x.wk, v:x.v }));
+  const x = obj(s.ctx); s.ctx = { minutes:Number.isFinite(x.minutes) ? x.minutes : null, energy:Number.isFinite(x.energy) ? x.energy : null, where:["home", "any", "commute", "out"].includes(x.where) ? x.where : null };
+  const d = obj(s.doing); s.doing = Number.isFinite(d.start) && CATS_OK.includes(d.cat) ? { id:str(d.id, 120), t:str(d.t), d:str(d.d, 300), cat:d.cat, min:num(d.min, 10), ic:pic(d.ic), kind:str(d.kind, 20), path:str(d.path, 60) || null, planId:ACT[d.planId] ? d.planId : null, golden:!!d.golden, where:str(d.where, 10) || null, start:d.start, runs:Number.isFinite(d.runs) ? d.runs : null, mod:str(d.mod, 20) || null } : null;
+  const w = obj(s.weather); if (Number.isFinite(w.temp) && Number.isFinite(w.code)) { const [label, ic, wet] = WCODE(w.code); s.weather = { temp:w.temp, code:w.code, wind:num(w.wind), live:!!w.live, city:str(w.city, 20), at:num(w.at), label, ic, wet }; } else s.weather = null;
+  const q = obj(s.rest); s.rest = Number.isFinite(q.until) ? { until:q.until, id:str(q.id, 120), night:!!q.night } : null; s.seen = day(s.seen) || null; s.prefs = { sound:!!obj(s.prefs).sound }; s.created = day(s.created, ymd(now())); s.catcherSet = !!s.catcherSet;
 }
 const persona = () => APP.mode === "own" ? null : PERSONAS.find(p => p.id === APP.mode);
 
@@ -461,10 +477,15 @@ function tod(d, rhythm) {
   if (m < 1080) return "afternoon";
   return "evening";
 }
+/* after a late shift the evening starts later: bedtime moves to two hours after the last thing in the calendar */
+function bedtime(at, rhythm, evs) {
+  const S = toMin(rhythm.sleep), W = toMin(rhythm.wake), m = at.getHours() * 60 + at.getMinutes(), list = m < W - 60 ? calendarFor(daysAgo(1, at)) : evs, end = (e) => toMin(e.e) + (toMin(e.e) < toMin(e.s) ? 1440 : 0), last = Math.max(0, ...list.map(end)), bed = S <= W ? S + 1440 : S;
+  return last > bed - 120 ? { ...rhythm, sleep:fromMin(last + 120) } : rhythm;
+}
 const TOD_WORD = { early:"morning", morning:"morning", midday:"day", afternoon:"afternoon", evening:"evening", late:"evening", night:"night" };
 function getContext(at = now(), opts = {}) {
   const st = APP.state, u = st.user, city = CITIES[u.city] || CITIES.other;
-  const T = tod(at, u.rhythm), evs = calendarFor(at), mNow = at.getHours() * 60 + at.getMinutes();
+  const evs = calendarFor(at), T = tod(at, bedtime(at, u.rhythm, evs)), mNow = at.getHours() * 60 + at.getMinutes();
   const cur = evs.find(e => toMin(e.s) <= mNow && mNow < toMin(e.e));
   const next = evs.find(e => toMin(e.s) > mNow);
   const W = toMin(u.rhythm.wake); let S = toMin(u.rhythm.sleep); if (S <= W) S += 1440;
@@ -541,6 +562,7 @@ function candidates(ctx) {
   if (isOn("events")) data.events.filter(ev => ev.day === 0).forEach((ev, i) => {
     const startM = toMin(ev.at), mNow = ctx.at.getHours() * 60 + ctx.at.getMinutes();
     if (startM < mNow - 30 || startM - mNow > 240) return;
+    if (ctx.evs.some(e => toMin(e.s) < startM + ev.min && toMin(e.e) > startM)) return; // never on top of something that is already in the calendar
     const fit = ev.fits && st.paths.find(p => p.id === ev.fits);
     add({ id:"event:" + ev.t, kind:"event", ev, t:ev.t, d:`Today at ${ev.at}, ${ev.where}.${fit ? ` Fits your ${fit.label} path.` : ""}`, cat:ev.cat, min:Math.min(ev.min, 15), e:2, ic:"ticket", where:"out", plan:true,
       src:["events"], tag:"Local events", urg:fit ? 14 : 6, why:[fit ? `Matches your ${fit.label} path` : "Happening near you today"], tools:[`events.search_events("${ctx.city.name}", today) → "${ev.t}" at ${ev.at}`] });

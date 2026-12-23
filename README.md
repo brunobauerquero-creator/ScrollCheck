@@ -10,26 +10,29 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 
 | Part | What it does |
 |---|---|
-| Onboarding | Five short chapters: you, your scrolling (the Scroll Check), your future (5, 10 and 20 years, things to learn, people you admire), your week (what you want more of, your rhythm, your scroll moments), your apps |
-| Scroll Check | 16 questions from our 2026 survey (n = 51), four profiles (Overloaded, Autopilot, Comparer, Intentional) and a 4-week plan of small actions |
-| Now | The agent picks the next good thing for this moment: free time, energy, place, weather, daylight, your paths, promises, deadlines and events. "Why this?" shows its reasons and the tool calls behind them |
-| Ask | Plain words in, ideas out: "I'm tired and have 20 minutes", "something social" |
+| Your place | One small 3D island that is yours, in your city's real daylight and weather. Every good thing you do puts something lasting on it. It grows with time, not with visits, and nothing on it ever withers |
+| Now | The next good thing for this moment: free time, energy, place, weather, daylight, your paths, promises, deadlines and events. "Why this?" shows the reasons. After you finish something, the app rests |
+| Players | "Do it" opens help with the thing itself: breathing with the tide, someone to move with, words out loud, a beat with chord shapes, a sketch pad, a sheet of paper, the first line of a hard call, or phone-down mode where the sun sets over exactly your time |
+| The finish | Press and hold, it lands on your island, the app says goodbye and goes dark |
 | Paths | Any goal becomes a path of small steps: 70 ready-made interests across 16 path types, plus anything typed in your own words |
-| Day | Your calendar with the gaps filled, exportable to any calendar app |
-| Scroll catcher | Opening Instagram or TikTok opens ScrollWell first, with three better ideas for the next 15 minutes |
-| Good news | Five true, sourced stories a day, then the feed ends |
-| You | Weekly life satisfaction (the number we work on, not screen time), what you did instead of scrolling, badges, connections, data export and delete |
-| Sample profiles | Five different lives (student, engineer, nurse on shifts, apprentice, parent) to explore without touching your own data |
+| Day | What is left of your day, in the light of your city, with ideas for the gaps. Exportable to any calendar app |
+| Scroll catcher | Opening Instagram or TikTok opens ScrollWell first |
+| Scroll Check | 16 questions from our 2026 survey (n = 51), four profiles and a 4-week plan of small actions |
+| Good news | Five true, sourced stories a day, then it ends |
+| You | Weekly life satisfaction, connections, data export and delete |
+| Sample people | Five different lives (student, engineer, nurse on shifts, apprentice, parent) to explore without touching your own data |
+
+Every living part can be opened alone, in all its states, in the gallery at [`/lab/`](https://brunobauerquero-creator.github.io/ScrollCheck/lab/).
 
 ## Real, and simulated
 
-**Real:** the Scroll Check and plan, paths, the suggestion engine, sunrise and sunset for 22 European cities, live weather (Open-Meteo, no account), calendar file import (.ics, read on the device), calendar export, the scroll catcher link, everything you log, offline use and installing to the home screen.
+**Real:** the Scroll Check and plan, paths, the suggestion engine, sunrise and sunset for 22 European cities, live weather (Open-Meteo, no account), calendar file import (.ics, read on the device), calendar export, the scroll catcher link, everything you do and the island it builds, offline use and installing to the home screen.
 
 **Simulated:** the AI agent is rule-based, and the app connections (Google Calendar, Gmail, Maps, Moodle, Strava and others) use realistic sample data. Each one is modelled as an MCP connector with read-only tools, shown under You, Under the hood.
 
 ## Privacy
 
-Everything is stored in the browser on this device (localStorage). No account, no tracking, no server. Export or delete everything from the You tab.
+Everything is stored in the browser on this device (localStorage). No account, no tracking, no server. Fonts and libraries ship with the app, so the only request to anyone else is the weather lookup. Export or delete everything from the You tab.
 
 ## Try it in demos
 
@@ -49,19 +52,25 @@ Everything is stored in the browser on this device (localStorage). No account, n
 ```
 index.html            app shell
 app.css               the ScrollWell look (blush, coral, sky, sunshine, ink; Fredoka and Nunito)
-js/icons.js           Lucide icon subset
-js/content.js         all content: questions, actions, news, interests, path templates, mentors, cities, connectors, sample profiles
+css/alive.css         the living layer: place, players, scenes
+js/content.js         all content: questions, actions, news, interests, path templates, mentors, cities, connectors, sample people
 js/engine.js          storage, scoring, paths, sample data, daylight, weather, calendar files, the agent
-js/ui.js              navigation, sheets, toasts, events
-js/setup.js           welcome, onboarding, Scroll Check quiz
-js/now.js             Now, timer, ask, scroll catcher
-js/views.js           Paths, Day, Check, You
+js/morph.js           updates the page in place, so living parts are never rebuilt
+js/stage.js           the contract every living part follows: start, pause, finish, clean up, reduced motion
+js/modules.js         the list of living parts
+js/mods/              the living parts, loaded when needed (world.js is the 3D place)
+js/place.js           what is on your island and the light it stands in
+js/do.js              which player helps with what, the finish, the goodbye
+js/ui.js, now.js, setup.js, views.js, boot.js   screens and navigation
+lab/                  the gallery
+vendor/, fonts/, img/ shipped libraries, fonts and still pictures
 sw.js                 offline support
-manifest.webmanifest  install as an app
+tools/                local server, checks, screenshots (not needed by the site)
+docs/                 vision, progress, check results
 v1/                   the first Scroll Check
 ```
 
-No build step. Any static host works: push to GitHub Pages, or drag the folder onto Netlify Drop. When you change files, bump `VERSION` in `sw.js`.
+The site has no build step. For development: `npm install`, then `npm start` (app and gallery on localhost:4173) and `npm run check` (all automated checks, about a minute). Raise `VERSION` in `sw.js` with every release.
 
 ## From prototype to product
 
@@ -72,4 +81,4 @@ No build step. Any static host works: push to GitHub Pages, or drag the folder o
 
 ## Credits
 
-Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources.
+3D: [three.js](https://threejs.org) (MIT). Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources. All scenes, figures and sounds are made in code for this app.

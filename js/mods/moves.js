@@ -8,7 +8,7 @@ const FOUR = { t:69, h:62, ua:[0, 3], la:[0, 3], ul:[0, 4], ll:[-90, -90] }, CHI
 const LUNGE = { t:2, h:0, ua:[172, 176], la:[176, 178], ul:[80, -54], ll:[-2, -56] }, SQUAT = { t:36, h:20, ua:[78, 74], la:[92, 88], ul:[78, 74], ll:[-24, -22] }, SIT = { t:-4, h:0, ua:[62, 60], la:[78, 76], ul:[90, 88], ll:[90, 88] };
 const SETS = {
   stretch:{ name:"Loosen up", moves:[
-    { n:"Ear to shoulder", c:"Let your head get heavy. No pulling.", s:36, per:7, a:{ ...F, h:-26 }, b:{ ...F, h:26 } },
+    { n:"Ear to shoulder", c:"Let your head get heavy. No pulling.", s:36, per:7, a:{ ...F, h:-34 }, b:{ ...F, h:34 } },
     { n:"Reach and lean", c:"Long arms, slow sides.", s:40, per:8, a:{ ...UP, t:-17, h:-15, ua:[156, -184], la:[160, -190] }, b:{ ...UP, t:17, h:15, ua:[184, -156], la:[190, -160] } },
     { n:"Hang forward", c:"Knees soft. Let your arms dangle.", s:40, per:9, a:{ ...FOLD, t:104, h:130, ua:[-6, -9], la:[-4, -8] }, b:FOLD },
     { n:"Long lunge", c:"Sink a little lower each time you breathe out.", s:30, per:8, a:{ ...LUNGE, ul:[66, -44], ll:[4, -50] }, b:LUNGE, flip:true },
@@ -52,9 +52,10 @@ export default {
       const L = (q, c, s) => `<path d="M${q.map(v => v.map(n => n.toFixed(1)).join(" ")).join(" L")}" stroke="${c}" stroke-width="${s}"/>`, foot = (l, c) => { const f = w ? [l[2][0] + (l[2][0] > 0 ? 5 : -5), l[2][1] + 3] : add(l[2], [Math.cos(P.ll[0] * rad) > .5 || true ? 9 * Math.cos((P.ll[0]) * rad) : 0, 3]); return `<path d="M${l[2][0].toFixed(1)} ${l[2][1].toFixed(1)} L${f[0].toFixed(1)} ${f[1].toFixed(1)}" stroke="${c}" stroke-width="14"/>`; };
       const nx = -T[1] / 64, ny = T[0] / 64, mid = [T[0] / 2 + nx * -P.bend, T[1] / 2 + ny * -P.bend];
       const back = w ? "" : L(arms[1], "#4FB0DE", 13) + L(legs[1], "#2F3E6B", 17) + foot(legs[1], "#C9584A");
-      const eye = w ? `<circle cx="${head[0] - 6}" cy="${head[1] - 1}" r="2.6"/><circle cx="${head[0] + 6}" cy="${head[1] - 1}" r="2.6"/><path d="M${head[0] - 5} ${head[1] + 6} q5 5 10 0" fill="none" stroke="#1F2A44" stroke-width="2.4"/>` : (() => { const f = [Math.cos(P.h * rad), Math.sin(P.h * rad)]; return `<circle cx="${head[0] + f[0] * 9}" cy="${head[1] + f[1] * 9}" r="2.8"/>`; })();
+      const eye = w ? `<g transform="rotate(${(P.h * 1.15).toFixed(1)} ${head[0].toFixed(1)} ${head[1].toFixed(1)}) translate(${head[0].toFixed(1)} ${head[1].toFixed(1)})"><circle cx="-6" cy="-1" r="2.6"/><circle cx="6" cy="-1" r="2.6"/><path d="M-5 6 q5 5 10 0" fill="none" stroke="#1F2A44" stroke-width="2.4"/><path d="M-17 -6 Q-12 -21 3 -19 Q15 -17 17 -6 Q4 -13 -17 -6Z"/></g>` : (() => { const f = [Math.cos(P.h * rad), Math.sin(P.h * rad)]; return `<circle cx="${head[0] + f[0] * 9}" cy="${head[1] + f[1] * 9}" r="2.8"/><path transform="translate(${head[0].toFixed(1)} ${head[1].toFixed(1)}) rotate(${P.h.toFixed(1)})" d="M15 -10 Q4 -23 -9 -17 Q-22 -9 -16 7 Q-10 -6 15 -10Z"/>`; })();
       fig.innerHTML = `<g transform="translate(${((m.side || 1) * -cx + P.x).toFixed(1)} ${(-low + 10 - P.y).toFixed(1)}) scale(${m.side || 1} 1)" fill="none" stroke-linecap="round" stroke-linejoin="round">${back}
         ${w ? L(legs[0], "#1F2A44", 17) + L(legs[1], "#1F2A44", 17) + foot(legs[0], "#FF6F59") + foot(legs[1], "#FF6F59") : L(legs[0], "#1F2A44", 18) + foot(legs[0], "#FF6F59")}
+        <path d="M${T[0].toFixed(1)} ${T[1].toFixed(1)} L${head[0].toFixed(1)} ${head[1].toFixed(1)}" stroke="#4FB0DE" stroke-width="12"/>
         <path d="M0 0 Q${mid[0].toFixed(1)} ${mid[1].toFixed(1)} ${T[0].toFixed(1)} ${T[1].toFixed(1)}" stroke="#FF6F59" stroke-width="${w ? 38 : 30}"/>
         ${w ? L(arms[0], "#66C7F4", 14) + L(arms[1], "#66C7F4", 14) : L(arms[0], "#66C7F4", 14)}
         <g fill="#1F2A44" stroke="none"><circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="18" fill="#66C7F4"/>${eye}</g></g>`;

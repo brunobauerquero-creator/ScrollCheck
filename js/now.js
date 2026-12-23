@@ -3,13 +3,13 @@
 
 /* one quiet line about this moment; tapping it tunes the suggestions */
 function ctxLine(ctx) {
-  const w = ctx.weather, free = ctx.T === "night" ? "Past your bedtime" : ctx.cur ? `${esc(ctx.cur.t)} until ${esc(ctx.cur.e)}` : `Free until ${ctx.next && ctx.untilNext < 600 ? esc(ctx.next.s) : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
+  const w = ctx.weather, free = ctx.T === "night" ? "Quiet hours" : ctx.cur ? `${esc(ctx.cur.t)} until ${esc(ctx.cur.e)}` : `Free until ${ctx.next && ctx.untilNext < 600 ? esc(ctx.next.s) : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
   return `<p class="ctxline">${free}<span>${w.temp}°${w.live ? "" : ` <small>(sample)</small>`}</span><span>${ctx.at < ctx.sun.rise ? `Sunrise ${hm(ctx.sun.rise)}` : `Sunset ${hm(ctx.sun.set)}`}</span></p>`;
 }
 
 function heroCard(c, ctx, label = "Your next good thing") {
   const tip = mentorTip(c), w = THING[c.cat] || THING.outside;
-  const meta = [c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min), CAT_LABEL[c.cat], c.tag].filter(Boolean);
+  const meta = [["clock", c.kind === "event" ? `at ${c.ev.at}` : fmtMin(c.min)], [CAT_IC[c.cat], CAT_LABEL[c.cat]], c.tag && ["info", c.tag]].filter(Boolean);
   const extra = [`<button class="linkbtn" data-act="why" data-v="${esc(c.id)}">Why this?</button>`];
   if (c.place) extra.push(`<a class="linkbtn" href="https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(c.place.n + ", " + ctx.city.name)}" target="_blank" rel="noopener">Open in Maps</a>`);
   const main = c.kind === "event" ? btn(`${icon("calendar-plus", 18)}Add to my day`, "add-event", "btn-primary", `data-v="${esc(c.id)}"`)
@@ -21,7 +21,7 @@ function heroCard(c, ctx, label = "Your next good thing") {
     <h2 class="hc-title">${esc(c.t)}</h2>
     <p class="hc-d">${esc(c.d)}</p>
     <div class="hc-btns">${main}${btn("Something else", "other", "btn-ghost", `data-v="${esc(c.id)}"`)}</div>
-    <p class="hc-meta">${meta.map(m => `<span>${esc(m)}</span>`).join("")}</p>
+    <p class="hc-meta">${meta.map(([i, m]) => `<span>${icon(i, 15)}${esc(m)}</span>`).join("")}</p>
     ${tip ? `<p class="tipbox">${icon("lightbulb", 16)}<span>${esc(tip)}</span></p>` : ""}
     <div class="hc-links">${extra.join("")}</div>
   </article>`;
@@ -29,7 +29,7 @@ function heroCard(c, ctx, label = "Your next good thing") {
 function mentorTip(c) {
   const u = APP.state.user;
   if (c.src?.includes("mentor") || c.kind === "sleep" || c.kind === "event") return "";
-  if (c.kind !== "path" && !["learn","create","focus","move"].includes(c.cat)) return "";
+  if (!["learn","create","focus"].includes(c.cat) || (c.kind === "path" && ["body", "endurance"].includes(APP.state.paths.find(p => p.id === c.path)?.arch))) return ""; // study methods belong to study
   const ms = MENTORS.filter(m => u.mentors.includes(m.id));
   if (ms.length) return ms[hashStr(c.id + ymd(now())) % ms.length].tip;
   const cu = u.custom[0];
@@ -43,7 +43,7 @@ function nightCard(ctx) {
   return `<article class="hero-card night" data-key="night">
     <p class="hc-over">It's ${hm(ctx.at)}</p>
     <h2 class="hc-title">Your next good thing is sleep.</h2>
-    <p class="hc-d">${first ? `At ${esc(st.user.rhythm.wake)}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."}</p>
+    <p class="hc-d">${first ? `At ${esc(st.user.rhythm.wake)}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."} Phone on the charger, outside the bedroom if you can.</p>
     <div class="hc-btns">${btn("Good night", "good-night", "btn-sun")}${btn("I can't sleep", "cant-sleep", "btn-ghost-dark")}</div>
   </article>`;
 }
@@ -87,9 +87,9 @@ function viewNow() {
   const night = ctx.T === "night" && !APP.lastAsk, quiet = d || rest;
   const hero = d ? doingCard(d) : (rest && restCard(rest)) || (night ? nightCard(ctx) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
   const alts = quiet || night ? [] : list.slice(1, 4);
-  return `<section class="now ${quiet ? "resting" : ""}">
+  return `<section class="now ${quiet ? "resting" : ""} ${night ? "dim" : ""}">
     <div class="hello"><h1>${greet(ctx)}</h1>${ctxLine(ctx)}</div>
-    <div class="place-window" data-place data-place-window><button class="place-open" data-act="place-open">${icon("trees", 16)}Your place</button></div>
+    <div class="place-window" data-place data-place-window></div>
     <div class="now-side">${hero}
     ${quiet ? "" : `<div class="shore">
       ${reply}

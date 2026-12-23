@@ -32,7 +32,8 @@ export default {
     function begin() { if (st.start) return; st.start = Date.now(); env.emit("begin", { min:st.min, start:st.start }); during(); }
     function during() {
       const end = new Date(st.start + st.min * 6e4 + (o.offset || 0));
-      box.innerHTML = `<div class="tm-during"><p class="tm-until">Until ${fmt(end)}</p><h2>${esc(o.title)}</h2><p class="tm-soft">${esc(o.during) || "Put the phone down. The light goes down with your time."}</p></div>`;
+      box.innerHTML = `<div class="tm-during"><p class="tm-until">Until ${fmt(end)}</p><h2>${esc(o.title)}</h2><p class="tm-soft">${esc(o.during) || "Put the phone down. The sun sets when your time is up."}</p><button class="linkbtn tm-early">I'm done already</button></div>`;
+      env.on(box.querySelector(".tm-early"), "click", () => { if (!st.down) { st.down = true; stop?.(); quiet?.(); env.done({ early:true }); } });
       env.say(`Started. ${o.title}, until ${fmt(end)}.`);
       stop?.(); quiet?.(); let last = -1;
       const check = () => { const p = progress(); if (Math.abs(p - last) > .0015 || p === 1) { last = p; paint(); } if (p >= 1) { stop?.(); over(); } };
@@ -43,7 +44,7 @@ export default {
     const every = (ms, fn) => { let off = null; const again = () => { off = env.after(ms, () => { fn(); again(); }); }; again(); return () => off?.(); };
     function over() {
       if (st.down) return; st.down = true; quiet?.(); box.classList.remove("quiet"); env.sound.soft(); env.buzz([60, 120, 60]);
-      box.innerHTML = `<div class="tm-during"><h2>The light is down.</h2><p class="tm-soft">${st.min >= 1 ? `${st.min} minutes, all yours.` : "All yours."} Keep going if you like.</p></div>`; env.say("Your time is up. Keep going if you like.");
+      box.innerHTML = `<div class="tm-during"><h2>The sun is down.</h2><p class="tm-soft">${st.min >= 1 ? `${st.min} minutes, all yours.` : "All yours."} Keep going if you like.</p></div>`; env.say("Your time is up. Keep going if you like.");
       env.done({ min:st.min });
     }
     const minus = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`, plus = `<svg viewBox="0 0 24 24" width="22" height="22" aria-hidden="true"><path d="M5 12h14M12 5v14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/></svg>`;

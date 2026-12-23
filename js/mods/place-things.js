@@ -113,7 +113,7 @@ export const MOVERS = {
     return { still:hull, sail };
   },
   mill(g) {
-    const k = .8 + g * .3, tower = new Clay(), blades = new Clay();
+    const k = .68 + g * .22, tower = new Clay(), blades = new Clay();
     tower.add(cyl(.34 * k, .56 * k, 1.8 * k, 12), CREAM, { y:.9 * k }).add(cone(.46 * k, .5 * k, 12), SKY, { y:2.05 * k }).add(box(.24, .44, .08), INK, { y:.24, z:.52 * k });
     for (let i = 0; i < 4; i++) { const a = i * Math.PI / 2; blades.add(box(.07, 1.12 * k, .05), DARKWOOD, { x:Math.sin(a) * .56 * k, y:Math.cos(a) * .56 * k, rz:-a }); blades.add(box(.3, .8 * k, .03), i % 2 ? CORAL : SUN, { x:Math.sin(a) * .7 * k + Math.cos(a) * .15, y:Math.cos(a) * .7 * k - Math.sin(a) * .15, rz:-a }); }
     blades.add(ball(.1, 1), INK);

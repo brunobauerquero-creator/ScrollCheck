@@ -1,7 +1,7 @@
 # Progress
 
 ## Where things stand
-Round 1 is built and passing its checks. Next: fresh-eyes review, fixes, release.
+Round 1 is live as version 4.0.0. Round 2 (the pull and the horizon) is next: catcher, future walk, check story, lighthouse, life satisfaction as a sky, welcome back, and the old forms in Paths, Check and You.
 
 ## Decisions, one line each
 - The tag `before-alive` marks the app before this work.
@@ -19,3 +19,16 @@ Round 1 is built and passing its checks. Next: fresh-eyes review, fixes, release
 ## Learned
 - A finish that dims by itself says "done" more clearly than any button.
 - Light text on a pink dawn sky is unreadable. The text colour now follows the sky's real brightness.
+
+## Fresh-eyes review 1 (what it said, what I did)
+| Finding | What happened |
+|---|---|
+| The catcher is flat, counts catches and offers grammar homework. Weakest screen | Rebuilt in round 2 |
+| The sun never visibly sets in the timer | The disc is now drawn against the visible horizon |
+| Goodbye text runs across the scenery, never ends, new thing hidden | Clear sky behind the text, camera walks round to the new thing, dark after about eight seconds, "Stay a moment" fades first |
+| "It grows while you're away" pulls people back | Goodbye now says "It stays. You don't have to look after it." The growing is only explained on the welcome and in the place |
+| Study tip under a run, event on top of a dinner, vague ritual | Tips only for study, events never overlap the calendar, the ritual names three examples |
+| "Still up", "Past your bedtime" scold, wrong for shift workers | "Hello", "Quiet hours", and bedtime moves after a late shift |
+| Head of the figure slides instead of tilting, paper fold looks broken | Neck and real tilt, a fold in three steps |
+| Paths, Check and You still look like the old form | Round 2 |
+| The comparison was not blind: files were identical to the review set and pairs didn't match | Neutral copies with matched pairs next time |

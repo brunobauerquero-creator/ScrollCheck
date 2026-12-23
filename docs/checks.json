@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T13:24",
- "seconds": 37,
- "passed": 45,
+ "when": "2026-12-23T13:31",
+ "seconds": 38,
+ "passed": 48,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -37,12 +37,7 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 200 KB, place 157 KB, compressed"
-  },
-  {
-   "group": "flows",
-   "name": "lena: do it, finish it, goodbye, rest",
-   "status": "pass"
+   "note": "first screen 202 KB, place 158 KB, compressed"
   },
   {
    "group": "flows",
@@ -51,9 +46,14 @@
   },
   {
    "group": "flows",
+   "name": "lena: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
    "name": "a sunset is not followed by a sunset",
    "status": "pass",
-   "note": "next is \"Language exchange evening\""
+   "note": "next is \"Call Mum back\""
   },
   {
    "group": "flows",
@@ -83,11 +83,6 @@
   },
   {
    "group": "flows",
-   "name": "typed, saved and imported text never becomes markup, and delete removes everything",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
    "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
@@ -103,6 +98,11 @@
   },
   {
    "group": "flows",
+   "name": "typed, saved and imported text never becomes markup, and delete removes everything",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
    "name": "first visit: from the welcome to a first good thing",
    "status": "pass"
   },
@@ -113,12 +113,12 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -128,17 +128,12 @@
   },
   {
    "group": "modules",
-   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -148,12 +143,27 @@
   },
   {
    "group": "modules",
-   "name": "timer: ends by itself",
+   "name": "feed: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "timer: ends by itself",
    "status": "pass"
   },
   {
@@ -168,7 +178,7 @@
   },
   {
    "group": "modules",
-   "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "lamp: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -176,6 +186,11 @@
    "name": "sketch: a drawing becomes a sail",
    "status": "pass",
    "note": "2 KB"
+  },
+  {
+   "group": "modules",
+   "name": "story: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
   },
   {
    "group": "modules",
@@ -216,7 +231,7 @@
   },
   {
    "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
+   "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "45 screens"
   },
@@ -228,7 +243,7 @@
   },
   {
    "group": "screens",
-   "name": "jonas: every screen at 360, 390 and desktop width",
+   "name": "adam: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "45 screens"
   },
@@ -242,13 +257,13 @@
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 1965 ms, place after 2017 ms, 0.58 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 2197 ms, place after 2263 ms, 0.62 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.04, moves 0.16, beat 0.01 ms"
+   "note": "breathe 0.07, moves 0.08, beat 0.03 ms"
   }
  ]
 }

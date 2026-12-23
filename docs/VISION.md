@@ -13,15 +13,15 @@ Status: `planned`, `live`, or `dropped` with the reason.
 
 | # | Item | Why it serves the idea | Status |
 |---|---|---|---|
-| 1 | **Update in place.** Views patch the page, living parts survive | Everything else needs it | planned |
-| 2 | **One contract for modules** and a gallery at `/lab/` | Every part ends, pauses, cleans up, and has a still version | planned |
-| 3 | **Your place** in 3D with real sun, weather and season, as the backdrop of Now | Opening the app shows your own life, not a form | planned |
-| 4 | **Grows while you're away.** Age of each thing sets its size | Turns absence into something good | planned |
-| 5 | **The place remembers.** Tap a thing and it tells you what you did that day | A diary nobody else sees, instead of a score | planned |
-| 6 | **Players that help you do it:** breathing, moves, word cards with speech, beat and chords, sketch pad, writing, a call opener, a noticing walk, first-step starter | The app helps with the thing itself | planned |
-| 7 | **Phone-down mode.** The sun in your place sets over exactly the time you chose. Turning the phone over starts it where the device allows | The timer rewards not looking | planned |
-| 8 | **The finish.** Press and hold, it lands in your place, then the app says goodbye | The most important moment gets a body and an end | planned |
-| 9 | **Goodbye and rest.** After finishing, Now rests instead of suggesting more | No loop | planned |
+| 1 | **Update in place.** Views patch the page, living parts survive | Everything else needs it | live |
+| 2 | **One contract for modules** and a gallery at `/lab/` | Every part ends, pauses, cleans up, and has a still version | live |
+| 3 | **Your place** in 3D with real sun, weather and season, as the backdrop of Now | Opening the app shows your own life, not a form | live |
+| 4 | **Grows while you're away.** Age of each thing sets its size | Turns absence into something good | live |
+| 5 | **The place remembers.** Tap a thing and it tells you what you did that day | A diary nobody else sees, instead of a score | live |
+| 6 | **Players that help you do it:** breathing, moves, word cards with speech, beat and chords, sketch pad, writing, a call opener, a noticing walk, first-step starter | The app helps with the thing itself | live |
+| 7 | **Phone-down mode.** The sun in your place sets over exactly the time you chose. Turning the phone over starts it where the device allows | The timer rewards not looking | live |
+| 8 | **The finish.** Press and hold, it lands in your place, then the app says goodbye | The most important moment gets a body and an end | live |
+| 9 | **Goodbye and rest.** After finishing, Now rests instead of suggesting more | No loop | live |
 | 10 | **The catcher.** A feed that loses its pull in five seconds and leaves one good choice | The moment the product exists for | planned |
 | 11 | **Walk into your future.** Scroll along a path from today's step to 5, 10 and 20 years | Makes the goal a place, with today in the foreground | planned |
 | 12 | **The check as a story.** Your own hours drawn to scale as a year of days, then what a part of them could become | Honest and warm instead of bars | planned |
@@ -32,11 +32,11 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 17 | **The Sunday film.** Twenty seconds in your place from what you did this week | A real ending to the week | planned |
 | 18 | **Trailer** as a video file | Shows it to others | planned |
 | 19 | **Welcome back** after time away | Being away was good | planned |
-| 20 | **Day opens on now,** not on the faded morning | Fix | planned |
-| 21 | **Fonts ship with the app,** works offline in full | Keeps the privacy promise | planned |
-| 22 | **Desktop layout** that uses the width | Fix | planned |
-| 23 | **No badges, streaks or shaming levels** | They work against the idea | planned |
-| 24 | **Automated checks** for five people, flows, sizes, offline, budgets | Protects the experience | planned |
+| 20 | **Day opens on now,** not on the faded morning | Fix | live |
+| 21 | **Fonts ship with the app,** works offline in full | Keeps the privacy promise | live |
+| 22 | **Desktop layout** that uses the width | Fix | live |
+| 23 | **No badges, streaks or shaming levels** | They work against the idea | live |
+| 24 | **Automated checks** for five people, flows, sizes, offline, budgets | Protects the experience | live |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |

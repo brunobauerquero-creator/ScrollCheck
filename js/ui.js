@@ -16,7 +16,7 @@ const seg = (opts, cur, act) => `<div class="segc" role="group">${opts.map(([v, 
 const eyebrow = (t) => `<span class="eyebrow">${t}</span>`;
 const firstName = () => APP.state.user.name || "";
 const greet = (ctx) => {
-  const w = { early:"Good morning", morning:"Good morning", midday:"Hello", afternoon:"Good afternoon", evening:"Good evening", late:"Good evening", night:"Still up" }[ctx.T];
+  const w = { early:"Good morning", morning:"Good morning", midday:"Hello", afternoon:"Good afternoon", evening:"Good evening", late:"Good evening", night:"Hello" }[ctx.T];
   return firstName() ? `${w}, ${esc(firstName())}` : w;
 };
 const LOGO = `<svg viewBox="0 0 200 200" aria-hidden="true"><defs><clipPath id="mk"><rect x="16" y="24" width="120" height="96" rx="40"/></clipPath></defs><path d="M40 108 L26 148 L74 116 Z" fill="#FF6F59"/><rect x="16" y="24" width="120" height="96" rx="40" fill="#FF6F59"/><path d="M160 148 L174 188 L126 156 Z" fill="#FEC601"/><rect x="64" y="64" width="120" height="96" rx="40" fill="#FEC601"/><g clip-path="url(#mk)"><rect x="64" y="64" width="120" height="96" rx="40" fill="#66C7F4"/></g><circle cx="88" cy="86" r="5" fill="#1F2A44"/><circle cx="112" cy="86" r="5" fill="#1F2A44"/><path d="M86 100 Q100 113 114 100" fill="none" stroke="#1F2A44" stroke-width="5" stroke-linecap="round"/></svg>`;
@@ -68,7 +68,8 @@ function chrome(v) {
   document.body.classList.toggle("no-tabs", !tabsOn);
   const tabv = v === "path" ? "paths" : v;
   morph($("#tabs"), `<div class="tabs-in">${TABS.map(t => `<button class="tab" data-act="tab" data-v="${t.v}" ${t.v === tabv ? 'aria-current="page"' : ""}><span class="ti">${icon(t.ic)}</span>${t.l}</button>`).join("")}</div>`);
-  morph($("#banner"), p && !["catch", "place"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : "");
+  document.body.classList.toggle("dim", !!$(".now.dim"));
+  morph($("#banner"), (v === "now" ? `<button class="iconbtn place-open" data-act="place-open" aria-label="Visit your place">${icon("trees")}</button>` : "") + (p && !["catch", "place"].includes(v) ? `<button class="who" data-act="sheet-personas" aria-label="Sample profile: ${esc(p.name)}, ${esc(p.tag)}. Switch or leave."><span class="ini" style="background:${p.color}">${esc(p.name[0])}</span><span><b>${esc(p.name)}</b><small>Sample</small></span></button>` : ""));
 }
 
 /* ------------------------------------------------------------ sheets (bottom sheets) and toasts */

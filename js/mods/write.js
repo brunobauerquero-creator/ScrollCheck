@@ -19,11 +19,14 @@ export default {
       const had = ans.some(a => a.trim()); ans.fill(""); env.say("Folded into a paper boat. It sails away, and nothing is stored.");
       const end = () => env.done({ letgo:true, had });
       if (env.reduced) { box.innerHTML = `<div class="wr-sea"><div class="wr-boat still">${BOAT}</div></div><p class="wr-gone">It's on its way. Nothing was stored.</p>`; env.after(1800, end); return; }
-      const paper = box.querySelector(".wr-paper"); box.querySelectorAll(".wr-btns,.wr-note").forEach(n => n.animate([{ opacity:1 }, { opacity:0 }], { duration:180, fill:"forwards" }));
-      const h = paper.offsetHeight; paper.style.transformOrigin = "50% 100%";
-      paper.animate([{ transform:"perspective(900px) rotateX(0) scale(1)", clipPath:"polygon(0 0,50% 0,100% 0,100% 100%,0 100%)" }, { transform:"perspective(900px) rotateX(8deg) scale(.86)", clipPath:"polygon(0 34%,50% 0,100% 34%,100% 100%,0 100%)", offset:.4 }, { transform:"perspective(900px) rotateX(16deg) scale(.52)", clipPath:"polygon(0 60%,50% 0,100% 60%,82% 100%,18% 100%)", offset:.8 }, { transform:"perspective(900px) rotateX(0) scale(.4)", clipPath:"polygon(0 60%,50% 0,100% 60%,82% 100%,18% 100%)", opacity:0 }], { duration:1500, easing:"cubic-bezier(.6,0,.2,1)", fill:"forwards" });
-      env.after(1250, () => {
-        const sea = el("div", "wr-sail", `<div class="wr-boat">${BOAT}</div><div class="wr-w w1"></div><div class="wr-w w2"></div><p class="wr-gone">Off it goes. Nothing was stored.</p>`); host.append(sea); host.classList.add("sailing");
+      // sheet, corners in, hat, boat: each step turns into the next
+      const paper = box.querySelector(".wr-paper"), h = paper.offsetHeight, W1 = "#FFFEFB", W2 = "#EFE4EC", W3 = "#DCCBDA", P = (d, f) => `<path d="${d}" fill="${f}"/>`;
+      const FOLDS = [P("M30 10H170V210H30Z", W1), P("M30 80L100 10L170 80V210H30Z", W1) + P("M30 80L100 10V80Z", W2) + P("M170 80L100 10V80Z", W3) + P("M30 80H170V84H30Z", W3), P("M20 130L100 40L180 130Z", W1) + P("M100 40L180 130H100Z", W2) + P("M10 130H190V156H10Z", W3)];
+      const st = el("div", "wr-fold", FOLDS.map(f => `<svg viewBox="0 0 200 220" aria-hidden="true">${f}</svg>`).join("")); box.append(st); box.querySelectorAll(".wr-btns,.wr-note").forEach(n => n.animate([{ opacity:1 }, { opacity:0 }], { duration:160, fill:"forwards" }));
+      paper.animate([{ opacity:1, transform:"none" }, { opacity:0, transform:"scale(.62)" }], { duration:360, easing:"cubic-bezier(.6,0,.2,1)", fill:"forwards" });
+      [...st.children].forEach((v, i) => v.animate([{ opacity:0, transform:`scale(${i ? 1.06 : 1.25}) rotate(${i ? 0 : 0}deg)` }, { opacity:1, transform:"none", offset:.3 }, { opacity:1, transform:"none", offset:.8 }, { opacity:i === 2 ? 1 : 0, transform:i === 2 ? "translateY(10px) scale(.94)" : "none" }], { delay:200 + i * 400, duration:560, easing:"cubic-bezier(.23,1,.32,1)", fill:"both" }));
+      env.after(1620, () => { st.remove();
+        const sea = el("div", "wr-sail", `<div class="wr-boat">${BOAT}</div><div class="wr-w w1"></div><div class="wr-w w2"></div><p class="wr-gone">Off it goes.<br>Nothing was stored.</p>`); host.append(sea); host.classList.add("sailing");
         sea.querySelector(".wr-boat").animate([{ transform:`translate(-50%, ${-Math.min(120, h * .3)}px) scale(.9)`, opacity:0 }, { transform:"translate(-50%, 0) scale(1) rotate(-4deg)", opacity:1, offset:.16 }, { transform:"translate(-20%, -30px) scale(.8) rotate(4deg)", offset:.4 }, { transform:"translate(20%, -84px) scale(.52) rotate(-3deg)", offset:.68 }, { transform:"translate(90%, -128px) scale(.2) rotate(2deg)", opacity:0 }], { duration:5200, easing:"cubic-bezier(.35,.1,.4,1)", fill:"forwards" });
         env.after(5000, end);
       });

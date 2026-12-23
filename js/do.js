@@ -48,6 +48,9 @@ function pathPlayer(c, p, t) {
   return null;
 }
 
+const NOWIS = { outside:"That time outside is a tree now.", social:"That conversation is a house now.", create:"What you made is a kite now.", calm:"That quiet moment is a boat now.", rest:"That rest is a sheep now.", practical:"One thing sorted. It's a flower bed now.", learn:"What you learned is a lantern now.",
+  focus:"That focus is a stack of stones now.", culture:"That visit is a pavilion now.", move:"That effort is a windmill now.", boat:"Your drawing is a sail now.", paperboat:"It's off your mind, and a paper boat now." };
+
 /* ------------------------------------------------------------ the player: a full screen that holds one living part */
 const Player = (() => {
   const root = () => $("#player"); let cur = null;
@@ -68,10 +71,10 @@ const Player = (() => {
     if (cur) close();
     const spec = was?.spec || playerFor(c), light = spec.mod === "timer", o = { ...spec.o };
     cur = { c, spec, at:was?.start || Date.now(), light };
-    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show("low"); } else Place.hide();
+    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else Place.hide();
     const host = screen(light ? "light" : spec.mod, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
-    await Stage.mount(host, spec.mod, o); host.querySelector("button, textarea")?.focus({ preventScroll:true });
+    await Stage.mount(host, spec.mod, o); if (!was?.start) host.querySelector("button, textarea")?.focus({ preventScroll:true });
   }
   const slim = (c, spec, start, min) => ({ id:c.id, t:c.t, d:c.d || "", cat:c.cat, min:c.min, ic:c.ic, kind:c.kind, path:c.path || null, planId:c.planId || null, golden:!!c.golden, where:c.where || null, start, runs:min || null, mod:spec.mod });
 
@@ -81,7 +84,7 @@ const Player = (() => {
     Place.show("full"); Place.then(a => { a?.clock(null); a?.view("full", 900); });
     const host = screen("finish", `<div class="pl-top"><span></span><button class="linkbtn on-sky" data-act="pl-skip-hold">Skip</button></div><div class="fin-t"><p>${result.tried ? "You tried, and that counts" : result.letgo ? "It's off your mind" : "That's done"}</p><h2>${esc(c.t)}</h2></div><div class="pl-host fin-h" data-pl-host></div>`);
     cur.result = result; cur.mins = Math.min(mins, Math.max(c.min * 2, 5));
-    Stage.mount(host, "hold", { thing:w.a, label:"Press and hold to set it down" });
+    Stage.mount(host, "hold", { thing:w.a, label:`Press and hold. It becomes ${w.a}.` });
   }
   function land() {
     if (!cur || cur.landed) return; const { c, result = {}, mins } = cur; cur.landed = true;
@@ -95,7 +98,7 @@ const Player = (() => {
   function bye(it, word) {
     const T = getContext().T, out = { early:"Have a good start to the day.", morning:"Have a good morning.", midday:"Enjoy your day.", afternoon:"Enjoy the rest of your afternoon.", evening:"Have a good evening.", late:"Sleep well later.", night:"Sleep well." }[T];
     const host = screen("bye", `<div class="pl-host" data-pl-host></div>`);
-    Stage.mount(host, "bye", { line:`${cap(word.a)}, for good.`, sub:"It grows while you're away.", out:`Now put the phone down. ${out}` }); back = false;
+    Stage.mount(host, "bye", { line:NOWIS[it.kind || it.cat] || NOWIS.outside, sub:"It stays. You don't have to look after it.", out:`Now put the phone down. ${out}` }); back = false;
   }
   let back = false;
   document.addEventListener("visibilitychange", () => { if (document.hidden) { back = true; return; } if (back && root().classList.contains("pl-bye")) home(); back = false; });
@@ -107,12 +110,12 @@ const Player = (() => {
     const host = screen("bye", `<div class="pl-host" data-pl-host></div>`); Stage.mount(host, "bye", { line:`Good night${firstName() ? `, ${firstName()}` : ""}.`, sub:"Tomorrow is ready. You don't have to be.", out:"Phone out of reach, eyes closed.", quick:true, stay:"Not yet" });
   }
   document.addEventListener("mod:clock", (e) => { if (!cur?.light || !e.detail.running) return; const real = skyNow().s, night = real > 1.1 && real < 1.9; Place.then(a => a?.clock(night ? 1.25 + e.detail.p * .5 : e.detail.p < .85 ? .955 + e.detail.p / .85 * .05 : 1.005 + (e.detail.p - .85) / .15 * .125)); });
-  document.addEventListener("mod:begin", (e) => { if (!cur) return; cur.at = e.detail.start; APP.state.doing = slim(cur.c, cur.spec, e.detail.start, e.detail.min); save(); root().classList.add("on"); });
+  document.addEventListener("mod:begin", (e) => { if (!cur) return; cur.at = e.detail.start; APP.state.doing = slim(cur.c, cur.spec, e.detail.start, e.detail.min); save(); Place.api?.view("low", 1400); });
   document.addEventListener("mod:dim", (e) => { document.body.style.setProperty("--dim", e.detail.d.toFixed(3)); Place.api?.dim(e.detail.d); });
   document.addEventListener("mod:done", (e) => {
     if (!cur || !root().contains(e.target)) return; const { id, result } = e.detail;
     if (id === "hold") return land(); if (id === "bye") return home();
-    if (id === "timer") { root().insertAdjacentHTML("beforeend", `<div class="pl-bottom">${btn("Set it down", "pl-done", "btn-primary")}</div>`); return; }
+    if (id === "timer") { if (result?.early) return finish(); root().insertAdjacentHTML("beforeend", `<div class="pl-bottom">${btn("I did it", "pl-done", "btn-primary")}</div>`); return; }
     finish(result || {});
   });
   document.addEventListener("mod:failed", (e) => { if (cur && root().contains(e.target)) { toast("That didn't load. You can still do it, and I'll keep the time."); const c = cur.c; cur = null; start(c, { spec:{ mod:"timer", o:{ title:c.t, min:Math.max(5, c.min) } } }); } });
