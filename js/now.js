@@ -73,6 +73,14 @@ function restCard(r) {
   </article>`;
 }
 
+/* back after a while: nothing was lost, and time did its work */
+function backCard(n) {
+  return `<article class="hero-card rest" data-key="back"><h2 class="hc-title">Good to see you.</h2>
+    <p class="hc-d">It's been ${n >= 60 ? `${Math.round(n / 30)} months` : n >= 14 ? `${Math.round(n / 7)} weeks` : `${n} days`}. I hope they were good ones. Nothing here went away, and what you planted kept growing.</p>
+    <div class="hc-btns one">${btn("What's a good thing now?", "back-on", "btn-primary")}</div><div class="hc-links"><button class="linkbtn" data-act="place-open">Look at your place</button></div></article>`;
+}
+ACTS["back-on"] = () => { APP.away = 0; refresh(); };
+
 function viewNow() {
   const st = APP.state, ctx = getContext(), d = st.doing, rest = !d && !APP.lastAsk && st.rest && Date.now() < st.rest.until ? st.rest : null;
   APP.ctx = ctx;
@@ -84,8 +92,8 @@ function viewNow() {
     reply = agentSays(`${esc(askReply(r, list.length))} <button class="linkbtn" data-act="ask-clear">Clear</button>`);
   } else list = suggest(ctx, 5);
   APP.list = list;
-  const night = ctx.T === "night" && !APP.lastAsk, quiet = d || rest;
-  const hero = d ? doingCard(d) : (rest && restCard(rest)) || (night ? nightCard(ctx) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
+  const away = !d && !APP.lastAsk && APP.away >= 10 && st.place.length ? APP.away : 0, night = ctx.T === "night" && !APP.lastAsk, quiet = d || rest || away;
+  const hero = d ? doingCard(d) : away ? backCard(away) : (rest && restCard(rest)) || (night ? nightCard(ctx) : list[0] ? heroCard(list[0], APP.ctx) : `<div class="hero-card"><h2 class="hc-title">Nothing fits this exact moment.</h2><p class="hc-d">Give me a little more time to work with.</p><div class="hc-btns">${btn("Tune it", "sheet-tune", "btn-primary")}</div></div>`);
   const alts = quiet || night ? [] : list.slice(1, 4);
   return `<section class="now ${quiet ? "resting" : ""} ${night ? "dim" : ""}">
     <div class="hello"><h1>${greet(ctx)}</h1>${ctxLine(ctx)}</div>
@@ -151,9 +159,12 @@ ACTS.why = (el) => {
       <p class="small muted">In this prototype the agent is rule-based and most sources are sample data. In the real app these are calls to connectors you approved (MCP), and nothing leaves your phone without asking.</p></details>
     <div class="btn-row two">${btn(`${icon("calendar-plus", 18)}To my calendar`, "ics-one", "btn-ghost", `data-v="${esc(c.id)}"`)}${btn("Got it", "close-sheet", "btn-primary")}</div>`, { label:"Why this suggestion" });
 };
-ACTS["cant-sleep"] = () => openSheet(`<h2>Can't sleep?</h2><p class="muted">The feed makes it worse. Try one of these, lights low:</p>
-  <ul class="reasons">${[["leaf","Breathe in for four, out for six, for two minutes"],["notebook-pen","Write down what's on your mind, then close the notebook"],["book-open","Read a few pages of a paper book in dim light"],["glass-water","A glass of water, then back to bed"]].map(([i, t]) => `<li>${tile(i, "t-sky", "sm")}<span>${t}</span></li>`).join("")}</ul>
-  <p class="small muted">If you have felt low or can't sleep for a while, talk to someone you trust. In an emergency anywhere in the EU, call <b>112</b>.</p>${btn("Okay", "close-sheet", "btn-ghost")}`, { label:"Can't sleep" });
+ACTS["cant-sleep"] = () => openSheet(`<h2>Can't sleep?</h2><p class="muted">Nothing here is bright, and nothing goes on for long.</p>
+  <div class="btn-row">${btn("Breathe with the lighthouse", "night-lamp", "btn-sun")}${btn("Put down what's on your mind", "night-write", "btn-ghost-dark")}</div>
+  <p class="small">Or leave the phone: a few pages of a paper book in dim light, a glass of water, back to bed.</p>
+  <p class="small">If you have felt low or can't sleep for a while, talk to someone you trust. In an emergency anywhere in the EU, call <b>112</b>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Youth helplines by country</a></p>`, { label:"Can't sleep", cls:"darksheet" });
+ACTS["night-lamp"] = () => { closeSheet(); Player.lamp(); };
+ACTS["night-write"] = () => { closeSheet(); Player.start({ id:"g_mind", t:"Write down what's on your mind", d:"", cat:"calm", min:5, kind:"act" }); };
 
 /* ask: plain words in, ideas out */
 FORMS.ask = (f) => { const q = f.q.value.trim(); if (!q) return; f.reset(); f.q.blur(); APP.lastAsk = { text:q, parsed:parseAsk(q) }; refresh(); };
@@ -174,35 +185,38 @@ ACTS["tune-min"] = tuneSet("minutes", Number); ACTS["tune-energy"] = tuneSet("en
 
 /* ------------------------------------------------------------ the scroll catcher */
 function viewCatch(appName) {
-  const st = APP.state, raw = decodeURIComponent(appName || "Instagram").replace(/[^a-z0-9 ]/gi, "").slice(0, 20);
+  const st = APP.state, raw = (appName || "Instagram").replace(/[^a-z0-9 ]/gi, "").slice(0, 20);
   const appLabel = APPS.find(a => a.toLowerCase() === raw.toLowerCase()) || cap(raw) || "Instagram";
-  if (!APP.caught) { APP.caught = true; const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); }
-  const n = st.catches[ymd(now())] || 1;
-  let list = [];
-  if (st.onboard.done) { const ctx = getContext(now(), { minutes:15 }); APP.ctx = ctx; list = suggest(ctx, 8).filter(c => c.kind !== "event" && c.kind !== "sleep" && !c.link).slice(0, 3); }
-  else list = ACTIVITIES.filter(a => !a.m && a.min <= 15 && !a.link).slice(0, 3).map(a => ({ ...a, kind:"act", ic:CAT_IC[a.cat], t:fillT(a.t, { city:"your city" }) }));
-  APP.catchList = list;
-  return `<section class="catch">
-    <div class="catch-top"><span class="catch-mark">${LOGO}</span>${eyebrow("Before you scroll")}</div>
-    <h1>You opened ${esc(appLabel)}. What would make the next 15 minutes better?</h1>
-    <div class="catch-opts">${list.map(c => `<button class="catch-opt" data-act="catch-choose" data-v="${esc(c.id)}">${tile(c.ic || CAT_IC[c.cat], CAT_TONE[c.cat], "sm")}<span><b>${esc(c.t)}</b><span>${fmtMin(c.min)}${c.tag ? `, ${esc(c.tag)}` : ""}</span></span>${icon("arrow-right", 20)}</button>`).join("")}</div>
-    <p class="catch-count">${icon("flag", 16)}Caught ${plural(n, "time")} today. Every catch counts, even when you scroll anyway.</p>
-    <div class="catch-bottom">${btn(`Open ${esc(appLabel)} anyway`, "catch-skip", "btn-ghost-dark", `data-v="${esc(appLabel)}"`)}
-      <p class="small">No blocking, no judgement. Your choice, every time.</p></div>
+  if (!APP.catch) { const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); APP.catch = { app:appLabel, first:st.catches[k] === 1, phase:"pull", i:0 }; }
+  const C = APP.catch, anyway = `<button class="linkbtn catch-any" data-act="catch-skip" data-v="${esc(appLabel)}">Open ${esc(appLabel)} anyway</button>`;
+  if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='{"sec":${C.first ? 4.8 : 2.4}}'></div><div class="catch-foot">${anyway}</div></section>`;
+  const list = APP.catchList = catchIdeas(), c = list[C.i % Math.max(1, list.length)];
+  if (!st.onboard.done) return `<section class="catch still"><div class="place-window" data-place data-place-window></div><article class="hero-card"><h1 class="hc-title">There. That was the pull.</h1><p class="hc-d">Next time, I'll have something here that is better than the feed. It takes a few minutes to get to know you.</p>${btn("Make it mine", "catch-setup", "btn-primary")}<div class="hc-links center">${anyway}</div></article></section>`;
+  const night = ["night", "late"].includes(getContext().T);
+  return `<section class="catch still"><p class="catch-hi">${night ? "It's late." : "You're out."} What about this instead?</p><div class="place-window" data-place data-place-window></div>
+    ${c ? `<article class="hero-card" data-key="catch:${esc(c.id)}"><h1 class="hc-title">${esc(c.t)}</h1><p class="hc-d">${esc(c.d || "")}</p><div class="hc-btns one">${btn(`Yes, ${fmtMin(c.min)}`, "catch-choose", "btn-primary", `data-v="${esc(c.id)}"`)}</div><div class="hc-links center">${list.length > 1 && C.i < list.length - 1 ? `<button class="linkbtn" data-act="catch-other">Something else</button>` : ""}${anyway}</div></article>` : `<article class="hero-card"><h1 class="hc-title">Look up for a minute.</h1><p class="hc-d">What's outside the window?</p><div class="hc-links center">${anyway}</div></article>`}
   </section>`;
 }
+/* one good choice: short, easy, and closest to why this person opens a feed. Homework comes last. */
+function catchIdeas() {
+  const ctx = getContext(now(), { minutes:15, energy:1 }), T = ctx.T; APP.ctx = ctx;
+  const ease = (c) => (c.min <= 5 ? 14 : c.min <= 10 ? 8 : 0) + (["calm", "move", "social", "create", "outside", "rest"].includes(c.cat) ? 16 : 0) - (c.kind === "path" && ["learn", "focus"].includes(c.cat) ? 14 : 0) - (["practical", "focus"].includes(c.cat) ? 12 : 0) - (c.kind === "plan" ? 30 : 0);
+  if (T === "night") return ACTIVITIES.filter(a => ["g_breathe", "g_mind", "g_water"].includes(a.id)).map(a => ({ ...a, kind:"act", ic:CAT_IC[a.cat] }));
+  const seen = new Set();
+  return candidates(ctx).map(c => scoreCand(c, ctx)).filter(c => c && c.kind !== "event" && c.kind !== "sleep" && !c.link).map(c => ({ ...c, score:c.score + ease(c) })).sort((a, z) => z.score - a.score).filter(c => !seen.has(c.cat) && seen.add(c.cat)).slice(0, 3);
+}
+document.addEventListener("mod:done", (e) => { if (e.detail.id !== "feed" || !APP.catch || route().view !== "catch") return; APP.catch.phase = "still"; render(true); });
+ACTS["catch-other"] = () => { APP.catch.i++; refresh(); };
+ACTS["catch-setup"] = () => { APP.catch = null; go("welcome"); };
 ACTS["catch-choose"] = (el) => {
-  const c = (APP.catchList || []).find(x => x.id === el.dataset.v); APP.caught = false;
-  if (!APP.state.onboard.done || !c) { go(APP.state.onboard.done ? "now" : "welcome"); return; }
+  const c = (APP.catchList || []).find(x => x.id === el.dataset.v); APP.catch = null; if (!c) return go("now");
   history.replaceState(null, "", location.pathname + "#/now"); render(true); Player.start(c);
 };
 ACTS["catch-skip"] = (el) => {
-  APP.caught = false;
-  openSheet(`<h2>Okay, enjoy.</h2><p class="muted">Switch back to ${esc(el.dataset.v)} whenever you like. I'll have something better ready next time.</p>
-    <p class="note">${icon("info", 16)} Tip: set a time limit for the app, then this screen shows up when it runs out.</p>${btn("Close", "catch-close", "btn-ghost")}`, { label:"Open anyway" });
+  openSheet(`<h2>Okay, enjoy.</h2><p class="muted">Switch back to ${esc(el.dataset.v)} whenever you like. This was your choice, and that is the point.</p>${btn("Close", "catch-close", "btn-ghost")}`, { label:"Open anyway" });
 };
-ACTS["catch-close"] = () => { closeSheet(); history.replaceState(null, "", location.pathname + "#/now"); render(true); };
-ACTS["catch-demo"] = () => { closeSheet(); APP.caught = false; go("catch/Instagram"); };
+ACTS["catch-close"] = () => { APP.catch = null; closeSheet(); history.replaceState(null, "", location.pathname + "#/now"); render(true); };
+ACTS["catch-demo"] = () => { closeSheet(); APP.catch = null; go("catch/Instagram"); };
 ACTS["sheet-catcher"] = () => {
   const url = `${location.origin}${location.pathname}?from=instagram`;
   openSheet(`<h2>Catch me before I scroll</h2><p class="muted">When you open your most-used app, your phone opens this page first, with three better things for the next 15 minutes. No blocking: you can always continue.</p>

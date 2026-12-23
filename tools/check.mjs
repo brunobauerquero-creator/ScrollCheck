@@ -6,7 +6,7 @@ import { gzipSync } from "node:zlib";
 import { serve } from "./serve.mjs";
 import { launch, PHONE } from "./browser.mjs";
 
-const only = process.argv[2], results = [], t0 = Date.now();
+const EXTRA = ["future"], only = process.argv[2], results = [], t0 = Date.now();
 const BUDGET = { firstLoadKB:330, placeKB:175, moduleKB:20, firstScreenMs:2500, placeWorkMs:6, moduleWorkMs:5 };
 const PEOPLE = ["lena", "jonas", "sofia", "adam", "claire"];
 const { server, url } = await serve(0);
@@ -71,7 +71,7 @@ for (const who of PEOPLE) jobs.push(() => check("screens", `${who}: every screen
   }
   return `${n} screens`;
 }));
-const EXTRA = [], MOVING = [["breathe", "Two minutes"], ["moves", "Dance"], ["beat", "Guitar", ".bt-go"]];
+const MOVING = [["breathe", "Two minutes"], ["moves", "Dance"], ["beat", "Guitar", ".bt-go"]];
 
 /* ------------------------------------------------------------ whole situations, by tapping */
 const hold = async (page) => { const b = await page.locator(".hold-b").boundingBox(); await page.mouse.move(b.x + b.width / 2, b.y + b.height / 2); await page.mouse.down(); await page.waitForSelector(".pl-land, .pl-bye", { state:"attached" }); await page.mouse.up(); };
@@ -117,6 +117,15 @@ jobs.push(() => check("flows", "typed, saved and imported text never becomes mar
   const was = await page.evaluate(() => JSON.stringify(APP.state)); for (const body of ["{", '{"app":"ScrollWell","state":{"user":1,"paths":{}}}'.replace("ScrollWell", "Other"), '{"app":"ScrollWell","state":7}']) { await load(body); must(await page.evaluate(w => JSON.stringify(APP.state) === w, was), "a broken file changed the data"); }
   await page.evaluate(() => { localStorage.setItem("scrollwell.poster", "{}"); ACTS["delete-yes"](); }); const left = await page.evaluate(() => Object.keys(localStorage).filter(k => k.startsWith("scrollwell.") && !["scrollwell.mode", "scrollwell.app.v3"].includes(k))); must(!left.length, `left behind: ${left}`); await p.close();
 }));
+for (const who of PEOPLE) jobs.push(() => check("flows", `${who}: caught opening Instagram`, async () => {
+  const p = await open(flat, `?profile=${who}&time=16:20&from=instagram`), { page } = p; await page.waitForSelector(".catch.pull"); must(await page.locator("[data-act=catch-skip]").isVisible(), "the way to the app is hidden while the feed runs"); await page.waitForSelector(".catch.still .btn-primary", { timeout:9000 });
+  must((await page.locator(".catch.still .btn-primary").count()) === 1, "more than one choice"); must(!/caught|\d+ time/i.test(await page.innerText(".catch")), "it counts catches"); const t = await page.innerText(".hc-title"); if (await page.locator("[data-act=catch-other]").count()) { await page.click("[data-act=catch-other]"); must((await page.innerText(".hc-title")) !== t, "something else is the same"); }
+  await page.click("[data-act=catch-choose]"); await page.waitForSelector(".player:not([hidden]) [data-state=running]"); p.clean(); await p.close(); return t;
+}));
+jobs.push(() => check("flows", "back after three weeks: welcomed, everything still there and bigger", async () => { const p = await open(flat, "?profile=lena&time=10:20"), { page } = p; const n = await page.evaluate(() => { APP.state.seen = ymd(daysAgo(21)); APP.state.rest = null; localStorage.setItem(keyFor("lena"), JSON.stringify(APP.state)); window.onpagehide = null; return APP.state.place.length; }); await page.evaluate(() => { const o = Storage.prototype.setItem; Storage.prototype.setItem = function () {}; }); await page.goto(url + "?profile=lena&time=10:20"); const t = await page.innerText(".hero-card"); must(/Good to see you/.test(t) && /3 weeks/.test(t) && !/lost|streak|miss/i.test(t), t); must((await page.evaluate(() => APP.state.place.length)) === n, "something is gone"); await page.click("[data-act=back-on]"); await page.waitForSelector("[data-act=do], [data-act=other]"); p.clean(); await p.close(); }));
+jobs.push(() => check("flows", "a heavy check result shows help first and no story", async () => { const p = await open(flat, "?profile=lena&time=16:20"), { page } = p; await page.evaluate(() => { APP.state.check.result.scores.ls = 3; }); await nav(page, "#/check/profile"); must(await page.locator(".support").count(), "no support information"); must(!(await page.locator("[data-mod=story]").count()), "a story on a heavy result"); await nav(page, "#/you"); await page.locator("#md-r").focus(); for (let i = 0; i < 4; i++) await page.keyboard.press("ArrowLeft"); await page.waitForSelector(".calmnote"); p.clean(); await p.close(); }));
+jobs.push(() => check("flows", "the check story adds up", async () => { const p = await open(flat, "lab/#story/x"); const r = await p.page.evaluate(async () => { const { sums } = await import("../js/mods/story.js"); return [240, 60, 15].map(sums); }); must(r[0].days === 61 && r[0].hoursYear === 1460 && r[0].back === 15 && r[0].backHours === 365 && r[0].bits === 1460 && r[1].days === 15, JSON.stringify(r)); await p.close(); return "4 hours a day is 61 days a year"; }));
+jobs.push(() => check("flows", "a sleepless night: the lighthouse, then darkness", async () => { const p = await open(flat, "?profile=sofia&time=02:30"), { page } = p; await page.click("[data-act=cant-sleep]"); await page.click("[data-act=night-lamp]"); await page.waitForSelector(".mod-lamp, .pl-lamp [data-state=running]"); await page.keyboard.press("Escape"); await page.waitForFunction(() => $("#player").hidden); p.clean(); await p.close(); }));
 jobs.push(() => check("flows", "good night is calm and dark", async () => { const p = await open(flat, "?profile=sofia&time=02:30"), { page } = p; await page.click("[data-act=cant-sleep]"); must(/112/.test(await page.innerText("body")), "the support line is missing"); await page.reload(); await page.evaluate(() => { APP.demoTime = "02:30"; go("now"); }); await page.click("[data-act=good-night]"); await page.waitForSelector(".bye h2"); must(/Good night, Sofia/.test(await page.innerText(".bye")), "no good night"); p.clean(); await p.close(); }));
 
 /* ------------------------------------------------------------ every module alone */
@@ -134,7 +143,7 @@ for (const m of modList) jobs.push(() => check("modules", `${m.id}: starts, paus
     p.clean(); await p.close();
   }
 }));
-const ENDS = { breathe:["Two minutes", 150], timer:["Quick demo, 12 seconds", 20], moves:["Dance", 170], beat:["Ten seconds left", 20, ".bt-go"], bye:null };
+const ENDS = { breathe:["Two minutes", 150], timer:["Quick demo, 12 seconds", 20], moves:["Dance", 170], beat:["Ten seconds left", 20, ".bt-go"], feed:["First time today", 10], lamp:["Last breath", 20] };
 for (const [id, spec] of Object.entries(ENDS)) if (spec) jobs.push(() => check("modules", `${id}: ends by itself`, async () => {
   const p = await open(flat, `lab/#${id}/${encodeURIComponent(spec[0])}`, { clock:"2026-06-10T10:00:00" }), { page } = p; await page.clock.runFor(1000); await page.waitForSelector("#host[data-state=running]"); if (spec[2]) await page.click(spec[2]);
   for (let s = 0; s < spec[1] && await page.evaluate(() => document.querySelector("#host").dataset.state !== "finished"); s += 10) await page.clock.runFor(10000); must(await page.evaluate(() => document.querySelector("#host").dataset.state === "finished"), `still running after ${spec[1]} seconds`); p.clean(); await p.close();

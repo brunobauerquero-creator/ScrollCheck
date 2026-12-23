@@ -1,9 +1,9 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T13:31",
- "seconds": 38,
- "passed": 48,
- "failed": 0,
+ "when": "2026-12-23T13:39",
+ "seconds": 45,
+ "passed": 60,
+ "failed": 1,
  "budgets": {
   "firstLoadKB": 330,
   "placeKB": 175,
@@ -37,7 +37,7 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 202 KB, place 158 KB, compressed"
+   "note": "first screen 206 KB, place 156 KB, compressed"
   },
   {
    "group": "flows",
@@ -73,11 +73,6 @@
   },
   {
    "group": "flows",
-   "name": "good night is calm and dark",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
    "name": "keyboard only: do it and finish",
    "status": "pass"
   },
@@ -103,8 +98,65 @@
   },
   {
    "group": "flows",
+   "name": "back after three weeks: welcomed, everything still there and bigger",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "a heavy check result shows help first and no story",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "the check story adds up",
+   "status": "pass",
+   "note": "4 hours a day is 61 days a year"
+  },
+  {
+   "group": "flows",
+   "name": "lena: caught opening Instagram",
+   "status": "pass",
+   "note": "Make a weekend plan with a friend"
+  },
+  {
+   "group": "flows",
+   "name": "good night is calm and dark",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "jonas: caught opening Instagram",
+   "status": "pass",
+   "note": "Stretch for 10 minutes"
+  },
+  {
+   "group": "flows",
+   "name": "adam: caught opening Instagram",
+   "status": "pass",
+   "note": "Put 3 sessions of strength training in your calendar"
+  },
+  {
+   "group": "flows",
+   "name": "sofia: caught opening Instagram",
+   "status": "pass",
+   "note": "Write down what's on your mind"
+  },
+  {
+   "group": "flows",
+   "name": "claire: caught opening Instagram",
+   "status": "pass",
+   "note": "Write down what's on your mind"
+  },
+  {
+   "group": "flows",
    "name": "first visit: from the welcome to a first good thing",
    "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "a sleepless night: the lighthouse, then darkness",
+   "status": "fail",
+   "note": "page.waitForFunction: Timeout 8000ms exceeded."
   },
   {
    "group": "modules",
@@ -113,12 +165,12 @@
   },
   {
    "group": "modules",
-   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
@@ -143,7 +195,7 @@
   },
   {
    "group": "modules",
-   "name": "feed: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
    "status": "pass"
   },
   {
@@ -153,12 +205,17 @@
   },
   {
    "group": "modules",
-   "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
+   "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "feed: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "lamp: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -168,7 +225,7 @@
   },
   {
    "group": "modules",
-   "name": "moves: ends by itself",
+   "name": "story: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -178,7 +235,22 @@
   },
   {
    "group": "modules",
-   "name": "lamp: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "moves: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "mood: starts, pauses and cleans up in 4 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "lamp: ends by itself",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "feed: ends by itself",
    "status": "pass"
   },
   {
@@ -189,12 +261,12 @@
   },
   {
    "group": "modules",
-   "name": "story: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "breathe: ends by itself",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "breathe: ends by itself",
+   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -227,43 +299,43 @@
    "group": "screens",
    "name": "claire: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "45 screens"
-  },
-  {
-   "group": "screens",
-   "name": "jonas: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "45 screens"
+   "note": "48 screens"
   },
   {
    "group": "screens",
    "name": "lena: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "45 screens"
-  },
-  {
-   "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "45 screens"
+   "note": "48 screens"
   },
   {
    "group": "screens",
    "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
-   "note": "45 screens"
+   "note": "48 screens"
+  },
+  {
+   "group": "screens",
+   "name": "adam: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
+  },
+  {
+   "group": "screens",
+   "name": "jonas: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
   },
   {
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 2197 ms, place after 2263 ms, 0.62 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 905 ms, place after 2057 ms, 0.73 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.07, moves 0.08, beat 0.03 ms"
+   "note": "breathe 0.05, moves 0.08, beat 0.01 ms"
   }
  ]
 }

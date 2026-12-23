@@ -47,10 +47,12 @@ const Place = (() => {
     const a = api(), w = $("[data-place-window]"); if (!a) return;
     if (want === "now" && w) { const r = w.getBoundingClientRect(), y = r.top + window.scrollY; a.fit((y + r.height * .56) / innerHeight, r.height, (r.left + r.width / 2) / innerWidth, r.width); }
   }
+  let grew = false;
   function show(view) {
     const h = host(); want = view; if (!on) { on = true; h.hidden = false; Stage.resume(h); }
     if (!h.dataset.booted) { paper(); const go2 = () => boot(); "requestIdleCallback" in window ? requestIdleCallback(go2, { timeout:900 }) : setTimeout(go2, 250); }
     else sync(); const a = api(); if (a) { frame(); a.view(view); }
+    if (view === "now" && APP.away >= 10 && !grew) { grew = true; then(p => p?.regrow(APP.away)); }
   }
   function hide() { if (!on) return; on = false; host().hidden = true; Stage.pause(host()); }
   function sync() { const a = api(); if (a) a.update(opts()); else if (!ready) paper(); }

@@ -15,20 +15,20 @@ export default {
     const CORAL = [255, 111, 89], QUIET = [214, 202, 220], SKY = [102, 199, 244], SUN = [254, 198, 1], GREEN = [77, 160, 134], INK = [31, 42, 68], CREAM = [255, 255, 255], SAND = [249, 214, 180];
     /* the shape the days grow into: a small island with a tree, a house and a boat */
     function island(i, m) {
-      const u = (i + .5) / m, P = (px, py, c) => [W / 2 + px * Math.min(W, 460) / 400, H * .52 + py * Math.min(W, 460) / 400, c]; const a = i * 2.39996;
+      const u = (i + .5) / m, P = (px, py, c) => [W / 2 + px * Math.min(W, 460) / 400, H * .4 + py * Math.min(W, 460) / 400, c]; const a = i * 2.39996;
       if (u < .34) { const q = u / .34, r = Math.sqrt(q); return P(Math.cos(a) * r * 38 - 62, Math.sin(a) * r * 38 - 78, GREEN); } if (u < .4) return P(-62, -42 + (u - .34) / .06 * 56, [122, 75, 69]);
-      if (u < .52) { const q = (u - .4) / .12, row = Math.floor(q * 4), col = (q * 4 % 1) * 5; return P(26 + col * 11, -24 + row * 11, CREAM); } if (u < .6) { const q = (u - .52) / .08, row = Math.floor(q * 3); return P(48 + ((q * 3 % 1) - .5) * (22 + row * 22), -56 + row * 11, CORAL); }
+      if (u < .52) { const q = (u - .4) / .12, row = Math.floor(q * 4), col = (q * 4 % 1) * 5; return P(26 + col * 11, -24 + row * 11, CREAM); } if (u < .6) { const q = (u - .52) / .08, row = Math.floor(q * 5); return P(48 + ((q * 5 % 1) * 1.2 - .5) * (8 + row * 15), -68 + row * 8.4, CORAL); }
       if (u < .86) { const q = (u - .6) / .26, r = Math.sqrt(q); return P(Math.cos(a) * r * 142, 34 + Math.sin(a) * r * 15, SAND); } if (u < .95) { const q = (u - .86) / .09; return P(132 + (q * 6 % 1) * 34 * (1 - Math.floor(q * 6) / 7), 40 - Math.floor(q * 6) * 9, SUN); } return P(122 + (u - .95) / .05 * 52, 54, CORAL);
     }
     function aim(s) {
       const small = Math.min(W, 460), day = Math.max(1, Math.round(o.min / 60 * 2) / 2);
       dots.forEach((p, i) => {
-        if (s === 0) { const on = i < 24, a = (i % 24) / 24 * Math.PI * 2 - Math.PI / 2, R = small * .32; p.tx = W / 2 + Math.cos(a) * R; p.ty = H * .5 + Math.sin(a) * R; p.tr = on ? small * .031 : 0; p.tc = i < day ? CORAL : QUIET; return; }
-        const cols = 19, gap = Math.min(small * .86 / cols, H * .74 / 20), gx = W / 2 + (i % cols - (cols - 1) / 2) * gap, gy = H * .5 + (Math.floor(i / cols) - 9.500) * gap; p.tx = gx; p.ty = gy; p.tr = gap * .36; p.tc = i < S.days ? CORAL : QUIET;
+        if (s === 0) { const on = i < 24, a = (i % 24) / 24 * Math.PI * 2 - Math.PI / 2, R = Math.min(small * .3, H * .2); p.tx = W / 2 + Math.cos(a) * R; p.ty = H * .33 + Math.sin(a) * R; p.tr = on ? small * .031 : 0; p.tc = i < day ? CORAL : QUIET; return; }
+        const cols = 19, gap = Math.min(small * .86 / cols, H * .56 / 20), gx = W / 2 + (i % cols - (cols - 1) / 2) * gap, gy = H * .39 + (Math.floor(i / cols) - 9.500) * gap; p.tx = gx; p.ty = gy; p.tr = gap * .36; p.tc = i < S.days ? CORAL : QUIET;
         if (little) { if (s === 2 && i >= S.days) p.tc = [SKY, SUN, GREEN][i % 3]; return; }
         if (s === 2 && i < S.days) { p.pull = 1; } else p.pull = 0;
         if (s === 3) { if (i < S.back) { p.tc = SUN; p.tr = gap * .47; } else if (i < S.days) p.tc = [244, 178, 166]; }
-        if (s === 4) { const [ix, iy, c] = island(i, N); p.tx = ix; p.ty = iy; p.tc = c; p.tr = small * .0142; }
+        if (s === 4) { const [ix, iy, c] = island(i, N); p.tx = ix; p.ty = iy; p.tc = c; p.tr = small * .0118; }
       });
     }
     function draw(dt) {

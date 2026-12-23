@@ -7,6 +7,11 @@
   loadMode(store.get(KEY_MODE) || "own");
   const pid = q.get("profile");
   if (pid && PERSONAS.some(p => p.id === pid)) loadMode(pid);
+  // how long someone was away: only used to say hello and to let the trees catch up
+  const last = APP.state.seen, away = /^\d{1,3}$/.test(q.get("away") || "") ? +q.get("away") : last ? Math.round((new Date(ymd(now())) - new Date(last)) / 864e5) : 0;
+  APP.away = APP.state.onboard.done ? away : 0;
+  const mark = () => { APP.state.seen = ymd(new Date()); save(); };
+  addEventListener("pagehide", mark); document.addEventListener("visibilitychange", () => document.hidden && mark());
   const from = q.get("from");
   if (from) history.replaceState(null, "", location.pathname + "#/catch/" + encodeURIComponent(from.slice(0, 20)));
   else if (q.toString()) history.replaceState(null, "", location.pathname + location.hash);

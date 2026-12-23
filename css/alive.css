@@ -145,6 +145,21 @@ body.playing .app,body.playing .tabs{visibility:hidden}
 .tm.quiet .tm-during{opacity:.0}
 .pl-light:has(.tm.quiet) .pl-top{opacity:.35;transition:opacity 1200ms ease}
 
+/* players on a sheet in front of the place */
+@media (min-height:720px){
+  .pl-sheet{background:none;grid-template-rows:auto minmax(0,1fr) auto}
+  .pl-sheet .pl-top{height:21dvh;align-items:flex-start}
+  .pl-sheet .pl-title{display:none}
+  .pl-sheet .pl-top .iconbtn{background:rgba(255,255,255,.88);box-shadow:none}
+  .pl-sheet .pl-host{background:var(--blush);border-radius:32px 32px 0 0;padding-top:18px}
+  .pl-sheet .pl-bottom{background:var(--blush);max-width:none}
+  .pl-sheet .pl-bottom .btn{max-width:560px;margin-inline:auto;display:flex}
+}
+.pl-lamp{background:none;animation:none}
+.pl-lamp .pl-host{position:absolute;inset:0}
+.pl-lamp .pl-top{z-index:4}.pl-lamp .iconbtn{background:rgba(255,255,255,.14);color:#EDEBFA;box-shadow:none}
+.sheet.darksheet{background:#17213F;color:#EDEBFA}.darksheet .muted{color:#C6CCE6}.darksheet .sheet-x{background:#2C3A66;color:#fff}.darksheet .grab{background:#3C4A7A}.darksheet a{color:#9ED8F5}.darksheet .btn-sun{color:var(--ink)}
+
 /* the finish */
 .pl-finish{grid-template-rows:auto auto minmax(0,1fr)}
 .fin-t{text-align:center;padding:6px 24px 0;color:var(--on-sky)}
@@ -340,7 +355,125 @@ body.playing .app,body.playing .tabs{visibility:hidden}
   .placev-card{max-width:520px;width:100%;justify-self:center}
   .paths{grid-template-columns:1fr 1fr;align-items:start}
   .paths>:not(.pathcard){grid-column:1/-1}
+  .futurecard img{height:300px}
+  .story-host{margin-inline:0}
+  body[data-view="catch"] .app{max-width:520px}
+  .fw-card{margin-inline:max(24px,calc(50vw - 560px)) auto}
+  .lab .fw-card{margin-inline:auto}
   .view>section.placev{grid-template-columns:minmax(0,1fr)}
 }
 
 @media (prefers-reduced-motion:reduce){.player,.bye-t,.wr-gone,.cl-wave i,.wr-w.w2{animation:none!important}}
+
+/* ---------------------------------------------------------- the catcher */
+.fd{position:relative;overflow:hidden;height:100%}
+.fd-c{position:absolute;inset:0;width:100%;height:100%}
+.fd-w{position:absolute;top:calc(22px + env(safe-area-inset-top,0px));left:50%;transform:translateX(-50%);white-space:nowrap;font:600 21px/1 var(--f-display);color:#fff!important;background:var(--ink);border-radius:999px;padding:14px 22px}
+
+.catch{gap:0!important;padding:0!important;min-height:100dvh!important}
+body[data-view="catch"]{background:#58B4E4}body[data-view="catch"]::before{display:none}
+body[data-view="catch"] .app{padding-bottom:0}
+body[data-view="catch"] main{padding-top:0}
+.catch-feed{position:fixed!important;inset:0}
+.catch-foot{position:fixed;inset:auto 0 0;display:grid;justify-items:center;padding:0 20px calc(20px + env(safe-area-inset-bottom,0px));z-index:2}
+.catch-foot .catch-any{background:rgba(255,255,255,.94);border-radius:999px;padding:0 20px;min-height:46px;color:var(--ink)}
+.catch-any{min-height:44px}
+.catch.still{align-content:end!important;padding:calc(24px + env(safe-area-inset-top,0px)) 0 calc(22px + env(safe-area-inset-bottom,0px))!important;grid-template-rows:auto minmax(150px,1fr) auto}
+.catch-hi{font:600 25px/1.15 var(--f-display);color:var(--on-sky)}
+.catch.still .place-window{height:auto}
+.hc-btns.one{grid-template-columns:1fr}
+.hc-links.center{justify-content:center}
+.view.enter>section.catch>.place-window,.view.enter>section.catch.pull>*{animation:none}
+
+/* ---------------------------------------------------------- the check as a story */
+.story-host{margin-inline:-16px}
+.story-host .st-text section>div{margin-inline:16px}
+.feel{display:grid;gap:4px;margin-top:6px}
+.feel p{font:600 17px/1.2 var(--f-display)}
+.feel-l{height:14px;border-radius:99px;background:linear-gradient(90deg,var(--sky-soft),var(--sun-soft),var(--coral-soft));position:relative;margin:8px 10px 2px}
+.feel-l i{position:absolute;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:var(--ink);border:5px solid #fff;box-shadow:0 2px 0 rgba(31,42,68,.18)}
+.check>.card>h2{font-size:26px;letter-spacing:-.3px}
+
+/* ---------------------------------------------------------- paths */
+.futurecard{position:relative;border:0;padding:0;border-radius:var(--r-lg);overflow:hidden;text-align:left;box-shadow:var(--pop);display:block;width:100%;background:#8AA9E4}
+.futurecard img{display:block;width:100%;height:210px;object-fit:cover;object-position:50% 42%}
+.futurecard>span{position:absolute;inset:auto 0 0;padding:40px 20px 16px;color:#fff;background:linear-gradient(transparent,rgba(23,33,63,.78) 70%);display:grid;gap:2px}
+.futurecard b{font:600 25px/1.1 var(--f-display)}
+.futurecard span span{font-weight:600;font-size:15px}
+.pc-head>span:first-child{flex:1;min-width:0;display:grid}
+.eyebrow{letter-spacing:0;text-transform:none;font-size:14px;line-height:1.3}
+.trail{display:block;width:100%;height:auto;overflow:visible}
+.tr-ahead{fill:none;stroke:var(--blush-deep);stroke-width:9;stroke-linecap:round}
+.tr-done{fill:none;stroke:#F6CDB5;stroke-width:9;stroke-linecap:round}
+.tr-s{fill:#fff;stroke:#D9C9D6;stroke-width:3}.tr-s.d{fill:var(--sun);stroke:none}.tr-s.n{fill:var(--coral);stroke:#fff}
+.tr-ring{fill:var(--coral);opacity:.22}
+.pc-now{color:var(--ink-muted)}.pc-now b{color:var(--ink)}
+.today span{font-weight:700}
+
+/* ---------------------------------------------------------- the future, full screen */
+.futurev{margin-inline:-16px;gap:0!important}
+body[data-view="future"] .bar{display:none}body[data-view="future"] main{padding:0}body[data-view="future"] .app{max-width:none;padding-bottom:0}
+body[data-view="future"]::before{display:none}
+.fw-x{position:fixed;top:calc(12px + env(safe-area-inset-top,0px));left:16px;z-index:3}
+.view.enter>section.futurev>*,.view.enter>section.check>.story-host{animation:none!important}
+
+/* ---------------------------------------------------------- you */
+.you .me{padding:4px 0}
+.weekcard{border:0;text-align:left;border-radius:var(--r-md);background:linear-gradient(105deg,#7CC8F2,#BFE6F5);padding:18px;display:grid;gap:2px;box-shadow:var(--pop)}
+.weekcard b{font:600 21px/1.2 var(--f-display)}
+.weekcard span{font-size:15.5px}
+
+/* ---------------------------------------------------------- the check as a story, scenes */
+.st{position:relative}
+.st-pin{position:sticky;top:0;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh}
+.st-pin canvas{width:100%;height:100%;display:block}
+.st-text{position:relative}
+.st-text section{min-height:115vh;min-height:115dvh;padding:0 0 110px}
+.st-text section:first-child{min-height:85vh;min-height:85dvh}
+.st-text section>div{position:sticky;top:calc(100vh - 282px);top:calc(100dvh - 282px);min-height:166px}
+.st-text section>div{background:var(--surface);border-radius:var(--r-lg);padding:18px 20px;box-shadow:var(--pop);opacity:.0;transform:translateY(10px);transition:opacity 320ms ease,transform 320ms var(--ease-out)}
+.st-text section.on>div{opacity:1;transform:none}
+.st h2{font-size:28px;letter-spacing:-.5px}
+.st p{margin-top:6px;font-size:16.5px;color:var(--ink-muted)}
+.lab-phone .st-pin,.lab-phone .fw-pin{height:100%;margin-bottom:0;position:sticky}
+.lab-phone .st,.lab-phone .fw{height:100%;overflow:auto}
+.lab-phone .st-text,.lab-phone .fw-text{margin-top:-100%}
+
+/* ---------------------------------------------------------- walk into your future */
+.fw{position:relative}
+.fw-pin{position:sticky;top:0;height:100vh;height:100dvh;margin-bottom:-100vh;margin-bottom:-100dvh;background:linear-gradient(#79C4F2,#FFEADD 50%,#BCD9A0 50%)}
+.fw-text{position:relative;pointer-events:none}
+.fw-text section{min-height:150vh;min-height:150dvh;padding:0 16px 24px;display:grid;align-items:start}
+.fw-text section:first-child{min-height:110vh;min-height:110dvh}
+.fw-text section>.fw-card{position:sticky;top:calc(100vh - 214px);top:calc(100dvh - 214px)}
+.fw-text section:first-child>.fw-card{top:calc(100vh - 224px);top:calc(100dvh - 224px)}
+.fw-text section:last-child{min-height:100vh;min-height:100dvh;align-items:end}
+.fw-text section:last-child>.fw-card{position:static}
+.fw-card{pointer-events:auto;background:rgba(255,255,255,.95);border-radius:var(--r-lg);padding:20px;box-shadow:0 6px 0 rgba(31,42,68,.14);max-width:440px;width:100%;margin-inline:auto;display:grid;gap:6px}
+.fw-card h2{font-size:27px;letter-spacing:-.4px;overflow-wrap:anywhere}
+.fw-k{font-weight:800;color:var(--coral-ink)}
+.fw-card p{color:var(--ink-muted)}.fw-card .fw-k{color:var(--coral-ink)}
+.fw-hint{font-weight:800;font-size:15px;color:var(--sky-ink)!important}
+.fw-end .btn-row{margin-top:10px}
+
+/* ---------------------------------------------------------- raise the sun */
+.md{display:grid;gap:6px}
+.md-sky{position:relative;border-radius:24px;overflow:hidden;height:230px}
+.md-sky svg{position:absolute;inset:0;width:100%;height:100%}
+.md-sky text{font:800 14px var(--f-body);fill:#fff}
+.md-v{position:absolute;top:14px;right:18px;font:600 22px/1 var(--f-display);color:var(--ink)}
+.md-v.num{font-size:54px;letter-spacing:-1.5px}
+.md input[type=range]{position:absolute;inset:0;width:100%;height:100%;opacity:.001;cursor:grab;margin:0;touch-action:pan-y}
+.md-sky:has(input:focus-visible){outline:3px solid var(--sky-ink);outline-offset:3px}
+
+/* ---------------------------------------------------------- the lighthouse */
+.lp{position:relative;height:100%;max-width:none!important;color:#EDEBFA;--on:0}
+.lp-own{background:linear-gradient(#0E1530,#22305E 70%,#121B3C)}
+.lp-own svg{position:absolute;inset:0;width:100%;height:100%}
+.lp-beam{fill:#FFE9A8;opacity:calc(var(--on)*.34)}
+.lp-halo{opacity:calc(.12 + var(--on)*.88)}
+.lp-room{opacity:calc(.35 + var(--on)*.65)}
+.lp-dark{position:absolute;inset:0;background:#05070F;opacity:0}
+.lp-t{position:absolute;inset:9% 24px auto;text-align:center;transition:opacity 1200ms ease}
+.lp-t h2{font-size:32px}
+.lp-t p{margin-top:6px;font-size:17px;font-weight:600;min-height:52px;text-wrap:balance}

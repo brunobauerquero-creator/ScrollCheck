@@ -63,7 +63,7 @@ const Player = (() => {
   function close() {
     const r = root(); if (r.hidden) return; const h = r.querySelector("[data-pl-host]"); if (h) Stage.unmount(h);
     r.hidden = true; r.replaceChildren(); document.body.classList.remove("playing"); $(".app").inert = false; $("#tabs").inert = false; cur = null; Stage.awake(false);
-    Place.api?.clock(null); Place.api?.dim(0); Place.api?.mark(null); document.body.style.removeProperty("--dim");
+    Place.api?.breathe(null); Place.api?.clock(null); Place.api?.dim(0); Place.api?.mark(null); document.body.style.removeProperty("--dim");
   }
   const bar = (c, solid) => `<div class="pl-top"><button class="iconbtn" data-act="pl-stop" aria-label="Stop, nothing is logged">${icon("x")}</button><span class="pl-title">${solid ? esc(c.t) : ""}</span><button class="iconbtn" data-act="pl-sound" aria-pressed="${Stage.Sound.on}" aria-label="Sound">${icon(Stage.Sound.on ? "volume-2" : "volume-x")}</button></div>`;
   /* start doing something */
@@ -71,8 +71,8 @@ const Player = (() => {
     if (cur) close();
     const spec = was?.spec || playerFor(c), light = spec.mod === "timer", o = { ...spec.o };
     cur = { c, spec, at:was?.start || Date.now(), light };
-    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else Place.hide();
-    const host = screen(light ? "light" : spec.mod, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
+    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else if (spec.mod === "breathe") Place.hide(); else { Place.show("peek"); Place.then(a => a?.view("peek", 900)); }
+    const host = screen(light ? "light" : `${spec.mod}${spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
     await Stage.mount(host, spec.mod, o); if (!was?.start) host.querySelector("button, textarea")?.focus({ preventScroll:true });
   }
@@ -104,22 +104,29 @@ const Player = (() => {
   document.addEventListener("visibilitychange", () => { if (document.hidden) { back = true; return; } if (back && root().classList.contains("pl-bye")) home(); back = false; });
   function home() { close(); history.replaceState(null, "", location.pathname + location.search + "#/now"); render(true); }
   function stop() { APP.state.doing = null; save(); home(); }
+  const slept = () => { logDone({ id:"sleep", t:"Went to sleep instead of scrolling", cat:"rest", min:1, kind:"sleep" }); APP.state.rest = { until:Date.now() + 5 * 36e5, id:APP.state.place.at(-1).id, night:true }; save(); };
   function goodNight() {
-    logDone({ id:"sleep", t:"Went to sleep instead of scrolling", cat:"rest", min:1, kind:"sleep" }); APP.state.rest = { until:Date.now() + 5 * 36e5, id:APP.state.place.at(-1).id, night:true }; save();
+    slept();
     cur = { c:{ t:"Sleep" } }; Place.show("low"); Place.sync();
     const host = screen("bye", `<div class="pl-host" data-pl-host></div>`); Stage.mount(host, "bye", { line:`Good night${firstName() ? `, ${firstName()}` : ""}.`, sub:"Tomorrow is ready. You don't have to be.", out:"Phone out of reach, eyes closed.", quick:true, stay:"Not yet" });
+  }
+  /* a sleepless night: your own lighthouse breathes with you, and the screen goes dark on its own */
+  async function lamp() {
+    if (cur) close(); cur = { c:{ t:"Sleep" }, light:true }; Place.show("light"); Place.then(a => a?.view("light", 1600));
+    const host = screen("lamp", `<div class="pl-top"><button class="iconbtn" data-act="pl-stop" aria-label="Close">${icon("x")}</button><span></span></div><div class="pl-host" data-pl-host></div>`), a = await Stage.mount(host, "lamp", Place.api ? { sky:"place" } : {});
+    Place.then(p => p && a && p.breathe(() => a.phase()));
   }
   document.addEventListener("mod:clock", (e) => { if (!cur?.light || !e.detail.running) return; const real = skyNow().s, night = real > 1.1 && real < 1.9; Place.then(a => a?.clock(night ? 1.25 + e.detail.p * .5 : e.detail.p < .85 ? .955 + e.detail.p / .85 * .05 : 1.005 + (e.detail.p - .85) / .15 * .125)); });
   document.addEventListener("mod:begin", (e) => { if (!cur) return; cur.at = e.detail.start; APP.state.doing = slim(cur.c, cur.spec, e.detail.start, e.detail.min); save(); Place.api?.view("low", 1400); });
   document.addEventListener("mod:dim", (e) => { document.body.style.setProperty("--dim", e.detail.d.toFixed(3)); Place.api?.dim(e.detail.d); });
   document.addEventListener("mod:done", (e) => {
     if (!cur || !root().contains(e.target)) return; const { id, result } = e.detail;
-    if (id === "hold") return land(); if (id === "bye") return home();
+    if (id === "hold") return land(); if (id === "bye") return home(); if (id === "lamp") { slept(); return; }
     if (id === "timer") { if (result?.early) return finish(); root().insertAdjacentHTML("beforeend", `<div class="pl-bottom">${btn("I did it", "pl-done", "btn-primary")}</div>`); return; }
     finish(result || {});
   });
   document.addEventListener("mod:failed", (e) => { if (cur && root().contains(e.target)) { toast("That didn't load. You can still do it, and I'll keep the time."); const c = cur.c; cur = null; start(c, { spec:{ mod:"timer", o:{ title:c.t, min:Math.max(5, c.min) } } }); } });
-  return { start, finish, land, close, stop, home, goodNight, open, get cur() { return cur; } };
+  return { lamp, start, finish, land, close, stop, home, goodNight, open, get cur() { return cur; } };
 })();
 ACTS["pl-stop"] = () => Player.stop();
 ACTS["pl-done"] = () => Player.finish(Stage.api($("[data-pl-host]", $("#player")))?.result?.() || {});

@@ -1,37 +1,8 @@
 /* Your place: one small island in 3D, in the light and weather of your own city.
    It is built from the list of good things you did. Time makes them grow. */
 import * as T from "../../vendor/three.js";
+import { lerp, clamp, smooth, outBack, inOut, out, lightAt, sunDir, skyDome, clayMaterial } from "./place-light.js";
 import { BUILD, MOVERS, Clay, INK, CORAL, SUN, SKY, CREAM, DARKWOOD, ball, box, cone, cyl, cloth, hash, rng, seasonOf } from "./place-things.js";
-
-const lerp = (a, b, k) => a + (b - a) * k, clamp = (v, a = 0, b = 1) => Math.min(b, Math.max(a, v));
-const smooth = (a, b, v) => { const t = clamp((v - a) / (b - a)); return t * t * (3 - 2 * t); };
-const outBack = (t) => 1 + 2.2 * (t - 1) ** 3 + 1.2 * (t - 1) ** 2, inOut = (t) => t < .5 ? 4 * t ** 3 : 1 - (-2 * t + 2) ** 3 / 2, out = (t) => 1 - (1 - t) ** 4;
-
-/* the light through a whole day: 0 sunrise, 1 sunset, 2 the next sunrise */
-const LIGHT = [
-  [0,    "#8AA9E4","#FFC4A6","#FFB083",2.5, "#D9CFF2","#EDBBB0",1.7, "#6E9AD6","#F6CDBE", .15],
-  [.12,  "#79C4F2","#FFEADD","#FFE4BF",3.1, "#E6F0FB","#F0D9CB",1.9, "#58B4E4","#C3EAF0", 0],
-  [.5,   "#58BBF0","#DBF2FB","#FFF6E6",3.3, "#E8F4FC","#EFE0CF",2.0, "#4FB2E6","#B5EAF0", 0],
-  [.82,  "#69B8E8","#FFE7C9","#FFDDA0",3.2, "#E6EAF8","#F0D4BC",1.8, "#55A9DE","#C8E6E2", 0],
-  [.93,  "#7FA2DC","#FFC582","#FFB15C",3.1, "#F2DCE6","#F3C3A4",2.5, "#5C92D0","#F4CFAE", .1],
-  [1,    "#6C78C2","#FF9468","#FF8A52",2.5, "#DDBBDD","#DFA097",2.4, "#5674BC","#F2A98F", .35],
-  [1.06, "#3C4686","#E88C94","#C08BCB",1.2, "#A9A2E2","#9C7BA6",2.1, "#39508F","#A98AB4", .75],
-  [1.14, "#121A36","#2C3E75","#A9BEF6",1.15,"#8C9CE0","#56609A",1.9,"#1B2C5C","#42609C", 1],
-  [1.86, "#121A36","#2C3E75","#A9BEF6",1.15,"#8C9CE0","#56609A",1.9,"#1B2C5C","#42609C", 1],
-  [1.95, "#4A5BA0","#EBA6A2","#CDA6D4",1.3, "#C0B6E8","#B08BA6",2.0, "#4766A8","#C9A3B4", .7],
-  [2,    "#8AA9E4","#FFC4A6","#FFB083",2.5, "#D9CFF2","#EDBBB0",1.7, "#6E9AD6","#F6CDBE", .15],
-].map(([s, top, hor, sun, si, up, down, ai, deep, shallow, night]) => ({ s, top:new T.Color(top), hor:new T.Color(hor), sun:new T.Color(sun), si, up:new T.Color(up), down:new T.Color(down), ai, deep:new T.Color(deep), shallow:new T.Color(shallow), night }));
-function lightAt(s) {
-  s = ((s % 2) + 2) % 2; let i = 0; while (i < LIGHT.length - 2 && LIGHT[i + 1].s <= s) i++;
-  const a = LIGHT[i], b = LIGHT[i + 1], k = clamp((s - a.s) / (b.s - a.s)), mix = (n) => a[n].clone().lerp(b[n], k);
-  return { top:mix("top"), hor:mix("hor"), sun:mix("sun"), up:mix("up"), down:mix("down"), deep:mix("deep"), shallow:mix("shallow"), si:lerp(a.si, b.si, k), ai:lerp(a.ai, b.ai, k), night:lerp(a.night, b.night, k) };
-}
-const sunAz = (p) => p < .8 ? -95 - 200 * (p / .8) : p < .92 ? -295 - 60 * smooth(.8, .92, p) : -355 - 3 * (p - .92) / .1;
-function sunDir(s) {
-  const day = s <= 1.03 || s > 1.97, p = day ? (s > 1.5 ? s - 2 : s) : clamp((s - 1.03) / .94);
-  const el = Math.sin(Math.PI * clamp(p, -.03, 1.03)) * (day ? 58 : 46) * Math.PI / 180, az = (day ? sunAz(p) : -16 + 26 * p) * Math.PI / 180;
-  return { v:new T.Vector3(Math.sin(az) * Math.cos(el), Math.sin(el), -Math.cos(az) * Math.cos(el)), day };
-}
 
 /* the land */
 const reach = (n) => 8.3 + Math.min(7, Math.sqrt(n) * .5);
@@ -81,7 +52,7 @@ function layout(things) {
 export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 16);
 
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
-  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
+  now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, peek:{ y:.115, near:.6, tilt:14 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
 };
 
 export default {
@@ -99,33 +70,12 @@ export default {
     const scene = new T.Scene(), cam = new T.PerspectiveCamera(36, 1, 1, 400), root = new T.Group(); scene.add(root);
     const hemi = new T.HemisphereLight("#fff", "#fff", 1), sun = new T.DirectionalLight("#fff", 3), fill = new T.DirectionalLight("#fff", .5); fill.position.set(-8, 9, 20); scene.add(hemi, sun, sun.target, fill);
     sun.castShadow = true; sun.shadow.mapSize.set(1024, 1024); Object.assign(sun.shadow.camera, { left:-14, right:14, top:14, bottom:-14, near:1, far:80 }); sun.shadow.bias = -.0012; sun.shadow.normalBias = .035;
-    const wind = { value:0 };
-    const clay = new T.MeshLambertMaterial({ vertexColors:true });
-    clay.onBeforeCompile = (s) => {
-      s.uniforms.uWind = wind;
-      s.vertexShader = "attribute float sway; uniform float uWind;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sw = sin(uWind * 1.3 + position.x * .7 + position.z * .5) * .05 * sway; transformed.x += sw; transformed.z += sw * .5;");
-    };
+    const wind = { value:0 }, clay = clayMaterial(wind);
     const glow = new T.MeshBasicMaterial({ color:"#CBE8F6" }), junk = new Set();
     const mesh = (c, mat = clay, shadow = true) => { const m = new T.Mesh(c.build ? c.build() : c, mat); m.castShadow = shadow; m.receiveShadow = shadow; junk.add(m.geometry); return m; };
 
     /* sky and sea */
-    const skyU = { top:{ value:new T.Color() }, hor:{ value:new T.Color() }, sunC:{ value:new T.Color() }, dir:{ value:new T.Vector3() }, night:{ value:0 }, day:{ value:1 }, line:{ value:-.1 }, t:{ value:0 }, veil:{ value:0 } };
-    const dome = new T.Mesh(new T.SphereGeometry(180, 24, 16), new T.ShaderMaterial({ side:T.BackSide, depthWrite:false, uniforms:skyU,
-      vertexShader:"varying vec3 d; void main(){ d = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.); }",
-      fragmentShader:`varying vec3 d; uniform vec3 top, hor, sunC, dir; uniform float night, day, line, t, veil;
-        float h(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
-        void main(){ vec3 n = normalize(d); float y = clamp((n.y - line) / .5, 0., 1.);
-          vec3 c = mix(hor, top, pow(y, .62));
-          float a = max(dot(n, normalize(dir)), 0.);
-          c += sunC * (pow(a, 14.) * .22 + pow(a, 90.) * .3) * day * (1. - veil);
-          float disc = smoothstep(.99885, .99915, a); c = mix(c, mix(vec3(.93, .95, 1.), min(sunC * 1.25 + .12, vec3(1.)), day), disc * (1. - veil * .85));
-          c += vec3(.55, .62, .95) * pow(a, 60.) * .28 * (1. - day) * night;
-          vec2 g = vec2(atan(n.x, -n.z) * 46., n.y * 60.), id = floor(g), f = fract(g) - .5; float r = h(id);
-          float star = step(.86, r) * smoothstep(.13 * r, .0, length(f - (vec2(h(id + 3.), h(id + 7.)) - .5) * .6)) * (.65 + .35 * sin(t * (1. + r) + r * 40.));
-          c += star * night * night * smoothstep(line + .02, line + .14, n.y) * (1. - veil);
-          gl_FragColor = vec4(c, 1.);
-#include <colorspace_fragment>
-        }` }));
+    const { uniforms:skyU, dome } = skyDome();
     dome.renderOrder = -10; scene.add(dome);
     const seaU = { deep:{ value:new T.Color() }, shallow:{ value:new T.Color() }, hor:skyU.hor, sunC:skyU.sunC, dir:{ value:new T.Vector3(0, 1, 0) }, night:skyU.night, t:skyU.t, R:{ value:9 }, shine:{ value:1 } };
     const sea = new T.Mesh(new T.CircleGeometry(74, 72).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms:seaU,
@@ -344,13 +294,15 @@ export default {
       clock(s) { st.clock = s; applySky(); if (env.reduced) kick(); },
       dim(v) { st.dim = clamp(v); applySky(); if (env.reduced) kick(); },
       /* the lighthouse breathes: strength 0 to 1, and where the beam points */
-      breathe(fn) { st.beam = fn ? (dt, t) => { const b = fn(t); beamMat.opacity = b.on * .62; beam.rotation.y = b.turn; } : null; },
+      breathe(fn) { st.beam = fn ? (dt, t) => { const b = fn(t); beamMat.opacity = b.on * .42; beam.rotation.y = b.turn; } : null; },
       plant(it, done, onLand) {
         if (!st.things.some(x => x.id === it.id)) st.things = [...st.things, it];
         fresh = { id:it.id }; rebuild();
         if (env.reduced) { aim("plant", 0, it.id); kick(); onLand?.(); done?.(); return; }
         fresh.grp.position.y = fresh.y + 7; aim("plant", 1250, it.id); fresh.anim = { t:-.75, from:fresh.y + 7, done, onLand };
       },
+      /* time that passed while someone was away, played back once */
+      regrow(days) { if (env.reduced || !days) return; const all = st.things, N = 6; let i = 0; const at = (k) => { st.things = all.map(t => ({ ...t, days:Math.max(0, t.days - days * (1 - k)) })); fresh = null; rebuild(); }; at(0); const go = () => { i++; if (i >= N) { st.things = all; rebuild(); return; } at(i / N); env.after(260, go); }; env.after(1100, go); },
       settle() { const id = fresh?.id; fresh = null; rebuild(); mark(id); kick(); },
       mark:(id) => { mark(id); kick(); },
       only(ids) { const all = st.all || (st.all = st.things); st.things = ids ? all.filter(x => ids.includes(x.id)) : all; if (!ids) st.all = null; fresh = null; rebuild(); },

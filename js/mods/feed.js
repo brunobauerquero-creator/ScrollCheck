@@ -29,7 +29,7 @@ export default {
       const q = Math.min(1, t / len), d = Math.max(0, Math.min(1, (q - .3) / .6)), w = Math.min(W - 56, 380), h = H * .62, step = h + GAP, p = pos(q), first = Math.floor(p / step) - 1, sm = env.reduced ? 1 : Math.min(6, 1 + Math.floor(v / 700));
       x.setTransform(k, 0, 0, k, 0, 0); const bg = x.createLinearGradient(0, 0, 0, H), mix = (a, b) => a.map((n, i) => Math.round(n + (b[i] - n) * d)); bg.addColorStop(0, `rgb(${mix([38, 26, 62], [226, 240, 250])})`); bg.addColorStop(1, `rgb(${mix([94, 32, 78], [247, 240, 245])})`); x.fillStyle = bg; x.fillRect(0, 0, W, H);
       for (let s = sm - 1; s >= 0; s--) for (let i = first; i < first + 4; i++) { const y = (H - h) / 2 + i * step - p + step * .0 + s * v * .011; if (y > H || y + h < 0) continue; post(i, y, w, h, d, sm === 1 ? 1 : s ? .16 : .72); }
-      const m = say.filter(a => q >= a[0]).pop()[1]; if (word.textContent !== m) { word.textContent = m; if (!env.reduced) word.animate([{ opacity:0, transform:"translateY(6px)" }, { opacity:1, transform:"none" }], { duration:260, easing:"ease-out" }); } word.style.color = d > .45 ? "#1F2A44" : "#fff";
+      const m = say.filter(a => q >= a[0]).pop()[1]; if (word.textContent !== m) { word.textContent = m; if (!env.reduced) word.animate([{ opacity:0 }, { opacity:1 }], { duration:260, easing:"ease-out" }); }
     }
     function stop() { if (over) return; over = true; t = len; draw(0); env.buzz(16); env.after(env.reduced ? 700 : 420, () => env.done({})); }
     env.on(host, "click", stop);
