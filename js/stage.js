@@ -31,6 +31,7 @@ const Stage = (() => {
       emit(type, detail) { host.dispatchEvent(new CustomEvent("mod:" + type, { bubbles:true, detail:{ id:inst.id, ...detail } })); },
       onResize(fn) { const ro = new ResizeObserver(() => fn(env.size())); ro.observe(host); inst.clean.add(() => ro.disconnect()); },
       onClean(fn) { inst.clean.add(fn); },
+      onSlow(fn) { inst.onSlow = fn; },
       sound:Sound, buzz, say, el, esc,
     };
     return env;
@@ -46,7 +47,10 @@ const Stage = (() => {
       i.raf = 0; if (!running(i)) return;
       for (const l of [...i.loops]) {
         const gap = now - l.last; if (gap < l.gap) continue;
-        const dt = l.last ? Math.min(gap / 1000, .1) : 0; l.last = now; l.t += dt;
+        const dt = l.last ? Math.min(gap, Math.max(100, (l.gap + 2) * 1.6)) / 1000 : 0; // never jumps after a stall, but slow loops keep true time
+         l.last = now; l.t += dt;
+        // a device that can't keep up: two seconds at less than about 60 % of the wanted pace, then the module may draw more simply
+        if (dt && i.onSlow && l.gap < 40) { i.pace = (i.pace ?? 1) * .97 + Math.min(1, (l.gap + 2) / gap) * .03; if (i.pace < .6 && l.t > 2) { const f = i.onSlow; i.onSlow = null; i.pace = 1; i.slowed = (i.slowed || 0) + 1; f(() => { i.onSlow = f; }); } }
         const a = performance.now(); l.fn(dt, l.t); i.cost = i.cost * .95 + (performance.now() - a) * .05; i.frames++;
       }
       if (i.loops.size) i.raf = requestAnimationFrame(step);
@@ -99,7 +103,7 @@ const Stage = (() => {
     });
   }
   const stats = () => ({ live:LIVE.size, loops:[...LIVE.values()].reduce((a, i) => a + i.loops.size, 0), timers:[...LIVE.values()].reduce((a, i) => a + i.timers.size, 0),
-    running:[...LIVE.values()].filter(i => i.raf).length, cost:Object.fromEntries([...LIVE.values()].map(i => [i.id, +i.cost.toFixed(2)])), frames:Object.fromEntries([...LIVE.values()].map(i => [i.id, i.frames])) });
+    running:[...LIVE.values()].filter(i => i.raf).length, pace:Object.fromEntries([...LIVE.values()].map(i => [i.id, +(i.pace ?? 1).toFixed(2)])), slowed:Object.fromEntries([...LIVE.values()].filter(i => i.slowed).map(i => [i.id, i.slowed])), cost:Object.fromEntries([...LIVE.values()].map(i => [i.id, +i.cost.toFixed(2)])), frames:Object.fromEntries([...LIVE.values()].map(i => [i.id, i.frames])) });
 
   /* ---------------------------------------------------------- small shared services */
   /* everything that comes from a person, a file or saved data goes through this before it becomes HTML */

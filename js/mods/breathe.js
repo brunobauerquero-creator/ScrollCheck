@@ -1,16 +1,27 @@
+import { can3D } from "./place-light.js";
 /* Breathing as a tide: the sea comes up the beach while you breathe in and goes back while you breathe out. It ends by itself. */
+const LAB = (s) => ({ things:["calm", "calm", "calm", "social", "outside", "learn"].map((cat, i) => ({ id:"b" + i, cat, t:"", days:50 - i * 6 })), sky:{ s, month:5, cloud:.5 } });
 export default {
   id:"breathe", title:"Breathing with the tide", about:"In for four, out for six. The water leads, a row of shells counts the breaths that are left.",
-  states:{ "Two minutes":{ min:2 }, "Five breaths":{ breaths:5 }, "Evening":{ breaths:8, night:true } },
+  states:{ "Two minutes":{ min:2, place:LAB(.32) }, "Five breaths":{ breaths:5, place:LAB(.86) }, "Night":{ breaths:8, night:true, place:LAB(1.5) }, "Drawn, without 3D":{ min:2 } },
   create(env, o) {
     const { host, el } = env, IN = 4, OUT = 6, n = o.breaths || Math.max(3, Math.round((o.min || 2) * 6)), cv = el("canvas", "br-c"), ui = el("div", "br-ui", `<p class="br-w" aria-hidden="true">Get comfortable</p><p class="br-s">Shoulders down. Follow the water.</p>`);
-    host.classList.add("br"); if (o.night) host.classList.add("br-night"); cv.setAttribute("aria-hidden", "true"); host.append(cv, ui);
+    host.classList.add("br"); if (o.night) host.classList.add("br-night"); cv.setAttribute("aria-hidden", "true"); const deep = !!o.place && can3D(), pin = el("div", "br-world"); host.append(...(deep ? [pin] : [cv]), ui);
     const x = cv.getContext("2d"), word = ui.querySelector(".br-w"), sub = ui.querySelector(".br-s"); let W = 1, H = 1, k = 1, t = -3.2, last = "", over = false;
     const C = o.night ? { sky:["#141C38", "#3C4686"], sand:"#5B5A86", wet:"#4A4B78", sea:["#2C3E75", "#223163", "#182450"], foam:"rgba(220,228,255,.75)", sun:"#E8ECFF" } : { sky:["#8FD3F6", "#FFEFE4"], sand:"#FCE5CB", wet:"#EBCDB0", sea:["#8ADCEB", "#66C7F4", "#3FA9E0"], foam:"rgba(255,255,255,.95)", sun:"#FEC601" };
+    /* in 3D it is the beach of the person's own island: the sea really rises, the sand stays dark behind it, and each wave takes a shell */
+    const LOW = -.44, HIGH = .25; let sea = null, row3 = [];
+    if (deep) { env.onClean(() => Stage.unmount(pin)); Stage.mount(pin, "world", { ...o.place, view:"now", scene:"shore" }).then(a => { if (!a) return; sea = a; row3 = a.shells(Math.min(n, 12)); draw(); }); }
+    function tide() {
+      if (!sea) return; const { lvl } = phase(), c = t < 0 ? 0 : t % (IN + OUT), y = LOW + (HIGH - LOW) * lvl, out = c >= IN; sea.tide(y, (out ? HIGH : y) + .035, t < 0 ? 0 : out ? 1 - (c - IN) / OUT * .55 : 1);
+      // breath by breath the shells go: with more breaths than shells, evenly over the time
+      const done = t < 0 ? 0 : (t - IN * .92) / (IN + OUT), gone = done < 0 ? 0 : Math.ceil(Math.floor(done + 1) / n * row3.length); row3.forEach((m, i) => { m.visible = i >= gone; });
+    }
     const resize = ({ w, h }) => { k = Math.min(devicePixelRatio || 1, 2); W = w; H = h; cv.width = w * k; cv.height = h * k; draw(); };
     const ease = (v) => .5 - Math.cos(Math.PI * v) / 2;
     const phase = () => { const c = t < 0 ? 0 : t % (IN + OUT); return t < 0 ? { lvl:0, w:"" } : c < IN ? { lvl:ease(c / IN), w:"Breathe in", left:Math.ceil(IN - c) } : { lvl:1 - ease((c - IN) / OUT), w:"Breathe out", left:Math.ceil(IN + OUT - c) }; };
     function draw() {
+      if (deep) return tide();
       const { lvl } = phase(), T = env.reduced ? 0 : t; x.setTransform(k, 0, 0, k, 0, 0);
       const g = x.createLinearGradient(0, 0, 0, H * .5); g.addColorStop(0, C.sky[0]); g.addColorStop(1, C.sky[1]); x.fillStyle = g; x.fillRect(0, 0, W, H);
       x.fillStyle = C.sun; x.beginPath(); x.arc(W * .72, H * (.2 - lvl * .02), Math.min(W, 460) * (.085 + lvl * .012), 0, 7); x.fill();
@@ -40,6 +51,6 @@ export default {
       draw();
     }
     env.onResize(resize);
-    return { start() { resize(env.size()); env.loop(step, env.reduced ? 4 : 40); } };
+    return { pause:() => deep && Stage.pause(pin), resume:() => deep && Stage.resume(pin), start() { resize(env.size()); env.loop(step, env.reduced ? 4 : 40); } };
   },
 };

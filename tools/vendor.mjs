@@ -2,7 +2,7 @@
    Only the parts of three.js the app uses end up in vendor/three.js. */
 import { build } from "esbuild";
 import { copyFileSync, readFileSync, writeFileSync } from "node:fs";
-const NAMES = ["AdditiveBlending","AmbientLight","BackSide","BoxGeometry","BufferAttribute","BufferGeometry","CanvasTexture","CircleGeometry","Color","ConeGeometry","CylinderGeometry","DirectionalLight",
+const NAMES = ["AdditiveBlending","AmbientLight","BackSide","BoxGeometry","BufferAttribute","BufferGeometry","CanvasTexture","CapsuleGeometry","CircleGeometry","Color","ConeGeometry","CylinderGeometry","DirectionalLight",
   "DoubleSide","Euler","Float32BufferAttribute","Fog","Group","HemisphereLight","IcosahedronGeometry","LatheGeometry","LineSegments","LineBasicMaterial","Matrix4","Mesh","MeshBasicMaterial","MeshLambertMaterial",
   "PCFSoftShadowMap","PCFShadowMap","PerspectiveCamera","PlaneGeometry","Points","PointsMaterial","Quaternion","Scene","ShaderMaterial","SphereGeometry","Sprite","SpriteMaterial","SRGBColorSpace","TorusGeometry","Vector2","Vector3","WebGLRenderer"];
 const version = JSON.parse(readFileSync("node_modules/three/package.json", "utf8")).version;

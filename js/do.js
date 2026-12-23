@@ -69,10 +69,10 @@ const Player = (() => {
   /* start doing something */
   async function start(c, was) {
     if (cur) close();
-    const spec = was?.spec || playerFor(c), light = spec.mod === "timer", o = { ...spec.o };
+    const spec = was?.spec || playerFor(c), light = spec.mod === "timer", beach = ["moves", "breathe"].includes(spec.mod) && !!Place.api, o = { ...spec.o };
     cur = { c, spec, at:was?.start || Date.now(), light };
-    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else if (spec.mod === "breathe") Place.hide(); else { Place.show("peek"); Place.then(a => a?.view("peek", 900)); }
-    const host = screen(light ? "light" : `${spec.mod}${spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light || ["call", "write", "sketch"].includes(spec.mod) ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
+    if (light) { o.sky = "place"; o.offset = now() - Date.now(); if (was?.start) o.start = was.start; if (was?.min) o.min = was.min; Place.show(was?.start ? "low" : "high"); } else if (beach) { Place.hide(); o.place = { things:placeThings().map(({ art, ...t }) => t), sky:skyNow() }; } else if (spec.mod === "breathe") Place.hide(); else { Place.show("peek"); Place.then(a => a?.view("peek", 900)); }
+    const host = screen(light ? "light" : `${spec.mod}${beach ? " pl-beach" : spec.mod === "breathe" ? "" : " pl-sheet"}`, `${bar(c, !light)}<div class="pl-host mod-${spec.mod}" data-pl-host></div>${light || ["call", "write", "sketch"].includes(spec.mod) ? "" : `<div class="pl-bottom"><button class="btn btn-quiet" data-act="pl-done">I'm done</button></div>`}`);
     if (!light) { APP.state.doing = slim(c, spec, Date.now()); save(); Stage.awake(true); }
     await Stage.mount(host, spec.mod, o); host.tabIndex = -1; host.focus({ preventScroll:true });
   }

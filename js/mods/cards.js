@@ -5,7 +5,7 @@ export default {
   states:{ "Spanish, food":{ lang:"Spanish", deck:"food" }, "English, meeting people":{ lang:"English", deck:"meet" }, "Japanese, first words":{ lang:"Japanese", deck:"first" }, "From memory":{ lang:"Portuguese", deck:"first", recall:true } },
   create(env, o) {
     const { host } = env, L = WORDS[o.lang] || WORDS.Spanish, deck = L[o.deck] ? o.deck : "first", back = L.explain ? EXPLAIN[deck] : MEANING[deck]; host.classList.add("cd");
-    const cards = L[deck].map((w, i) => { const [t, r] = w.split("|"); return { t, r, m:back[i] }; });
+    const cards = L[deck].map((w, i) => { const [t, r, m] = w.split("|"); return { t, r, m:m || back[i] }; });
     let phase = o.recall ? 1 : 0, queue = cards.slice(), again = [], i = 0, open = false, busy = false;
     const voice = () => ("speechSynthesis" in window ? speechSynthesis.getVoices() : []).find(v => v.lang.replace("_", "-").slice(0, 2) === L.code.slice(0, 2));
     const speak = () => { const v = voice(); if (!v) return; speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(cards[0] && queue[i].t.replace("...", "")); u.voice = v; u.lang = v.lang; u.rate = .85; speechSynthesis.speak(u); };

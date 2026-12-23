@@ -1,3 +1,5 @@
+import { can3D } from "./place-light.js";
+import { makeFigure } from "./figure.js";
 /* Someone to move with: a little figure shows each move at the right pace and tells you when to change. It ends by itself. */
 const ST = { t:0, h:0, ua:[5, -5], la:[7, -3], ul:[2, -2], ll:[0, 0] };
 const F = { t:0, h:0, ua:[14, -14], la:[8, -8], ul:[8, -8], ll:[4, -4], front:true };           // front view, arms by the side
@@ -30,20 +32,22 @@ const SETS = {
     { n:"The twist", c:"Knees low, elbows wide.", s:34, per:.8, a:{ ...F, t:-6, ua:[62, -40], la:[150, -20], ul:[36, -18], ll:[-26, -20] }, b:{ ...F, t:6, ua:[40, -62], la:[20, -150], ul:[18, -36], ll:[20, 26] } },
     { n:"Whatever you like", c:"Last part. All yours.", s:40, per:1, hop:14, a:{ ...F, ua:[120, -60], la:[170, -20], ul:[20, -20], ll:[-20, 20] }, b:{ ...UP, ua:[60, -120], la:[20, -170], ul:[6, -6], ll:[2, -2] } } ] },
 };
+const LAB = { things:["social", "outside", "outside", "practical", "learn", "move", "social", "create", "outside", "culture", "calm"].map((cat, i) => ({ id:"m" + i, cat, t:"", days:60 - i * 5 })), sky:{ s:.3, month:5, cloud:.4 } };
 const mix = (a, b, k) => typeof a === "number" ? a + ((b ?? a) - a) * k : a.map((v, i) => v + ((b?.[i] ?? v) - v) * k);
 const rad = Math.PI / 180;
 export default {
   id:"moves", title:"Someone to move with", about:"A figure that does each move with you, at the right pace, and says when to change. Stretching, a short workout, slow yoga or one song to dance to.",
-  states:{ "Stretch":{ set:"stretch" }, "Workout":{ set:"strong" }, "Yoga":{ set:"flow" }, "Dance":{ set:"dance" }, "Last move":{ set:"stretch", from:6 } },
+  states:{ "Stretch":{ set:"stretch", place:LAB }, "Workout":{ set:"strong", place:LAB }, "Yoga":{ set:"flow", place:LAB }, "Dance":{ set:"dance", place:LAB }, "Last move":{ set:"stretch", from:6, place:LAB }, "Drawn, without 3D":{ set:"stretch" } },
   create(env, o) {
     const S = SETS[o.set] || SETS.stretch, { host, el } = env, list = [], once = S.moves.reduce((a, m) => a + m.s * (m.flip ? 2 : 1), 0); host.classList.add("mv");
     // it lasts as long as it says: as many rounds as fit into the minutes that were promised
     const rounds = S.rest ? S.rounds : o.min ? Math.max(1, Math.round(o.min * 60 / once)) : S.rounds || 1;
     for (let r = 0; r < rounds; r++) S.moves.forEach(m => { list.push({ ...m, round:r }); if (m.flip) list.push({ ...m, n:"Other side", side:-1, round:r }); if (S.rest && !(r === rounds - 1 && m === S.moves.at(-1))) list.push({ n:"Rest", c:"Shake it out. Next in a moment.", s:S.rest, per:4, a:F, b:{ ...F, ua:[18, -18], bend:2 }, rest:true, round:r }); });
     const many = list.length > 24, per = list.length / rounds;
-    host.innerHTML = `<div class="mv-stage"><svg viewBox="-130 -205 260 235" role="img" aria-label="A figure showing the move"><ellipse class="mv-floor" cx="0" cy="8" rx="118" ry="13"/><g class="mv-fig"></g></svg></div>
-      <div class="mv-t"><h2 aria-live="polite"></h2><p></p><small class="mv-left"></small></div><div class="mv-bar" aria-hidden="true">${many ? Array.from({ length:rounds }, () => `<i style="flex:1"><b></b></i>`).join("") : list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
-      <div class="mv-btns"><button class="btn btn-ghost mv-skip">Skip this one</button><button class="btn btn-ghost mv-hold" aria-pressed="false">Pause</button></div>`;
+    const deep = !!o.place && can3D(); if (deep) host.classList.add("mv-3d");
+    host.innerHTML = `<div class="mv-stage">${deep ? '<div class="mv-world"></div>' : ""}<svg viewBox="-130 -205 260 235" role="img" aria-label="A figure showing the move"><ellipse class="mv-floor" cx="0" cy="8" rx="118" ry="13"/><g class="mv-fig"></g></svg></div>
+      <div class="mv-panel"><div class="mv-t"><h2 aria-live="polite"></h2><p></p><small class="mv-left"></small></div><div class="mv-bar" aria-hidden="true">${many ? Array.from({ length:rounds }, () => `<i style="flex:1"><b></b></i>`).join("") : list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
+      <div class="mv-btns"><button class="btn btn-ghost mv-skip">Skip this one</button><button class="btn btn-ghost mv-hold" aria-pressed="false">Pause</button></div></div>`;
     const fig = host.querySelector(".mv-fig"), h2 = host.querySelector("h2"), p = host.querySelector(".mv-t p"), bars = [...host.querySelectorAll(".mv-bar b")];
     let i = Math.min(o.from || 0, list.length - 1), t = -2.2, clock = 0, held = false, over = false, prev = null, blend = 1;
     function pose(m, tt) { const q = m.once ? Math.min(1, tt / (m.per * .62)) : .5 - Math.cos(tt / m.per * Math.PI * 2) / 2, k = env.reduced ? 1 : q * q * (3 - 2 * q), out = {}; for (const n of ["t", "h", "ua", "la", "ul", "ll"]) out[n] = mix(m.a[n], m.b[n], k); out.bend = mix(m.a.bend || 0, m.b.bend || 0, k); out.x = m.sway ? (k - .5) * 2 * m.sway : 0; out.y = m.hop ? Math.abs(Math.sin(tt / m.per * Math.PI * 2)) * m.hop : 0; out.front = !!m.a.front; return out; }
@@ -64,6 +68,10 @@ export default {
         <g fill="#1F2A44" stroke="none"><circle cx="${head[0].toFixed(1)}" cy="${head[1].toFixed(1)}" r="18" fill="#66C7F4"/>${eye}</g></g>`;
     }
     const mixP = (a, b, k) => { if (!a || a.front !== b.front) return b; const o2 = { ...b }; for (const n of ["t", "h", "ua", "la", "ul", "ll", "bend", "x", "y"]) o2[n] = mix(a[n], b[n], k); return o2; };
+    /* in 3D the figure stands on the person's own beach; without it, the drawing does the same moves */
+    let man = null, world = null; const pin = host.querySelector(".mv-world"), flatDraw = draw;
+    if (deep) { env.onClean(() => { Stage.unmount(pin); man?.dispose(); }); Stage.mount(pin, "world", { ...o.place, view:"now", scene:"figure", at:.37 }).then(a => { if (!a) { host.classList.remove("mv-3d"); return; } world = a; man = makeFigure({ mat:o.set !== "dance" }); a.stand(man.root); show(list[i], lastP || pose(list[i], 0)); }); }
+    function show(m, P) { if (!deep || (!man && !host.classList.contains("mv-3d"))) return flatDraw(m, P); if (!man) return; man.pose(P, m.side || 1); const base = Math.PI / 2 - 1.2, want = base + man.root.userData.turn; man.root.rotation.y += (want - man.root.rotation.y) * (env.reduced ? 1 : .12); world.shadow(); if (env.reduced) world.kick(); }
     let lastP = null;
     const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = `${Math.max(1, Math.ceil(list[i].s - clock))} seconds${q > 90 ? `, ${Math.round(q / 60)} minutes in all` : ""}`; if (left.textContent !== n) left.textContent = n; };
     const label = () => { const m = list[i]; h2.textContent = m.n; p.textContent = m.c; host.querySelector(".mv-skip").textContent = m.rest ? "Skip the rest" : "Skip this one"; };
@@ -73,13 +81,13 @@ export default {
       label(); env.buzz(20); env.sound.tone(660, { len:.4, vol:.08 }); env.emit("step", { move:list[i].n });
     }
     function step(dt) {
-      if (over) { const P = mixP(prev, pose({ a:F, b:UP, per:4, once:true }, clock += dt), Math.min(1, blend += dt * 2)); draw({}, P); return; }
+      if (over) { const P = mixP(prev, pose({ a:F, b:UP, per:4, once:true }, clock += dt), Math.min(1, blend += dt * 2)); show({}, P); return; }
       if (held) return; t += dt; if (t > 0) clock += dt; const m = list[i]; if (blend < 1) blend = Math.min(1, blend + dt / .7);
-      const P = pose(m, clock); lastP = blend < 1 ? mixP(prev, P, blend * blend * (3 - 2 * blend)) : P; draw(m, lastP);
+      const P = pose(m, clock); lastP = blend < 1 ? mixP(prev, P, blend * blend * (3 - 2 * blend)) : P; show(m, lastP);
       total(); if (many) { const f = (i + Math.min(1, clock / m.s)) / per; bars.forEach((b, j) => { b.style.transform = `scaleX(${Math.min(1, Math.max(0, f - j))})`; }); } else bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
     }
     env.on(host.querySelector(".mv-skip"), "click", () => { if (!over) next(); });
     env.on(host.querySelector(".mv-hold"), "click", (e) => { held = !held; e.target.textContent = held ? "Go on" : "Pause"; e.target.setAttribute("aria-pressed", String(held)); });
-    return { start() { if (!many) for (let j = 0; j < i; j++) bars[j].style.transform = "scaleX(1)"; label(); draw(list[i], pose(list[i], 0)); env.loop(step, env.reduced ? 2 : 40); }, seconds:list.reduce((a, m) => a + m.s, 0) };
+    return { pause:() => pin && Stage.pause(pin), resume:() => pin && Stage.resume(pin), start() { if (!many) for (let j = 0; j < i; j++) bars[j].style.transform = "scaleX(1)"; label(); show(list[i], pose(list[i], 0)); env.loop(step, env.reduced ? 2 : 40); }, seconds:list.reduce((a, m) => a + m.s, 0) };
   },
 };

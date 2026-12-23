@@ -534,7 +534,7 @@ body[data-view="future"]::before{display:none}
 .dark .iconbtn{color:#1F2A44}.dark.pl-light .tm-before .iconbtn,.dark .bt-ctl .iconbtn{color:#EDEBFA}
 .dark .bt-row figure:not(.now) svg{fill:#EDEBFA;stroke:#EDEBFA}
 .dark .sk-sheet{filter:brightness(.88)}
-.dark .mv-stage{filter:brightness(.72)}
+.dark .mv:not(.mv-3d) .mv-stage{filter:brightness(.72)}
 .pl-write:has(.sailing) .pl-bottom{visibility:hidden}.pl-write:has(.sailing){grid-template-rows:auto minmax(0,1fr) 0}
 
 /* ---------------------------------------------------------- the first visit happens in front of your island */
@@ -579,3 +579,23 @@ body.sky-dark[data-view="now"],body.sky-dark[data-view="place"],body.sky-dark[da
 .dark .pl-top .iconbtn{color:#1F2A44}
 .sky-mid .now .hello,.sky-mid .catch-hi,.sky-mid .fin-t,.sky-mid .hold-l,.sky-mid .placev-top h1{text-shadow:0 0 12px rgba(255,240,235,.75),0 0 3px rgba(255,240,235,.6)}
 .sky-mid.sky-dark .now .hello,.sky-mid.sky-dark .catch-hi,.sky-mid.sky-dark .fin-t,.sky-mid.sky-dark .hold-l,.sky-mid.sky-dark .placev-top h1{text-shadow:0 0 12px rgba(23,33,63,.7),0 1px 3px rgba(23,33,63,.5)}
+
+/* ---------------------------------------------------------- players on your own beach */
+.br-world,.mv-world{position:absolute;inset:0;max-width:none!important}
+.mv-panel{display:contents}
+.mv-3d{position:relative;padding:0;display:grid;grid-template-rows:minmax(0,1fr) auto}
+.mv-3d .mv-stage{position:absolute;inset:0;border-radius:0;background:#8FD3F6;max-width:none}
+.mv-3d .mv-stage svg{position:absolute;opacity:0;pointer-events:none}
+.mv-3d .mv-panel{grid-row:2;position:relative;display:grid;gap:12px;background:var(--blush);border-radius:32px 32px 0 0;padding:18px 16px 4px}
+.pl-beach{background:#8FD3F6}
+.pl-beach .pl-host{position:absolute;inset:0}.pl-beach .pl-host>*{max-width:none}
+.pl-beach .pl-top .iconbtn{background:rgba(255,255,255,.88);box-shadow:none}.pl-beach .pl-title{visibility:hidden}
+.pl-beach .pl-bottom{position:absolute;inset:auto 0 0}
+.pl-moves.pl-beach .mv-panel{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
+.pl-breathe.pl-beach .btn-quiet{color:#1F2A44;background:rgba(255,255,255,.7);max-width:200px;margin-inline:auto;display:flex}
+.pl-breathe.pl-beach .br-ui,.lab .br:has(.br-world) .br-ui{top:13%;color:var(--on-br,#1F2A44)}
+.br:has(.br-world) .br-w{text-shadow:0 0 16px rgba(255,255,255,.55)}
+.br-night:has(.br-world) .br-w{text-shadow:0 1px 14px rgba(16,24,52,.7)}
+.lost .place-canvas{opacity:0!important}
+.br-night:has(.br-world) .br-ui{color:#EDEBFA!important}
+.mv-3d .mv-panel>*{width:100%;max-width:560px;margin-inline:auto}

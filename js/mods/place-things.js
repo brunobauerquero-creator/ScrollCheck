@@ -1,6 +1,6 @@
 /* What the place is made of. Every thing is a few chunky shapes with colours baked in, merged into one mesh, so a full island stays cheap to draw.
    Each builder gets g, the growth from 0 (just set down) to 1 (grown), so time alone makes things bigger. */
-import { BoxGeometry, BufferGeometry, Color, ConeGeometry, CylinderGeometry, Euler, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Matrix4, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "../../vendor/three.js";
+import { BoxGeometry, BufferGeometry, CapsuleGeometry as T_Capsule, Color, ConeGeometry, CylinderGeometry, Euler, Float32BufferAttribute, IcosahedronGeometry, LatheGeometry, Matrix4, Quaternion, SphereGeometry, TorusGeometry, Vector2, Vector3 } from "../../vendor/three.js";
 
 export const INK = "#2A3560", CORAL = "#FF6F59", SUN = "#FEC601", SKY = "#66C7F4", CREAM = "#FFF6EC", WOOD = "#A9705A", DARKWOOD = "#7A4B45";
 const FOLIAGE = {
@@ -112,6 +112,7 @@ export const BUILD = {
     else if (e === "pencil") c.add(cyl(.12, .12, .72, 6), SUN, { y:2.12, rz:-.5 }).add(cone(.12, .24, 6), "#F6D2B0", { x:-.23, y:1.7, rz:Math.PI - .5 }).add(cyl(.12, .12, .12, 6), CORAL, { x:.2, y:2.48, rz:-.5 });
     else for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2; c.add(cone(.13, .4, 4), SUN, { x:Math.cos(a) * .2, y:2.02 + Math.sin(a) * .2, rz:a - Math.PI / 2, sz:.5 }); }
   },
+  shell(c, l, g, r) { const col = [CORAL, SUN, "#FFF6EC", "#FFB3A6"][Math.floor(r() * 4)]; for (let i = -2; i <= 2; i++) c.add(new T_Capsule(.03, .15 - Math.abs(i) * .02, 3, 7), col, { x:Math.sin(i * .36) * .1, y:.045, z:-Math.cos(i * .36) * .1, rx:-Math.PI / 2 + .12, rz:-i * .36 }); c.add(ball(.05, 1), col, { y:.045, sy:.7 }); },
   rock(c, l, g, r) { c.add(ball(.5 + r() * .3, 1), "#C8BFD2", { y:.05, sy:.6, ry:r() * 6 }); },
   sign(c, l, g, r, ctx) { c.add(cyl(.05, .06, 1.1, 6), WOOD, { y:.55 }).add(box(1, .42, .08), ctx.color || CORAL, { y:1.05 }).add(cone(.21, .3, 4), ctx.color || CORAL, { x:.6, y:1.05, rz:-Math.PI / 2, sz:.2 }); },
 };

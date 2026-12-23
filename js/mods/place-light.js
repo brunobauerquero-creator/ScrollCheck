@@ -53,9 +53,11 @@ export function skyDome() {
 }
 export function clayMaterial(wind) {
     const clay = new T.MeshLambertMaterial({ vertexColors:true });
+    clay.userData.wet = { value:-9 }; clay.userData.damp = { value:0 };   // sand below this height is dark from the last wave
     clay.onBeforeCompile = (s) => {
-      s.uniforms.uWind = wind;
-      s.vertexShader = "attribute float sway; uniform float uWind;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n float sw = sin(uWind * 1.3 + position.x * .7 + position.z * .5) * .05 * sway; transformed.x += sw; transformed.z += sw * .5;");
+      s.uniforms.uWind = wind; s.uniforms.uWet = clay.userData.wet; s.uniforms.uDamp = clay.userData.damp;
+      s.fragmentShader = "varying float vH; uniform float uWet, uDamp;\n" + s.fragmentShader.replace("#include <color_fragment>", "#include <color_fragment>\n diffuseColor.rgb *= mix(vec3(1.), vec3(.76, .74, .8), (1. - smoothstep(uWet - .05, uWet + .03, vH)) * uDamp);");
+      s.vertexShader = "attribute float sway; uniform float uWind; varying float vH;\n" + s.vertexShader.replace("#include <begin_vertex>", "#include <begin_vertex>\n vH = (modelMatrix * vec4(position, 1.)).y; float sw = sin(uWind * 1.3 + position.x * .7 + position.z * .5) * .05 * sway; transformed.x += sw; transformed.z += sw * .5;");
     };
     return clay;
 }

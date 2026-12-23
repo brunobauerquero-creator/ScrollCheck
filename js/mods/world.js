@@ -8,8 +8,12 @@ import { BUILD, MOVERS, Clay, INK, CORAL, SUN, SKY, CREAM, DARKWOOD, ball, box, 
 const reach = (n) => 8.3 + Math.min(7, Math.sqrt(n) * .5);
 const wob = (th) => 1 + .07 * Math.sin(2 * th + .6) + .05 * Math.sin(3 * th + 2) + .03 * Math.sin(5 * th);
 const HILLS = [[-4.2, -3.8, 2.6, 3.4], [3.6, -4.6, 1.5, 3], [6.2, -1.6, .5, 2]];
-function ground(x, z, R) {
-  const t = Math.hypot(x, z) / (R * wob(Math.atan2(z, x))), edge = 1 - smooth(.78, 1.08, t);
+const FIGURE = 1.2, SHORE = 1.8;
+const bend = (a, b) => Math.abs(((a - b + Math.PI * 3) % (Math.PI * 2)) - Math.PI);
+/* bay: for breathing, the south beach runs out long and shallow, so the water has room to come and go */
+function ground(x, z, R, bay = false) {
+  const th = Math.atan2(z, x), t = Math.hypot(x, z) / (R * wob(th)); let edge = 1 - smooth(.78, 1.08, t);
+  if (bay) edge = lerp(edge, 1 - smooth(.42, 1.1, t), 1 - smooth(.8, 1.15, bend(th, SHORE)));
   let h = -1 + edge * 1.5;
   for (const [hx, hz, a, w] of HILLS) h += a * Math.exp(-((x - hx) ** 2 + (z - hz) ** 2) / (w * w)) * edge;
   return h;
@@ -51,6 +55,9 @@ function layout(things) {
 }
 export const grown = (days) => 1 - Math.exp(-Math.max(0, days) / 34);
 
+/* two spots on the beach that no thing ever covers: one to move on, one to watch the tide from */
+const beach = (a, t, R) => { const q = R * wob(a) * t; return [Math.cos(a) * q, Math.sin(a) * q]; };
+const tideLine = (y) => { const want = 1 - (y + 1) / 1.5; let a = .42, b = 1.1; for (let i = 0; i < 18; i++) { const m = (a + b) / 2; smooth(.42, 1.1, m) < want ? a = m : b = m; } return a; };
 const VIEWS = { // how the camera frames the place: island centre on screen (0 top, 1 bottom), closeness, tilt
   now:{ y:.36, near:1, tilt:15 }, full:{ y:.55, near:.94, tilt:13 }, explore:{ y:.5, near:1.02, tilt:20 }, peek:{ y:.115, near:.6, tilt:14 }, plant:{ y:.62, near:2.3, tilt:15 }, low:{ y:.52, near:1, tilt:10 }, high:{ y:.27, near:.94, tilt:13 }, light:{ y:.6, near:1.5, tilt:7 },
 };
@@ -63,6 +70,7 @@ export default {
       "Night":{ things:mk(40, 120), sky:{ s:1.45, month:7 }, view:"explore" }, "Rain":{ things:mk(26, 70), sky:{ s:.6, month:3, wet:true, cloud:1 }, view:"explore" }, "Snow":{ things:mk(26, 70), sky:{ s:.3, month:0, snow:true, cloud:.8 }, view:"explore" }, "A year of good things":{ things:mk(160, 365), sky:{ s:.75, month:4 }, view:"explore" } };
   })(),
   create(env, opts) {
+    const bay = opts.scene === "shore", soil = (x, z, q) => ground(x, z, q, bay);
     const st = { things:opts.things || [], sky:{ s:.4, month:5, ...opts.sky }, view:opts.view || "now", yaw:0, spin:0, clock:null, focus:null, beam:null, dim:0 };
     const canvas = env.el("canvas", "place-canvas"); canvas.setAttribute("aria-hidden", "true"); env.host.append(canvas);
     const gl = new T.WebGLRenderer({ canvas, antialias:true, alpha:false, powerPreference:"low-power" });
@@ -77,25 +85,25 @@ export default {
     /* sky and sea */
     const { uniforms:skyU, dome } = skyDome();
     dome.renderOrder = -10; scene.add(dome);
-    const seaU = { deep:{ value:new T.Color() }, shallow:{ value:new T.Color() }, hor:skyU.hor, sunC:skyU.sunC, dir:{ value:new T.Vector3(0, 1, 0) }, night:skyU.night, t:skyU.t, R:{ value:9 }, shine:{ value:1 } };
+    const seaU = { deep:{ value:new T.Color() }, shallow:{ value:new T.Color() }, hor:skyU.hor, sunC:skyU.sunC, dir:{ value:new T.Vector3(0, 1, 0) }, night:skyU.night, t:skyU.t, R:{ value:9 }, shine:{ value:1 }, shift:{ value:0 }, line:{ value:.985 }, thin:{ value:0 } };
     const sea = new T.Mesh(new T.CircleGeometry(74, 72).rotateX(-Math.PI / 2), new T.ShaderMaterial({ uniforms:seaU,
       vertexShader:"varying vec3 w; void main(){ vec4 p = modelMatrix * vec4(position, 1.); w = p.xyz; gl_Position = projectionMatrix * viewMatrix * p; }",
-      fragmentShader:`varying vec3 w; uniform vec3 deep, shallow, hor, sunC, dir; uniform float t, R, night, shine;
+      fragmentShader:`varying vec3 w; uniform vec3 deep, shallow, hor, sunC, dir; uniform float t, R, night, shine, shift, line, thin;
         float hs(vec2 p){ return fract(sin(dot(p, vec2(41.3, 289.1))) * 43758.5453); }
         float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(hs(i), hs(i + vec2(1., 0.)), f.x), mix(hs(i + vec2(0., 1.)), hs(i + vec2(1., 1.)), f.x), f.y); }
         float fbm(vec2 p){ return ns(p) * .6 + ns(p * 2.3 + 7.) * .3 + ns(p * 4.9 + 3.) * .1; }
         float edge(float a){ return 1. + .07 * sin(2. * a + .6) + .05 * sin(3. * a + 2.) + .03 * sin(5. * a); }
-        void main(){ float r = length(w.xz), a = atan(w.z, w.x), q = r / (R * edge(a));
+        void main(){ float r = length(w.xz), a = atan(w.z, w.x), q = r / (R * edge(a)) - shift;
           float wob = sin(w.x * 1.7 + t * .7) * .5 + sin(w.z * 2.3 - t * .9 + w.x * .6) * .5;
           vec3 c = mix(shallow, deep, smoothstep(.96, 1.62, q + wob * .012));
-          float line = q - .985 - sin(t * .55) * .012 + wob * .006;
-          c = mix(c, vec3(1.), (1. - smoothstep(.0, .022, abs(line))) * mix(.85, .3, night));
+          float ln = q - line - sin(t * .55) * .012 * (1. - thin) + wob * .006 + thin * (fbm(w.xz * 1.3) - .5) * .02;
+          c = mix(c, vec3(1.), (1. - smoothstep(.0, mix(.022, .013, thin), abs(ln))) * mix(.85, .3, night));
           c = mix(c, vec3(1.), (1. - smoothstep(.0, .012, abs(q - 1.1 - fract(t * .06) * .16 + wob * .008))) * (1. - fract(t * .06)) * mix(.45, .14, night));
           vec2 e = vec2(.09, 0.), P = w.xz * vec2(.55, 1.5) + vec2(t * .12, t * .3); float n0 = fbm(P);
           vec3 n = normalize(vec3((n0 - fbm(P + e.xy)) * .8, 1., (n0 - fbm(P + e.yx)) * 1.5));
           vec3 v = normalize(cameraPosition - w); float s = pow(max(dot(reflect(-normalize(dir), n), v), 0.), 70.);
           c += sunC * s * shine; c = mix(c, hor, smoothstep(34., 73., r)); c += (n0 - .5) * .05 * (1. - smoothstep(20., 60., r));
-          gl_FragColor = vec4(c, 1.);
+          float al = mix(1., smoothstep(line - .02, line - .004, q) * mix(.5, 1., smoothstep(line, line + .12, q)), thin); gl_FragColor = vec4(c, al);
 #include <colorspace_fragment>
         }` }));
     scene.add(sea);
@@ -130,11 +138,11 @@ export default {
       const rings = 44, seg = 96, p = [], c = [], n = [], idx = [], G = { winter:["#B9CFB4","#A7C2AB"], spring:["#C4E0A8","#ACD29C"], summer:["#BADB9B","#A2CC90"], autumn:["#DDD39A","#C9C48C"] }[season].map(x => new T.Color(x));
       const sand = new T.Color("#F9E2C6"), wet = new T.Color("#E2C3A8"), way = new T.Color("#FBEBDA"), white = new T.Color("#FBFCFF"), q = new T.Color();
       for (let i = 0; i <= rings; i++) for (let j = 0; j < seg; j++) {
-        const a = j / seg * Math.PI * 2, r = i / rings * R * 1.16 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r, h = ground(x, z, R), e = .12;
-        p.push(x, h, z); const nx = ground(x - e, z, R) - ground(x + e, z, R), nz = ground(x, z - e, R) - ground(x, z + e, R), l = Math.hypot(nx, 2 * e, nz); n.push(nx / l, 2 * e / l, nz / l);
+        const a = j / seg * Math.PI * 2, r = i / rings * R * 1.16 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r, h = soil(x, z, R), e = .12;
+        p.push(x, h, z); const nx = soil(x - e, z, R) - soil(x + e, z, R), nz = soil(x, z - e, R) - soil(x, z + e, R), l = Math.hypot(nx, 2 * e, nz); n.push(nx / l, 2 * e / l, nz / l);
         const m = .5 + .5 * Math.sin(x * .9 + Math.sin(z * 1.1) * 1.4); q.copy(G[0]).lerp(G[1], m);
         if (snow) q.lerp(white, .86);
-        q.lerp(way, 1 - smooth(.3, .5, pathDist(x, z))); q.lerp(sand, 1 - smooth(.26, .4, h)); q.lerp(wet, 1 - smooth(-.06, .1, h)); c.push(q.r, q.g, q.b);
+        q.lerp(way, 1 - smooth(.3, .5, pathDist(x, z))); q.lerp(sand, 1 - (bay ? smooth(lerp(.26, .455, 1 - smooth(.8, 1.15, bend(a, SHORE))), lerp(.4, .5, 1 - smooth(.8, 1.15, bend(a, SHORE))), h) : smooth(.26, .4, h))); q.lerp(wet, 1 - smooth(-.06, .1, h)); c.push(q.r, q.g, q.b);
       }
       for (let i = 0; i < rings; i++) for (let j = 0; j < seg; j++) { const a = i * seg + j, b = i * seg + (j + 1) % seg, d = a + seg, e = b + seg; idx.push(a, b, d, b, e, d); }
       const g = new T.BufferGeometry(); g.setAttribute("position", new T.Float32BufferAttribute(p, 3)); g.setAttribute("normal", new T.Float32BufferAttribute(n, 3)); g.setAttribute("color", new T.Float32BufferAttribute(c, 3)); g.setAttribute("sway", new T.Float32BufferAttribute(new Float32Array(p.length / 3), 1)); g.setIndex(idx);
@@ -150,13 +158,13 @@ export default {
         grp.scale.setScalar(k); grp.position.set(sp.x, 0, sp.z); grp.rotation.y = sp.ry; const ph = r() * 6;
         tick = (t) => { grp.position.y = -.04 + Math.sin(t * .9 + ph) * .05; grp.rotation.z = Math.sin(t * .8 + ph) * .05; grp.rotation.x = Math.sin(t * .6 + ph) * .03; };
       } else if (sp.kind === "mill") {
-        const m = MOVERS.mill(g), y = ground(sp.x, sp.z, R); grp.add(mesh(m.still)); const bl = mesh(m.blades); bl.position.set(...m.hub); grp.add(bl); grp.position.set(sp.x, y - .05, sp.z); grp.rotation.y = (sp.ry % 1) - .5; const v = .5 + r() * .5;
+        const m = MOVERS.mill(g), y = soil(sp.x, sp.z, R); grp.add(mesh(m.still)); const bl = mesh(m.blades); bl.position.set(...m.hub); grp.add(bl); grp.position.set(sp.x, y - .05, sp.z); grp.rotation.y = (sp.ry % 1) - .5; const v = .5 + r() * .5;
         tick = (t, dt) => { bl.rotation.z -= dt * v; };
       } else if (sp.kind === "sheep") {
-        const m = MOVERS.sheep(g), y = ground(sp.x, sp.z, R); grp.add(mesh(m.still)); grp.position.set(sp.x, y, sp.z); grp.rotation.y = sp.ry; const ph = r() * 20;
+        const m = MOVERS.sheep(g), y = soil(sp.x, sp.z, R); grp.add(mesh(m.still)); grp.position.set(sp.x, y, sp.z); grp.rotation.y = sp.ry; const ph = r() * 20;
         tick = (t) => { const c = (t + ph) % 11, hop = c < .5 && st.night < .6 ? Math.sin(c / .5 * Math.PI) : 0; grp.position.y = y + hop * .35; grp.rotation.z = hop * .12 - (st.night > .6 ? 0 : Math.max(0, Math.sin((t + ph) * .5)) * .1); };
       } else if (sp.kind === "kite") {
-        const y = ground(sp.x, sp.z, R), hgt = 3.4 + (hash(it.id) % 20) * .09 + g, col = [CORAL, SUN, "#3E8FD0"][(movers.length + hash(it.id) % 2) % 3], k = .74 + g * .2;
+        const y = soil(sp.x, sp.z, R), hgt = 3.4 + (hash(it.id) % 20) * .09 + g, col = [CORAL, SUN, "#3E8FD0"][(movers.length + hash(it.id) % 2) % 3], k = .74 + g * .2;
         const kite = paint(cloth([[0, -.95, 0], [.68, .16, 0], [0, .78, .0], [-.68, .16, 0]]), it.art ? "#fff" : col); kite.scale.setScalar(k); grp.add(kite);
         const tail = [0, 1, 2].map(i => { const b = mesh(new Clay().add(ball(.09, 0), [SUN, CREAM, CORAL][i]), clay, false); grp.add(b); return b; });
         const line = new T.LineSegments(new T.BufferGeometry().setAttribute("position", new T.BufferAttribute(new Float32Array(6), 3)), new T.LineBasicMaterial({ color:"#FFFFFF", transparent:true, opacity:.65 })); line.frustumCulled = false; grp.add(line); const ph = r() * 6;
@@ -170,16 +178,17 @@ export default {
       clear(still); movers = []; R = reach(st.things.length); spots = layout(st.things);
       const season = seasonOf(st.sky.month ?? 5), ctx = { season, snow:!!st.sky.snow }, c = new Clay(), l = new Clay(), lights = [];
       land = mesh(terrain(season, st.sky.snow)); land.castShadow = true; still.add(land); seaU.R.value = R;
-      const put = (kind, x, z, ry, g, id, k = 1) => { const y = ground(x, z, R) - .04, r = rng(hash(id)), n0 = l.p.length; c.at(x, y, z, ry, k); l.at(x, y, z, ry, k); BUILD[kind](c, l, g, r, ctx); for (let i = n0; i < l.p.length; i += 108) lights.push(l.p[i], l.p[i + 1], l.p[i + 2]); };
-      put("home", -1.6, 1.3, .12, 1, "home"); put("lighthouse", 6.7, -1.7, -.5, 1, "lh"); beam.position.y = ground(6.7, -1.7, R) + 3.38;
-      { const a = Math.atan2(6.6, -2.6), r = R * wob(a) * .93; c.at(Math.cos(a) * r, -.1, Math.sin(a) * r, -.36); BUILD.jetty(c); }
+      const put = (kind, x, z, ry, g, id, k = 1) => { const y = soil(x, z, R) - .04, r = rng(hash(id)), n0 = l.p.length; c.at(x, y, z, ry, k); l.at(x, y, z, ry, k); BUILD[kind](c, l, g, r, ctx); for (let i = n0; i < l.p.length; i += 108) lights.push(l.p[i], l.p[i + 1], l.p[i + 2]); };
+      put("home", -1.6, 1.3, .12, 1, "home"); put("lighthouse", 6.7, -1.7, -.5, 1, "lh"); beam.position.y = soil(6.7, -1.7, R) + 3.38;
+      { const a = Math.atan2(6.6, -2.6), r = R * wob(a) * (bay ? .66 : .93); c.at(Math.cos(a) * r, bay ? .06 : -.1, Math.sin(a) * r, -.36, bay ? .8 : 1); BUILD.jetty(c); }
       [[-3.6, .1, .5], [-6.1, -3.2, .8], [-5.2, -5, .55], [-1.4, -5.8, .7], [4.6, -5.4, .85], [2.6, -5.9, .4]].forEach(([x, z, g], i) => put("tree", x, z, i, g * .8, "wild" + i + (i === 2 ? "a" : "")));
-      { const q = rng(11); for (let i = 0; i < 46; i++) { const a = q() * 6.283, r = Math.sqrt(q()) * R * .8 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathDist(x, z) < .55 || ground(x, z, R) < .36) continue; c.at(x, ground(x, z, R), z, q() * 6, .7 + q() * .5);
+      { const q = rng(11); for (let i = 0; i < 46; i++) { const a = q() * 6.283, r = Math.sqrt(q()) * R * .8 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathDist(x, z) < .55 || soil(x, z, R) < .36) continue; c.at(x, soil(x, z, R), z, q() * 6, .7 + q() * .5);
         if (i % 3) c.add(cone(.05, .3, 4), "#7DB57E", { x:-.06, y:.1, rz:.3, sway:1 }).add(cone(.05, .38, 4), "#8CC48A", { y:.14, sway:1 }).add(cone(.05, .28, 4), "#7DB57E", { x:.07, y:.1, rz:-.3, sway:1 });
         else c.add(ball(.075, 1), [CREAM, SUN, "#FFB3A6"][i % 9 / 3], { y:.16, sy:.6 }).add(cyl(.012, .012, .16, 4), "#7DB57E", { y:.07 }); } } [[.9, 0], [2.2, 1], [3.9, 2], [5.4, 3], [-1.1, 4]].forEach(([a, i]) => { const r = R * wob(a) * 1.02; put("rock", Math.cos(a) * r, Math.sin(a) * r, i, 1, "rock" + i, .8); });
       let nm = 0;
       for (const it of st.things) {
         const sp = spots.get(it.id), g = grown(it.days ?? 0); if (fresh && fresh.id === it.id) continue;
+        if (opts.scene) { const a = Math.atan2(sp.z, sp.x), q = Math.hypot(sp.x, sp.z), at = opts.scene === "shore" ? SHORE : FIGURE, off = bend(a, at); if (opts.scene === "shore" ? off < .95 && q > R * .2 : off < .42 && q > R * 1.02) continue; } // keep the view free
         if (BUILD[sp.kind]) put(sp.kind, sp.x, sp.z, sp.ry, g, it.id); else if (nm++ < 44) { const m = putMover(it, sp, g); still.add(m.grp); movers.push(m); }
       }
       still.add(mesh(c)); if (!l.empty) { const m = mesh(l, glow, false); still.add(m); }
@@ -189,7 +198,7 @@ export default {
     }
     function single(it) {
       const sp = spots.get(it.id), g = grown(it.days ?? 0), grp = new T.Group();
-      if (BUILD[sp.kind]) { const c = new Clay(), l = new Clay(); BUILD[sp.kind](c, l, g, rng(hash(it.id)), { season:seasonOf(st.sky.month ?? 5), snow:!!st.sky.snow }); grp.add(mesh(c)); if (!l.empty) grp.add(mesh(l, glow, false)); grp.position.set(sp.x, ground(sp.x, sp.z, R) - .04, sp.z); grp.rotation.y = sp.ry; return { grp, tick:null }; }
+      if (BUILD[sp.kind]) { const c = new Clay(), l = new Clay(); BUILD[sp.kind](c, l, g, rng(hash(it.id)), { season:seasonOf(st.sky.month ?? 5), snow:!!st.sky.snow }); grp.add(mesh(c)); if (!l.empty) grp.add(mesh(l, glow, false)); grp.position.set(sp.x, soil(sp.x, sp.z, R) - .04, sp.z); grp.rotation.y = sp.ry; return { grp, tick:null }; }
       return putMover(it, sp, g);
     }
     function setFresh(id) { const it = st.things.find(x => x.id === id); if (!it) return; const m = single(it); fresh = { id, ...m, y:m.grp.position.y, k:m.grp.scale.x }; still.add(m.grp); }
@@ -214,7 +223,7 @@ export default {
     const C = { x:.5, y:.36, near:1, tilt:15, yaw:0, ry:0, fx:0, fz:0, fy:0 }, goal = { ...C }; let move = null, W = 1, H = 1;
     function aim(name, ms = 900, focus = null) {
       const v = VIEWS[name] || VIEWS.now; st.view = name; Object.assign(goal, { x:.5, ry:name === "explore" ? C.ry : 0 }, v, { fx:0, fz:0, fy:0 });
-      if (focus && spots.get(focus)) { const s = spots.get(focus); goal.fx = s.x; goal.fz = s.z; goal.fy = (s.kind === "kite" ? 3 : 0) + (BUILD[s.kind] || s.kind !== "boat" ? ground(s.x, s.z, R) : 0) - .3; if (name === "explore") { goal.near = 1.6; goal.y = .42; goal.fx *= .8; goal.fz *= .8; } }
+      if (focus && spots.get(focus)) { const s = spots.get(focus); goal.fx = s.x; goal.fz = s.z; goal.fy = (s.kind === "kite" ? 3 : 0) + (BUILD[s.kind] || s.kind !== "boat" ? soil(s.x, s.z, R) : 0) - .3; if (name === "explore") { goal.near = 1.6; goal.y = .42; goal.fx *= .8; goal.fz *= .8; } }
       // walk around the island until the thing is on the near side, the short way round
       if (goal.fx || goal.fz) { const want = Math.atan2(goal.fx, goal.fz) * .92 - st.yaw; goal.ry = C.ry + ((want - C.ry + Math.PI) % (2 * Math.PI) + 2 * Math.PI) % (2 * Math.PI) - Math.PI; }
       if (name === "light") { goal.fx = 3.6; goal.fz = -.6; goal.fy = 2; }
@@ -223,6 +232,15 @@ export default {
       move = { from:{ ...C }, t:0, len:ms / 1000 };
     }
     function place() {
+      if (opts.scene) {
+        const shore = opts.scene === "shore", a = shore ? SHORE : FIGURE, dir = [Math.cos(a), Math.sin(a)], asp = W / H, [px, pz] = beach(a, shore ? .6 : .875, R), sway = Math.sin(wind.value * .23) * .05;
+        cam.fov = shore ? 52 : 40; cam.aspect = asp;
+        if (shore) { const x = px - dir[0] * 2.5, z = pz - dir[1] * 2.5, y = soil(px, pz, R) + 2.25; cam.position.set(x + sway, y, z); cam.lookAt(px + dir[0] * 6, y - 2.55, pz + dir[1] * 6); cam.clearViewOffset(); }
+        else { const near = Math.max(4.7, 1.42 / Math.tan(Math.atan(Math.tan(20 * Math.PI / 180) * asp))), g = soil(px, pz, R), sx = -dir[1], sz = dir[0]; cam.position.set(px + dir[0] * near + sx * (.7 + sway * 3), g + 1.75, pz + dir[1] * near + sz * .7); cam.lookAt(px, g + .72, pz); cam.setViewOffset(W, H, 0, (.5 - (opts.at ?? .36)) * H, W, H); }
+        cam.updateProjectionMatrix(); cam.updateMatrixWorld(); const out2 = Math.hypot(cam.position.x, cam.position.z);
+        skyU.line.value = -Math.sin(Math.atan2(cam.position.y, shore ? 70 - out2 : 66 + out2));
+        const hz = Math.asin(skyU.line.value), D = st.sun, l = Math.hypot(D?.x ?? 0, D?.z ?? 1) || 1, e = Math.asin(clamp(D?.y ?? .5, -1, 1)) + hz; skyU.dir.value.set((D?.x ?? 0) / l * Math.cos(e), Math.sin(e), (D?.z ?? -1) / l * Math.cos(e)); dome.position.copy(cam.position); clouds.rotation.y = shore ? Math.PI : 0; return;
+      }
       const asp = W / H, wide = clamp((asp - .62) / .9), hf = Math.atan(Math.tan(18 * Math.PI / 180) * asp), fit = Math.max((R * 1.12) / Math.tan(hf), lerp(46, 50, wide)), d = fit / C.near;
       const tilt = C.tilt * Math.PI / 180, yaw = st.yaw + C.yaw + C.ry, tx = C.fx, tz = C.fz, ty = 1 + C.fy;
       cam.aspect = asp; cam.position.set(tx + Math.sin(yaw) * Math.cos(tilt) * d, ty + Math.sin(tilt) * d, tz + Math.cos(yaw) * Math.cos(tilt) * d); cam.lookAt(tx, ty, tz);
@@ -257,7 +275,7 @@ export default {
     }
     /* a soft ring of light around the thing that is being looked at */
     const halo2 = new T.Mesh(new T.TorusGeometry(1, .045, 8, 48).rotateX(Math.PI / 2), new T.MeshBasicMaterial({ color:"#FFE08A", transparent:true, opacity:.9 })); halo2.visible = false; scene.add(halo2);
-    function mark(id) { const s = id && spots.get(id); halo2.visible = !!s; if (s) halo2.position.set(s.x, s.kind === "boat" || s.kind === "paperboat" ? .06 : ground(s.x, s.z, R) + .1, s.z); }
+    function mark(id) { const s = id && spots.get(id); halo2.visible = !!s; if (s) halo2.position.set(s.x, s.kind === "boat" || s.kind === "paperboat" ? .06 : soil(s.x, s.z, R) + .1, s.z); }
     const puff = new T.Group(); for (let i = 0; i < 14; i++) puff.add(mesh(new Clay().add(ball(.17, 1), ["#FFFFFF", SUN, "#FFE1DB"][i % 3]), clay, false)); puff.visible = false; scene.add(puff);
 
     /* ---------------------------------------------------------- touch: drag to look around, tap to remember */
@@ -271,15 +289,20 @@ export default {
       if (!env.reduced && performance.now() - d.t < 60) st.spin = clamp(d.v, -3, 3);
     };
     env.on(document, "pointerup", drop); env.on(document, "pointercancel", drop);
-    const screen = (id) => { const s = spots.get(id); if (!s) return null; const up = s.kind === "kite" ? 4 : s.kind === "house" || s.kind === "tree" ? 1.3 : .7, v = new T.Vector3(s.x, (s.kind === "boat" || s.kind === "paperboat" ? 0 : ground(s.x, s.z, R)) + up, s.z), far = v.distanceTo(cam.position); v.project(cam); const b = env.host.getBoundingClientRect(); return { x:b.left + (v.x + 1) / 2 * b.width, y:b.top + (1 - v.y) / 2 * b.height, far }; };
+    const screen = (id) => { const s = spots.get(id); if (!s) return null; const up = s.kind === "kite" ? 4 : s.kind === "house" || s.kind === "tree" ? 1.3 : .7, v = new T.Vector3(s.x, (s.kind === "boat" || s.kind === "paperboat" ? 0 : soil(s.x, s.z, R)) + up, s.z), far = v.distanceTo(cam.position); v.project(cam); const b = env.host.getBoundingClientRect(); return { x:b.left + (v.x + 1) / 2 * b.width, y:b.top + (1 - v.y) / 2 * b.height, far }; };
     function pickAt(x, y) {
       let best = null, top = 38; for (const it of st.things) { const p = screen(it.id), d = Math.hypot(p.x - x, p.y - y) + p.far * .02; if (d < top) { top = d; best = it; } }
       env.emit("pick", { thing:best?.id || null, view:st.view });
     }
 
     /* ---------------------------------------------------------- life */
-    let ro = 0;
-    function resize() { const s = env.size(); W = s.w; H = s.h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, W > 900 ? 1.5 : 2)); gl.setSize(W, H, false); kick(); }
+    let ro = 0, detail = 2;
+    /* a phone that can't keep up gets fewer pixels, not fewer things */
+    env.onSlow((again) => { detail = detail > 1.3 ? 1.25 : 1; resize(); if (detail > 1) again(); else gl.shadowMap.enabled = !(sun.castShadow = false); env.emit("slow", { detail }); });
+    /* phones take the graphics away from an app in the background; when they come back, everything is drawn anew */
+    env.on(canvas, "webglcontextlost", (e) => { e.preventDefault(); env.host.classList.add("lost"); });
+    env.on(canvas, "webglcontextrestored", () => { env.host.classList.remove("lost"); gl.shadowMap.needsUpdate = true; applySky(); kick(); });
+    function resize() { const s = env.size(); W = s.w; H = s.h; gl.setPixelRatio(Math.min(devicePixelRatio || 1, W > 900 ? 1.5 : 2, detail)); gl.setSize(W, H, false); kick(); }
     rebuild(); applySky(); aim(st.view, 0);
     env.onResize(() => { cancelAnimationFrame(ro); ro = requestAnimationFrame(resize); });
     const live = () => { if (!env.reduced) env.loop(frame, 30); };
@@ -307,6 +330,13 @@ export default {
       mark:(id) => { mark(id); kick(); },
       only(ids) { const all = st.all || (st.all = st.things); st.things = ids ? all.filter(x => ids.includes(x.id)) : all; if (!ids) st.all = null; fresh = null; rebuild(); },
       screen, get things() { return st.things; }, get info() { return { calls:gl.info.render.calls, triangles:gl.info.render.triangles }; },
+      /* a guest on the beach: the figure that moves with you */
+      stand(group) { const [x, z] = beach(FIGURE, .875, R); group.position.set(x, soil(x, z, R), z); group.rotation.y = Math.PI / 2 - FIGURE; scene.add(group); return group; },
+      get shadow() { return () => { gl.shadowMap.needsUpdate = true; }; }, kick:() => kick(), clay,
+      /* the sea at any height, from low to high tide, and how dark the sand is that it just left */
+      tide(y, wetTo = -9, damp = 0) { sea.position.y = y; seaU.shift.value = tideLine(y) - tideLine(0); seaU.line.value = tideLine(0) + .004; seaU.thin.value = 1; sea.material.transparent = true; clay.userData.wet.value = wetTo; clay.userData.damp.value = damp; if (env.reduced) kick(); },
+      /* n shells in reach of the highest wave */
+      shells(n) { const out = []; for (let i = 0; i < n; i++) { const c = new Clay(), l = new Clay(), row = i % 6, a = SHORE + .01 + (row - 2.5) * .05 + (i > 5 ? .025 : 0), [x, z] = beach(a, i > 5 ? .715 : .668, R); BUILD.shell(c, l, 1, rng(hash("shell" + i)), {}); const m = mesh(c); m.position.set(x, soil(x, z, R) + .01, z); m.rotation.y = i * 1.7; m.scale.setScalar(.62); scene.add(m); out.push(m); } gl.shadowMap.needsUpdate = true; return out; },
       poster(w = 240) { kick(); const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * H / W); c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL("image/webp", .6); },
       destroy() { clear(still); junk.forEach(g => g.dispose()); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); gl.dispose(); gl.forceContextLoss(); },
     };
