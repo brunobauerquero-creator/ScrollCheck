@@ -20,7 +20,7 @@ function playerFor(c) {
     g_davinci:() => write(["Something you want to understand", "And another one", "And a strange one"]), g_week:() => write(["The one thing that matters most this week", "A second one", "And something just for you"]),
     g_letter:() => write(["Who would smile if they got a card from you?", "What would you tell them?"], { ph:"Then copy it onto paper" }),
     g_call:() => ({ mod:"call", o:{ way:"call", mood:"missed" } }), g_thanks:() => ({ mod:"call", o:{ way:"message", mood:"thanks" } }), g_plan_we:() => ({ mod:"call", o:{ way:"message", mood:"invite" } }),
-    g_stretch:() => has("moves") && ({ mod:"moves", o:{ set:"stretch" } }), g_workout:() => has("moves") && ({ mod:"moves", o:{ set:"strong" } }), g_dance:() => has("moves") && ({ mod:"moves", o:{ set:"dance" } }),
+    g_stretch:() => has("moves") && ({ mod:"moves", o:{ set:"stretch", min:c.min } }), g_workout:() => has("moves") && ({ mod:"moves", o:{ set:"strong" } }), g_dance:() => has("moves") && ({ mod:"moves", o:{ set:"dance" } }),
     g_sketch:() => has("sketch") && ({ mod:"sketch", o:{ min:c.min } }),
   };
   const hit = byId[c.id]?.(); if (hit) return hit;
@@ -39,8 +39,8 @@ function pathPlayer(c, p, t) {
   if (p.arch === "language" && has("cards") && /word|flashcard|ordering|introduce|order your|order |question|say them/.test(t)) return { mod:"cards", o:{ lang:it.x || p.label, deck:/order|coffee/.test(t) ? "food" : /introduce|question/.test(t) ? "meet" : p.cur > 1 ? "day" : "first" } };
   if (p.arch === "travel" && has("cards") && /words|out loud/.test(t)) return null;
   if (p.arch === "instrument" && has("beat") && !/choose|invite|ask|find|watch|record/.test(t)) return { mod:"beat", o:{ inst:p.id, title:c.t, min:c.min } };
-  if (has("moves") && /mobility|stretch|roll out/.test(t)) return { mod:"moves", o:{ set:"stretch" } };
-  if (has("moves") && p.id === "yoga" && /session|practise/.test(t)) return { mod:"moves", o:{ set:"flow" } };
+  if (has("moves") && /mobility|stretch|roll out/.test(t)) return { mod:"moves", o:{ set:"stretch", min:c.min } };
+  if (has("moves") && p.id === "yoga" && /session|practise/.test(t)) return { mod:"moves", o:{ set:"flow", min:c.min } };
   if (has("sketch") && /draw|paint|sketch/.test(`${p.id} ${p.label}`.toLowerCase()) && !/show|ask|find|study|write|choose|tell|plan|note/.test(t)) return { mod:"sketch", o:{ min:c.min } };
   if (/^(message|text) |^invite|^ask (a|one|someone)|^suggest|^send|^tell|^check in/.test(t)) return { mod:"call", o:{ way:"message", mood:/invite|suggest/.test(t) ? "invite" : /thank/.test(t) ? "thanks" : "missed" } };
   if (/^call /.test(t)) return { mod:"call", o:{ way:"call", mood:"missed" } };

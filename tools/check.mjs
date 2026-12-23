@@ -157,7 +157,11 @@ for (const m of modList) jobs.push(() => check("modules", `${m.id}: starts, paus
     p.clean(); await p.close();
   }
 }));
-const ENDS = { breathe:["Two minutes", 150], timer:["Quick demo, 12 seconds", 20], moves:["Dance", 170], beat:["Ten seconds left", 20, ".bt-go"], feed:["The first time", 10], lamp:["Last breath", 20] };
+jobs.push(() => check("modules", "moves: lasts as long as the app says", async () => {
+  const p = await open(flat, "?profile=lena&time=16:20"), out = await p.page.evaluate(async () => { const r = []; const say = [...ACTIVITIES.filter(a => ["g_stretch", "g_workout", "g_dance"].includes(a.id)).map(a => ({ ...a, kind:"act" })), { id:"a", t:"10 minutes of mobility", cat:"move", min:10, kind:"path", path:"yoga" }, { id:"b", t:"A 20 minute beginner session of yoga", cat:"move", min:20, kind:"path", path:"yoga" }]; for (const c of say) { const s = playerFor(c), h = document.createElement("div"); document.body.append(h); const a = await Stage.mount(h, s.mod, s.o); r.push([c.t, c.min, +(a.seconds / 60).toFixed(1)]); Stage.unmount(h); h.remove(); } return r; });
+  for (const [t, min, real] of out) must(Math.abs(real - min) / min < .2, `"${t}" says ${min} and takes ${real} minutes`); await p.close(); return out.map(([, m, r]) => `${m}: ${r}`).join(", ") + " minutes";
+}));
+const ENDS = { breathe:["Two minutes", 150], timer:["Quick demo, 12 seconds", 20], moves:["Dance", 220], beat:["Ten seconds left", 20, ".bt-go"], feed:["The first time", 10], lamp:["Last breath", 20] };
 for (const [id, spec] of Object.entries(ENDS)) if (spec) jobs.push(() => check("modules", `${id}: ends by itself`, async () => {
   const p = await open(flat, `lab/#${id}/${encodeURIComponent(spec[0])}`, { clock:"2026-06-10T10:00:00" }), { page } = p; await page.clock.runFor(1000); await page.waitForSelector("#host[data-state=running]"); if (spec[2]) await page.click(spec[2]);
   for (let s = 0; s < spec[1] && await page.evaluate(() => document.querySelector("#host").dataset.state !== "finished"); s += 10) await page.clock.runFor(10000); must(await page.evaluate(() => document.querySelector("#host").dataset.state === "finished"), `still running after ${spec[1]} seconds`); p.clean(); await p.close();

@@ -1,7 +1,7 @@
 # Progress
 
 ## Where things stand
-All three rounds are live, the newest as version 4.2.0. Everything in `docs/VISION.md` is live. What is left is listed under "Still weak" below.
+All three rounds are live, the newest as version 4.2.1. Everything in `docs/VISION.md` is live. What is left is listed under "Still weak" below.
 
 ## Decisions, one line each
 - The tag `before-alive` marks the app before this work.

@@ -20,15 +20,15 @@ const SETS = {
     { n:"Push-ups", c:"On your knees is just as good.", s:32, per:4.4, a:PLANK, b:LOW },
     { n:"Plank", c:"One straight line. Keep breathing.", s:28, per:5, a:PLANK, b:{ ...PLANK, t:63, h:66 } } ] },
   flow:{ name:"A slow round of yoga", rounds:3, moves:[
-    { n:"Stand tall", c:"Breathe in, arms up.", s:9, per:9, a:{ ...ST }, b:{ ...ST, ua:[172, 178], la:[176, 180], h:-8 }, once:true }, { n:"Fold", c:"Breathe out, all the way down.", s:9, per:9, a:{ ...ST, t:20, ua:[120, 118], la:[120, 118] }, b:FOLD, once:true },
-    { n:"Plank", c:"Step back. Long line.", s:9, per:9, a:{ ...PLANK, t:70 }, b:PLANK, once:true }, { n:"Cobra", c:"Hips down, heart up.", s:10, per:10, a:{ ...COBRA, t:66, h:50, ua:[-72, -70], la:[60, 58] }, b:COBRA, once:true },
-    { n:"Downward dog", c:"Hips high. Stay for three breaths.", s:18, per:6, a:{ ...DOG, ul:[-34, -26], ll:[-26, -40] }, b:DOG } ] },
+    { n:"Stand tall", c:"Breathe in, arms up.", s:14, per:14, a:{ ...ST }, b:{ ...ST, ua:[172, 178], la:[176, 180], h:-8 }, once:true }, { n:"Fold", c:"Breathe out, all the way down.", s:14, per:14, a:{ ...ST, t:20, ua:[120, 118], la:[120, 118] }, b:FOLD, once:true },
+    { n:"Plank", c:"Step back. Long line.", s:14, per:14, a:{ ...PLANK, t:70 }, b:PLANK, once:true }, { n:"Cobra", c:"Hips down, heart up.", s:15, per:15, a:{ ...COBRA, t:66, h:50, ua:[-72, -70], la:[60, 58] }, b:COBRA, once:true },
+    { n:"Downward dog", c:"Hips high. Stay for three breaths.", s:27, per:6, a:{ ...DOG, ul:[-34, -26], ll:[-26, -40] }, b:DOG } ] },
   dance:{ name:"One song", moves:[
-    { n:"Just bounce", c:"Door closed? Music on. Nobody is watching.", s:26, per:.9, a:{ ...F, ua:[30, -30], la:[100, -100], ul:[16, -16], ll:[-14, 14] }, b:{ ...F, ua:[36, -36], la:[126, -126], ul:[8, -8], ll:[2, -2] } },
-    { n:"Hands up", c:"Higher. Sillier.", s:26, per:.9, a:{ ...UP, t:-9, h:12, ua:[150, -178], la:[170, -200], ul:[16, -10], ll:[-6, 4] }, b:{ ...UP, t:9, h:-12, ua:[178, -150], la:[200, -170], ul:[10, -16], ll:[-4, 6] } },
-    { n:"Side to side", c:"Big steps. Use the whole room.", s:28, per:1.4, sway:36, a:{ ...F, t:-10, h:-8, ua:[70, -20], la:[110, -60], ul:[30, -6], ll:[10, 4] }, b:{ ...F, t:10, h:8, ua:[20, -70], la:[60, -110], ul:[6, -30], ll:[-4, -10] } },
-    { n:"The twist", c:"Knees low, elbows wide.", s:26, per:.8, a:{ ...F, t:-6, ua:[62, -40], la:[150, -20], ul:[36, -18], ll:[-26, -20] }, b:{ ...F, t:6, ua:[40, -62], la:[20, -150], ul:[18, -36], ll:[20, 26] } },
-    { n:"Whatever you like", c:"Last part. All yours.", s:30, per:1, hop:14, a:{ ...F, ua:[120, -60], la:[170, -20], ul:[20, -20], ll:[-20, 20] }, b:{ ...UP, ua:[60, -120], la:[20, -170], ul:[6, -6], ll:[2, -2] } } ] },
+    { n:"Just bounce", c:"Door closed? Music on. Nobody is watching.", s:34, per:.9, a:{ ...F, ua:[30, -30], la:[100, -100], ul:[16, -16], ll:[-14, 14] }, b:{ ...F, ua:[36, -36], la:[126, -126], ul:[8, -8], ll:[2, -2] } },
+    { n:"Hands up", c:"Higher. Sillier.", s:34, per:.9, a:{ ...UP, t:-9, h:12, ua:[150, -178], la:[170, -200], ul:[16, -10], ll:[-6, 4] }, b:{ ...UP, t:9, h:-12, ua:[178, -150], la:[200, -170], ul:[10, -16], ll:[-4, 6] } },
+    { n:"Side to side", c:"Big steps. Use the whole room.", s:37, per:1.4, sway:36, a:{ ...F, t:-10, h:-8, ua:[70, -20], la:[110, -60], ul:[30, -6], ll:[10, 4] }, b:{ ...F, t:10, h:8, ua:[20, -70], la:[60, -110], ul:[6, -30], ll:[-4, -10] } },
+    { n:"The twist", c:"Knees low, elbows wide.", s:34, per:.8, a:{ ...F, t:-6, ua:[62, -40], la:[150, -20], ul:[36, -18], ll:[-26, -20] }, b:{ ...F, t:6, ua:[40, -62], la:[20, -150], ul:[18, -36], ll:[20, 26] } },
+    { n:"Whatever you like", c:"Last part. All yours.", s:40, per:1, hop:14, a:{ ...F, ua:[120, -60], la:[170, -20], ul:[20, -20], ll:[-20, 20] }, b:{ ...UP, ua:[60, -120], la:[20, -170], ul:[6, -6], ll:[2, -2] } } ] },
 };
 const mix = (a, b, k) => typeof a === "number" ? a + ((b ?? a) - a) * k : a.map((v, i) => v + ((b?.[i] ?? v) - v) * k);
 const rad = Math.PI / 180;
@@ -36,10 +36,13 @@ export default {
   id:"moves", title:"Someone to move with", about:"A figure that does each move with you, at the right pace, and says when to change. Stretching, a short workout, slow yoga or one song to dance to.",
   states:{ "Stretch":{ set:"stretch" }, "Workout":{ set:"strong" }, "Yoga":{ set:"flow" }, "Dance":{ set:"dance" }, "Last move":{ set:"stretch", from:6 } },
   create(env, o) {
-    const S = SETS[o.set] || SETS.stretch, { host, el } = env, list = []; host.classList.add("mv");
-    for (let r = 0; r < (S.rounds || 1); r++) S.moves.forEach(m => { list.push({ ...m, round:r }); if (m.flip) list.push({ ...m, n:"Other side", side:-1, round:r }); if (S.rest && !(r === S.rounds - 1 && m === S.moves.at(-1))) list.push({ n:"Rest", c:"Shake it out. Next in a moment.", s:S.rest, per:4, a:F, b:{ ...F, ua:[18, -18], bend:2 }, rest:true, round:r }); });
+    const S = SETS[o.set] || SETS.stretch, { host, el } = env, list = [], once = S.moves.reduce((a, m) => a + m.s * (m.flip ? 2 : 1), 0); host.classList.add("mv");
+    // it lasts as long as it says: as many rounds as fit into the minutes that were promised
+    const rounds = S.rest ? S.rounds : o.min ? Math.max(1, Math.round(o.min * 60 / once)) : S.rounds || 1;
+    for (let r = 0; r < rounds; r++) S.moves.forEach(m => { list.push({ ...m, round:r }); if (m.flip) list.push({ ...m, n:"Other side", side:-1, round:r }); if (S.rest && !(r === rounds - 1 && m === S.moves.at(-1))) list.push({ n:"Rest", c:"Shake it out. Next in a moment.", s:S.rest, per:4, a:F, b:{ ...F, ua:[18, -18], bend:2 }, rest:true, round:r }); });
+    const many = list.length > 24, per = list.length / rounds;
     host.innerHTML = `<div class="mv-stage"><svg viewBox="-130 -205 260 235" role="img" aria-label="A figure showing the move"><ellipse class="mv-floor" cx="0" cy="8" rx="118" ry="13"/><g class="mv-fig"></g></svg></div>
-      <div class="mv-t"><h2 aria-live="polite"></h2><p></p><small class="mv-left"></small></div><div class="mv-bar" aria-hidden="true">${list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
+      <div class="mv-t"><h2 aria-live="polite"></h2><p></p><small class="mv-left"></small></div><div class="mv-bar" aria-hidden="true">${many ? Array.from({ length:rounds }, () => `<i style="flex:1"><b></b></i>`).join("") : list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
       <div class="mv-btns"><button class="btn btn-ghost mv-skip">Skip this one</button><button class="btn btn-ghost mv-hold" aria-pressed="false">Pause</button></div>`;
     const fig = host.querySelector(".mv-fig"), h2 = host.querySelector("h2"), p = host.querySelector(".mv-t p"), bars = [...host.querySelectorAll(".mv-bar b")];
     let i = Math.min(o.from || 0, list.length - 1), t = -2.2, clock = 0, held = false, over = false, prev = null, blend = 1;
@@ -65,7 +68,7 @@ export default {
     const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = `${Math.max(1, Math.ceil(list[i].s - clock))} seconds${q > 90 ? `, ${Math.round(q / 60)} minutes in all` : ""}`; if (left.textContent !== n) left.textContent = n; };
     const label = () => { const m = list[i]; h2.textContent = m.n; p.textContent = m.c; host.querySelector(".mv-skip").textContent = m.rest ? "Skip the rest" : "Skip this one"; };
     function next() {
-      bars[i].style.transform = "scaleX(1)"; prev = lastP; blend = 0; i++; clock = 0;
+      if (!many) bars[i].style.transform = "scaleX(1)"; prev = lastP; blend = 0; i++; clock = 0;
       if (i >= list.length) { i = list.length - 1; over = true; h2.textContent = "And done."; p.textContent = "Shake it out. Have some water."; host.classList.add("over"); left.textContent = ""; env.sound.soft(); env.buzz([30, 60, 30]); env.after(1800, () => env.done({ set:o.set })); return; }
       label(); env.buzz(20); env.sound.tone(660, { len:.4, vol:.08 }); env.emit("step", { move:list[i].n });
     }
@@ -73,10 +76,10 @@ export default {
       if (over) { const P = mixP(prev, pose({ a:F, b:UP, per:4, once:true }, clock += dt), Math.min(1, blend += dt * 2)); draw({}, P); return; }
       if (held) return; t += dt; if (t > 0) clock += dt; const m = list[i]; if (blend < 1) blend = Math.min(1, blend + dt / .7);
       const P = pose(m, clock); lastP = blend < 1 ? mixP(prev, P, blend * blend * (3 - 2 * blend)) : P; draw(m, lastP);
-      total(); bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
+      total(); if (many) { const f = (i + Math.min(1, clock / m.s)) / per; bars.forEach((b, j) => { b.style.transform = `scaleX(${Math.min(1, Math.max(0, f - j))})`; }); } else bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
     }
     env.on(host.querySelector(".mv-skip"), "click", () => { if (!over) next(); });
     env.on(host.querySelector(".mv-hold"), "click", (e) => { held = !held; e.target.textContent = held ? "Go on" : "Pause"; e.target.setAttribute("aria-pressed", String(held)); });
-    return { start() { for (let j = 0; j < i; j++) bars[j].style.transform = "scaleX(1)"; label(); draw(list[i], pose(list[i], 0)); env.loop(step, env.reduced ? 2 : 40); } };
+    return { start() { if (!many) for (let j = 0; j < i; j++) bars[j].style.transform = "scaleX(1)"; label(); draw(list[i], pose(list[i], 0)); env.loop(step, env.reduced ? 2 : 40); }, seconds:list.reduce((a, m) => a + m.s, 0) };
   },
 };

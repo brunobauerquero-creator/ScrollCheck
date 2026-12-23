@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T14:12",
- "seconds": 46,
- "passed": 68,
+ "when": "2026-12-23T14:16",
+ "seconds": 44,
+ "passed": 69,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -78,17 +78,17 @@
   },
   {
    "group": "flows",
-   "name": "claire: do it, finish it, goodbye, rest",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
    "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
    "name": "adam: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "claire: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -133,7 +133,7 @@
    "group": "flows",
    "name": "jonas: caught opening Instagram",
    "status": "pass",
-   "note": "Stretch for 10 minutes"
+   "note": "Stretch for 5 minutes"
   },
   {
    "group": "flows",
@@ -160,14 +160,14 @@
   },
   {
    "group": "flows",
-   "name": "claire: caught opening Instagram",
-   "status": "pass",
-   "note": "Write down what's on your mind"
+   "name": "letting a worry go ends with the boat and stores nothing",
+   "status": "pass"
   },
   {
    "group": "flows",
-   "name": "letting a worry go ends with the boat and stores nothing",
-   "status": "pass"
+   "name": "claire: caught opening Instagram",
+   "status": "pass",
+   "note": "Stretch for 5 minutes"
   },
   {
    "group": "flows",
@@ -187,12 +187,12 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "timer: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "breathe: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -202,12 +202,12 @@
   },
   {
    "group": "modules",
-   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -217,22 +217,22 @@
   },
   {
    "group": "modules",
-   "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "beat: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
+   "name": "cards: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "feed: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "moves: starts, pauses and cleans up in 5 states, with and without motion",
    "status": "pass"
   },
   {
@@ -247,6 +247,12 @@
   },
   {
    "group": "modules",
+   "name": "moves: lasts as long as the app says",
+   "status": "pass",
+   "note": "5: 5.3, 7: 6.7, 3: 3, 10: 10.5, 20: 19.6 minutes"
+  },
+  {
+   "group": "modules",
    "name": "timer: ends by itself",
    "status": "pass"
   },
@@ -257,7 +263,7 @@
   },
   {
    "group": "modules",
-   "name": "moves: ends by itself",
+   "name": "film: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
@@ -267,12 +273,12 @@
   },
   {
    "group": "modules",
-   "name": "film: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "lamp: ends by itself",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "lamp: ends by itself",
+   "name": "moves: ends by itself",
    "status": "pass"
   },
   {
@@ -329,6 +335,12 @@
   },
   {
    "group": "screens",
+   "name": "claire: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
+  },
+  {
+   "group": "screens",
    "name": "adam: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
@@ -341,19 +353,13 @@
   },
   {
    "group": "screens",
-   "name": "jonas: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "48 screens"
-  },
-  {
-   "group": "screens",
-   "name": "claire: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "48 screens"
-  },
-  {
-   "group": "screens",
    "name": "lena: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
+  },
+  {
+   "group": "screens",
+   "name": "jonas: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
   },
@@ -361,13 +367,13 @@
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 1982 ms, place after 2017 ms, 0.52 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 2031 ms, place after 2064 ms, 0.46 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.07, moves 0.08, beat 0.01 ms"
+   "note": "breathe 0.05, moves 0.05, beat 0 ms"
   },
   {
    "group": "webkit",
