@@ -12,7 +12,7 @@ const TABS = [
 const tile = (ic, tone = "t-sky", size = "") => `<span class="tile ${tone} ${size}">${icon(ic)}</span>`;
 const btn = (label, act, cls = "btn-primary", extra = "") => `<button class="btn ${cls}" data-act="${act}" ${extra}>${label}</button>`;
 const chip = (label, on, act, val, ic) => `<button class="pick" data-act="${act}" data-v="${esc(val)}" aria-pressed="${!!on}">${on ? icon("check", 16) : ic ? icon(ic, 16) : ""}${esc(label)}</button>`;
-const seg = (opts, cur, act) => `<div class="segc" role="group">${opts.map(([v, l]) => `<button data-act="${act}" data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
+const seg = (opts, cur, act, extra = "") => `<div class="segc" role="group">${opts.map(([v, l]) => `<button data-act="${act}" ${extra} data-v="${v}" aria-pressed="${String(cur) === String(v)}">${l}</button>`).join("")}</div>`;
 const eyebrow = (t) => `<span class="eyebrow">${t}</span>`;
 const firstName = () => APP.state.user.name || "";
 const greet = (ctx) => {

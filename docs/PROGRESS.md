@@ -144,6 +144,7 @@ The yardstick for all of it was the owner's sentence: the app should never lose 
 - **Money.** What is left each month, goals one after the other, and what interest would add at a rate the person chooses. No products, no tips. It says that rates change and that whatever promises more can lose value.
 - **Photos** were turned down once, because they become a feed of yourself. Now they belong to one thing on the island and are seen only there. They are drawn anew, which removes the place hidden in the file.
 - Notes apps, bank and booking are listed as connections and shown with sample data, labelled as such. What works for real today: pasting a table of contents, and calendar files, including exams entered as whole days.
+- A security review of 4.6.0 found that a manipulated import file could put its own attributes on a button in the trip screen. Closed in 4.6.1 at both ends: attributes are no longer written by text replacement, and the id of a path is only accepted if it is plain. A check tries five such files.
 - Bugs found on the way: a comment had swallowed the line that dims the glitter of the sea at night, and house, lighthouse and jetty never answered a tap.
 
 ## Still weak
