@@ -26,7 +26,7 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 | You | Weekly life satisfaction, connections, data export and delete |
 | Sample people | Five different lives (student, engineer, nurse on shifts, apprentice, parent) to explore without touching your own data |
 
-Every living part can be opened alone, in all its states, in the gallery at [`/lab/`](https://brunobauerquero-creator.github.io/ScrollCheck/lab/).
+Every living part can be opened alone, in all its states, in the gallery at [`/lab/`](https://brunobauerquero-creator.github.io/ScrollCheck/lab/). [`/lab/phone/`](https://brunobauerquero-creator.github.io/ScrollCheck/lab/phone/) is a two minute test for a real phone; nothing is sent, you copy the result.
 
 ## Real, and simulated
 
@@ -88,4 +88,4 @@ The site has no build step. For development: `npm install`, then `npm start` (ap
 
 ## Credits
 
-3D: [three.js](https://threejs.org) (MIT). Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources. All scenes, figures and sounds are made in code for this app.
+3D: [three.js](https://threejs.org) (MIT). Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources. All scenes, figures and sounds are made in code for this app. Word cards were checked against [Wikivoyage](https://en.wikivoyage.org) phrasebooks and [Tatoeba](https://tatoeba.org) sentences, see `docs/WORDS.md`.

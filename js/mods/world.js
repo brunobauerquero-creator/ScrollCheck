@@ -180,7 +180,7 @@ export default {
       land = mesh(terrain(season, st.sky.snow)); land.castShadow = true; still.add(land); seaU.R.value = R;
       const put = (kind, x, z, ry, g, id, k = 1) => { const y = soil(x, z, R) - .04, r = rng(hash(id)), n0 = l.p.length; c.at(x, y, z, ry, k); l.at(x, y, z, ry, k); BUILD[kind](c, l, g, r, ctx); for (let i = n0; i < l.p.length; i += 108) lights.push(l.p[i], l.p[i + 1], l.p[i + 2]); };
       put("home", -1.6, 1.3, .12, 1, "home"); put("lighthouse", 6.7, -1.7, -.5, 1, "lh"); beam.position.y = soil(6.7, -1.7, R) + 3.38;
-      { const a = Math.atan2(6.6, -2.6), r = R * wob(a) * (bay ? .66 : .93); c.at(Math.cos(a) * r, bay ? .06 : -.1, Math.sin(a) * r, -.36, bay ? .8 : 1); BUILD.jetty(c); }
+      { const a = bay ? 2.32 : Math.atan2(6.6, -2.6), r = R * wob(a) * (bay ? .66 : .93); c.at(Math.cos(a) * r, bay ? .06 : -.1, Math.sin(a) * r, -.36, bay ? .8 : 1); BUILD.jetty(c); }
       [[-3.6, .1, .5], [-6.1, -3.2, .8], [-5.2, -5, .55], [-1.4, -5.8, .7], [4.6, -5.4, .85], [2.6, -5.9, .4]].forEach(([x, z, g], i) => put("tree", x, z, i, g * .8, "wild" + i + (i === 2 ? "a" : "")));
       { const q = rng(11); for (let i = 0; i < 46; i++) { const a = q() * 6.283, r = Math.sqrt(q()) * R * .8 * wob(a), x = Math.cos(a) * r, z = Math.sin(a) * r; if (pathDist(x, z) < .55 || soil(x, z, R) < .36) continue; c.at(x, soil(x, z, R), z, q() * 6, .7 + q() * .5);
         if (i % 3) c.add(cone(.05, .3, 4), "#7DB57E", { x:-.06, y:.1, rz:.3, sway:1 }).add(cone(.05, .38, 4), "#8CC48A", { y:.14, sway:1 }).add(cone(.05, .28, 4), "#7DB57E", { x:.07, y:.1, rz:-.3, sway:1 });
@@ -209,7 +209,7 @@ export default {
       st.night = L.night; const soft = (c, k = 1) => c.lerp(mist, grey * .62 * k);
       const dk = 1 - st.dim * .93;
       skyU.top.value.copy(soft(L.top)).multiplyScalar(dk); skyU.hor.value.copy(soft(L.hor)).multiplyScalar(dk); skyU.sunC.value.copy(L.sun).multiplyScalar(dk); st.sun = D.v; seaU.dir.value.copy(D.v); seaU.dir.value.y = Math.max(.02, D.v.y); skyU.night.value = L.night; skyU.day.value = D.day ? 1 : 0; skyU.veil.value = grey;
-      seaU.deep.value.copy(soft(L.deep, .8)).multiplyScalar(dk); seaU.shallow.value.copy(soft(L.shallow, .5)).multiplyScalar(dk); seaU.shine.value = (1 - grey) * (D.day ? .9 : .5) * dk;
+      seaU.deep.value.copy(soft(L.deep, .8)).multiplyScalar(dk); seaU.shallow.value.copy(soft(L.shallow, .5)).multiplyScalar(dk); if (bay) seaU.shallow.value.copy(seaU.deep.value).lerp(new T.Color("#A9E2E6").multiplyScalar(dk * lerp(1, .55, L.night)), .62); // the shallows never look like sand seaU.shine.value = (1 - grey) * (D.day ? .9 : .5) * dk;
       hemi.color.copy(L.up); hemi.groundColor.copy(L.down); hemi.intensity = (L.ai + grey * .5 * (1 - L.night)) * dk; sun.color.copy(L.sun); sun.intensity = L.si * (1 - grey * .72) * dk; fill.color.copy(L.sun).lerp(L.up, .55); fill.intensity = lerp(.35, 1.15, smooth(.8, .97, ((s % 2) + 2) % 2 > 1.9 ? .97 : clamp(((s % 2) + 2) % 2))) * lerp(1, .55, L.night) * dk;
       const v = D.v.clone(); v.y = Math.max(v.y, .16); sun.position.copy(v.normalize().multiplyScalar(34));
       glow.color.set("#BFE3F4").lerp(new T.Color("#FFDC7A"), smooth(.25, .8, L.night + grey * .2)).multiplyScalar(lerp(1, .8, st.dim)); halo.opacity = smooth(.3, 1, L.night) * .8 * (1 - st.dim * .6);
@@ -298,7 +298,7 @@ export default {
     /* ---------------------------------------------------------- life */
     let ro = 0, detail = 2;
     /* a phone that can't keep up gets fewer pixels, not fewer things */
-    env.onSlow((again) => { detail = detail > 1.3 ? 1.25 : 1; resize(); if (detail > 1) again(); else gl.shadowMap.enabled = !(sun.castShadow = false); env.emit("slow", { detail }); });
+    env.onSlow((again) => { detail = detail > 1.3 ? 1.25 : 1; resize(); if (detail > 1) again(); else { sun.shadow.mapSize.set(512, 512); sun.shadow.map?.dispose(); sun.shadow.map = null; gl.shadowMap.needsUpdate = true; } env.emit("slow", { detail }); });
     /* phones take the graphics away from an app in the background; when they come back, everything is drawn anew */
     env.on(canvas, "webglcontextlost", (e) => { e.preventDefault(); env.host.classList.add("lost"); });
     env.on(canvas, "webglcontextrestored", () => { env.host.classList.remove("lost"); gl.shadowMap.needsUpdate = true; applySky(); kick(); });
@@ -336,7 +336,7 @@ export default {
       /* the sea at any height, from low to high tide, and how dark the sand is that it just left */
       tide(y, wetTo = -9, damp = 0) { sea.position.y = y; seaU.shift.value = tideLine(y) - tideLine(0); seaU.line.value = tideLine(0) + .004; seaU.thin.value = 1; sea.material.transparent = true; clay.userData.wet.value = wetTo; clay.userData.damp.value = damp; if (env.reduced) kick(); },
       /* n shells in reach of the highest wave */
-      shells(n) { const out = []; for (let i = 0; i < n; i++) { const c = new Clay(), l = new Clay(), row = i % 6, a = SHORE + .01 + (row - 2.5) * .05 + (i > 5 ? .025 : 0), [x, z] = beach(a, i > 5 ? .715 : .668, R); BUILD.shell(c, l, 1, rng(hash("shell" + i)), {}); const m = mesh(c); m.position.set(x, soil(x, z, R) + .01, z); m.rotation.y = i * 1.7; m.scale.setScalar(.62); scene.add(m); out.push(m); } gl.shadowMap.needsUpdate = true; return out; },
+      shells(n) { const out = []; for (let i = 0; i < n; i++) { const c = new Clay(), l = new Clay(), a = SHORE + (i - (n - 1) / 2) * .052, [x, z] = beach(a, .672 + (i % 2) * .022, R); BUILD.shell(c, l, 1, rng(hash("shell" + i)), {}); const m = mesh(c); m.position.set(x, soil(x, z, R) + .01, z); m.rotation.y = i * 1.7; m.scale.setScalar(.62); scene.add(m); out.push(m); } gl.shadowMap.needsUpdate = true; return out; },
       poster(w = 240) { kick(); const c = document.createElement("canvas"); c.width = w; c.height = Math.round(w * H / W); c.getContext("2d").drawImage(canvas, 0, 0, c.width, c.height); return c.toDataURL("image/webp", .6); },
       destroy() { clear(still); junk.forEach(g => g.dispose()); scene.traverse(o => { o.geometry?.dispose(); o.material?.dispose?.(); }); gl.dispose(); gl.forceContextLoss(); },
     };

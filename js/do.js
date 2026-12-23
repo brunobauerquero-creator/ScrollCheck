@@ -137,6 +137,7 @@ const Player = (() => {
     if (id === "timer") { if (result?.early) return finish(); root().insertAdjacentHTML("beforeend", `<div class="pl-bottom">${btn("I did it", "pl-done", "btn-primary")}</div>`); return; }
     finish(result || {});
   });
+  document.addEventListener("mod:sound", () => { const b = $("[data-act=pl-sound]", root()); if (b) { b.setAttribute("aria-pressed", "true"); b.innerHTML = icon("volume-2"); } });
   document.addEventListener("mod:failed", (e) => { if (cur && root().contains(e.target)) { toast("That didn't load. You can still do it, and I'll keep the time."); const c = cur.c; cur = null; start(c, { spec:{ mod:"timer", o:{ title:c.t, min:Math.max(5, c.min) } } }); } });
   return { week, lamp, start, finish, land, close, stop, home, goodNight, open, get cur() { return cur; } };
 })();

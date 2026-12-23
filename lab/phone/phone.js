@@ -15,6 +15,7 @@
   }
   const yes = [["No", "btn-ghost", "no"], ["Yes", "btn-primary", "yes"]];
   async function run() {
+    $("#bar").hidden = false;
     note("Phone", navigator.userAgent.replace(/^Mozilla\/5\.0 /, "").slice(0, 130)); note("Screen", `${innerWidth} x ${innerHeight} at ${devicePixelRatio}`); note("Opened as", matchMedia("(display-mode: standalone)").matches || navigator.standalone ? "installed app" : "browser page"); note("Reduced motion", Stage.reduced ? "on" : "off");
     screen("Watch the island", "I'm measuring how smoothly your phone draws it. Three scenes, about 25 seconds."); await speed("Island", "world", { ...place, view:"explore" }, 6000); next(); await speed("Figure", "moves", { set:"dance", place }, 5000); next(); const f = (await Stage.load("future")).default; await speed("Walk", "future", Object.values(f.states)[0], 5000); next();
     if (!quick && await ask("Did that look smooth?", "The island, the dancing figure and the path.", yes) === "no") R.push("Seen: it did not look smooth");

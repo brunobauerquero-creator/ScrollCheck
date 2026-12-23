@@ -49,8 +49,8 @@ const Stage = (() => {
         const gap = now - l.last; if (gap < l.gap) continue;
         const dt = l.last ? Math.min(gap, Math.max(100, (l.gap + 2) * 1.6)) / 1000 : 0; // never jumps after a stall, but slow loops keep true time
          l.last = now; l.t += dt;
-        // a device that can't keep up: two seconds at less than about 60 % of the wanted pace, then the module may draw more simply
-        if (dt && i.onSlow && l.gap < 40) { i.pace = (i.pace ?? 1) * .97 + Math.min(1, (l.gap + 2) / gap) * .03; if (i.pace < .6 && l.t > 2) { const f = i.onSlow; i.onSlow = null; i.pace = 1; i.slowed = (i.slowed || 0) + 1; f(() => { i.onSlow = f; }); } }
+        // a device that can't keep up: about two seconds at less than 60 % of the wanted pace, measured in time and not in frames, then the module may draw more simply
+        if (dt && i.onSlow && l.gap < 40) { const w = 1 - Math.exp(-Math.min(gap, 1000) / 1500); i.pace = (i.pace ?? 1) * (1 - w) + Math.min(1, (l.gap + 2) / gap) * w; if (i.pace < .6 && i.frames > 5) { const f = i.onSlow; i.onSlow = null; i.pace = 1; i.slowed = (i.slowed || 0) + 1; f(() => { i.onSlow = f; }); } }
         const a = performance.now(); l.fn(dt, l.t); i.cost = i.cost * .95 + (performance.now() - a) * .05; i.frames++;
       }
       if (i.loops.size) i.raf = requestAnimationFrame(step);

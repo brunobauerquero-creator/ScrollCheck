@@ -1,7 +1,7 @@
 # Progress
 
 ## Where things stand
-All three rounds are live, the newest as version 4.2.1. Everything in `docs/VISION.md` is live. What is left is listed under "Still weak" below.
+All three rounds are live, the newest as version 4.3.0. Everything in `docs/VISION.md` is live. What is left is listed under "Still weak" below.
 
 ## Decisions, one line each
 - The tag `before-alive` marks the app before this work.
@@ -75,8 +75,26 @@ Asked what the app is, from pictures alone, the reviewer wrote: "A gentle compan
 - Badges, trophy count, levels, the row of day ticks, "last week" next to this week.
 - A picture of an island made of dots as the end of the check: the real one says more.
 
+## After the three rounds: phone, figure, words (4.3.0)
+- No iOS Simulator on this machine (Xcode is missing), so nothing here replaces a real phone. `/lab/phone/` measures speed, vibration, sound, voices, turning the phone over, leaving and coming back, and press and hold, and gives a text to copy.
+- Hardened for phones: graphics that the system takes away in the background come back, a device that can't keep up gets fewer pixels instead of fewer things.
+- A real bug found on the way: with reduced motion the clock of slow loops ran two to five times too slowly. Fixed, with a check.
+- The figure and the tide are now 3D and happen on the person's own island. The drawn versions remain for browsers without 3D.
+- All 272 phrases were looked up: 24 were replaced or got a note, among them Swedish "Snälla" (not how you order), a French card that existed twice, and forms that differ for men and women. Sources in `docs/WORDS.md`.
+
+### Fresh-eyes review 4 (with a movement teacher's eye)
+| Finding | What happened |
+|---|---|
+| Cobra without hands on the floor, a rest pose that hovers, locked knees under "knees soft" | Every pose worked out again so that hands, knees and toes touch the mat, and the body does what the words say |
+| "Round and arch" (found while checking) bent the wrong way for each cue | Turned around |
+| Neck stretch rocks instead of resting | Ten seconds a side, staying at each end |
+| Evening shallows look like sand | They take their colour from the deep water |
+| Water starts after the word, eye splits between text and edge | It sets off with the word, and the words stand on the water |
+| "5 minutes in all" counts down | "5 minutes left" |
+| Moves that face the floor need a sound | Offered at the start, off until turned on |
+
 ## Still weak
-- Two styles live side by side: the 3D island, and flat drawings in the films, the moving figure and the breathing beach.
-- The word cards were written without a native speaker's review, above all for Hungarian, Polish, Japanese, Korean, Mandarin and Arabic.
+- No native speaker has judged tone or region of the word cards. `docs/WORDS.md` is laid out for that.
+- The films are still flat drawings. They are explainers, so this is a style, not a gap, but it shows.
 - An island with one kind of activity gets crowded with one kind of thing (Claire's windmills).
-- Speed, vibration, turning the phone over and voices were only tested in browsers on a computer.
+- Speed, vibration, turning the phone over and voices still wait for the first result from a real phone.

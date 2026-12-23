@@ -2,6 +2,7 @@
    Runs independent groups side by side against a local server, prints what failed and writes docs/checks.json. */
 import { execFileSync } from "node:child_process";
 import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "node:fs";
+import { AsyncLocalStorage } from "node:async_hooks";
 import { gzipSync } from "node:zlib";
 import { serve } from "./serve.mjs";
 import { launch, PHONE } from "./browser.mjs";
@@ -11,21 +12,26 @@ const BUDGET = { firstLoadKB:330, placeKB:175, moduleKB:20, firstScreenMs:2500, 
 const PEOPLE = ["lena", "jonas", "sofia", "adam", "claire"];
 const { server, url } = await serve(0);
 const flat = await launch({ args:["--disable-gpu", "--disable-webgl", "--disable-3d-apis"] }), full = await launch();
+const scope = new AsyncLocalStorage(); // what a check opened is closed again, also when it fails
 async function check(group, name, fn) {
   if (only && !`${group} ${name}`.includes(only)) return;
   const at = Date.now(); let ok = true, note = "";
-  try { note = (await fn()) || ""; } catch (e) { ok = false; note = e.message.split("\n").slice(0, 3).join(" ").slice(0, 900); }
+  const opened = []; try { note = (await scope.run(opened, fn)) || ""; } catch (e) {  ok = false; note = e.message.split("\n").slice(0, 3).join(" ").slice(0, 900); }
+  for (const p of opened) await p.close().catch(() => {});
   results.push({ group, name, ok, note, ms:Date.now() - at }); console.log(`${ok ? "  ok  " : " FAIL "} ${group}: ${name}${note ? `  (${note})` : ""}`);
 }
 const must = (v, msg) => { if (!v) throw new Error(msg); };
+/* one software renderer draws all 3D pages here, so only three of them are open at a time */
+const seats = { free:3, line:[] }, sit = async () => { if (seats.free > 0) seats.free--; else await new Promise(ok => seats.line.push(ok)); }, leave = () => { const n = seats.line.shift(); if (n) n(); else seats.free++; };
 /* a page that remembers everything that went wrong on it */
 async function open(browser, path, opts = {}) {
-  const { init, clock, ...ctxOpts } = opts, ctx = await browser.newContext({ ...PHONE, deviceScaleFactor:1, ...ctxOpts }), page = await ctx.newPage(), bad = [], hosts = new Set();
+  const { init, clock, ...ctxOpts } = opts, heavy = browser === full; if (heavy) await sit(); let up = heavy; const ctx = await browser.newContext({ ...PHONE, deviceScaleFactor:1, ...ctxOpts }), page = await ctx.newPage(), bad = [], hosts = new Set();
   await ctx.route(/open-meteo/, r => r.fulfill({ json:{ current:{ temperature_2m:14.2, weather_code:1, wind_speed_10m:9 } } }));
   page.on("pageerror", e => bad.push(e.message)); page.on("console", m => m.type() === "error" && bad.push(m.text().slice(0, 200))); page.on("request", r => hosts.add(new URL(r.url()).hostname)); page.on("response", r => r.status() >= 400 && bad.push(`${r.status()} ${r.url()}`));
   if (init) await ctx.addInitScript(init); if (clock) await page.clock.install({ time:new Date(clock) });
   await page.goto(url + path); page.setDefaultTimeout(8000);
-  return { page, ctx, bad, hosts, clean:() => must(!bad.length, `page errors: ${bad.slice(0, 2).join(" | ")}`), close:() => ctx.close() };
+  const out = { page, ctx, bad, hosts, clean:() => must(!bad.length, `page errors: ${bad.slice(0, 2).join(" | ")}`), close:async () => { await ctx.close(); if (up) { up = false; leave(); } } };
+  scope.getStore()?.push(out); return out;
 }
 const nav = (page, hash) => page.evaluate(h => { location.hash = h; }, hash).then(() => page.waitForTimeout(60));
 
@@ -193,7 +199,7 @@ jobs.push(() => check("webkit", "the main way through in the engine iPhones use,
   const { webkit, devices } = await import("playwright"); if (!existsSync(webkit.executablePath())) return "skipped, not installed (npx playwright install webkit)";
   const b = await webkit.launch(); try {
     const p = await open(b, "?profile=lena&time=16:20", { ...devices["iPhone 15"], deviceScaleFactor:1 }), { page } = p; page.setDefaultTimeout(20000); await page.waitForFunction(() => Place.api, null, { timeout:30000 }); must(!(await page.evaluate(layout)).length, `layout: ${await page.evaluate(layout)}`); await page.click("[data-act=do]"); await page.waitForSelector(".player:not([hidden]) [data-state=running]"); if (await page.locator(".tm-go").count()) await page.click(".tm-go"); await page.evaluate(() => Player.finish()); await page.waitForSelector(".hold-b"); await page.waitForTimeout(400); await hold(page); await page.waitForSelector(".bye h2"); await page.click(".bye-stay"); await page.waitForSelector(".hero-card.rest");
-    for (const v of ["future", "check/profile", "you", "paths", "catch/Instagram"]) { await nav(page, "#/" + v); await page.waitForTimeout(300); } p.clean(); await p.close(); return "iPhone 15 size";
+    for (const [id, cat] of [["g_breathe", "calm"], ["g_stretch", "move"]]) { await page.evaluate(([id, cat]) => { Player.start({ id, t:"x", d:"", cat, min:2, kind:"act" }); }, [id, cat]); await page.waitForSelector(".pl-beach [data-state=running] canvas"); await page.waitForTimeout(700); await page.click("[data-act=pl-stop]"); } for (const v of ["future", "check/profile", "you", "paths", "catch/Instagram"]) { await nav(page, "#/" + v); await page.waitForTimeout(300); } p.clean(); await p.close(); return "iPhone 15 size";
   } finally { await b.close(); }
 }));
 await Promise.all(Array.from({ length:7 }, async () => { while (jobs.length) await jobs.shift()(); }));

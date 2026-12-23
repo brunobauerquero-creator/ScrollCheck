@@ -17,7 +17,7 @@ export default {
       host.innerHTML = `<p class="cd-how">${phase === 0 ? "Say it out loud, twice." : open ? "Was that it?" : "Say it before you turn the card."}</p>
         <div class="cd-deck" style="--left:${Math.min(3, left - 1)}"><button class="cd-card ${open || phase === 0 ? "open" : ""}" ${phase === 0 ? "disabled" : ""} aria-label="${phase === 0 ? "" : open ? "" : `${c.m}. Turn the card`}"><span class="cd-side cd-front"><small>${L.explain ? "What do you say?" : "How do you say"}</small><em>${c.m}</em></span><span class="cd-side cd-back">${word(c)}<em>${c.m}</em></span></button></div>
         <div class="cd-btns">${phase === 0 ? `${voice() ? `<button class="btn btn-ghost cd-say">${SPK}Hear it</button>` : ""}<button class="btn btn-primary cd-next">I said it</button>` : open ? `<button class="btn btn-ghost cd-hard">Once more later</button><button class="btn btn-primary cd-ok">Got it</button>` : `<button class="btn btn-primary cd-turn">Turn it over</button>`}</div>
-        <p class="cd-left">${phase === 0 ? "First round" : again.length || queue !== cards ? "From memory" : "From memory"}, ${left === 1 ? "last card" : `${left} to go`}</p>`;
+        <p class="cd-left">${left === 1 ? "The last one" : `${left} left`}${phase === 0 ? ", then once from memory" : ""}</p>`;
       const card = host.querySelector(".cd-card"), q = (s, f) => { const b = host.querySelector(s); if (b) env.on(b, "click", f); return b; };
       if (dir && !env.reduced) host.querySelector(".cd-deck").animate([{ opacity:0, transform:"translateX(28px) rotate(2deg)" }, { opacity:1, transform:"none" }], { duration:240, easing:"cubic-bezier(.23,1,.32,1)" });
       q(".cd-say", speak); q(".cd-next", next); q(".cd-ok", next); q(".cd-hard", () => { again.push(c); next(); });

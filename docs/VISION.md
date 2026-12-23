@@ -37,6 +37,9 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 22 | **Desktop layout** that uses the width | Fix | live |
 | 23 | **No badges, streaks or shaming levels** | They work against the idea | live |
 | 24 | **Automated checks** for five people, flows, sizes, offline, budgets | Protects the experience | live |
+| 25 | **One world.** The figure moves on the person's own beach, and breathing raises the real sea there | The help happens in your place, not in a drawing of another app | live |
+| 26 | **Word cards with a source for every phrase** (`docs/WORDS.md`) | Nobody should learn something nobody says | live |
+| 27 | **A test for real phones** at `/lab/phone/` | Two minutes on a phone answer what a computer can't | live |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |

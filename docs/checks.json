@@ -1,7 +1,7 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T15:17",
- "seconds": 70,
+ "when": "2026-12-23T15:35",
+ "seconds": 73,
  "passed": 74,
  "failed": 0,
  "budgets": {
@@ -41,12 +41,12 @@
   },
   {
    "group": "flows",
-   "name": "lena: do it, finish it, goodbye, rest",
+   "name": "jonas: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "jonas: do it, finish it, goodbye, rest",
+   "name": "lena: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -73,17 +73,17 @@
   },
   {
    "group": "flows",
-   "name": "keyboard only: do it and finish",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
    "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
    "name": "adam: do it, finish it, goodbye, rest",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "keyboard only: do it and finish",
    "status": "pass"
   },
   {
@@ -143,9 +143,9 @@
   },
   {
    "group": "flows",
-   "name": "Sunday: the week as a film, with an end",
+   "name": "adam: caught opening Instagram",
    "status": "pass",
-   "note": "5 things"
+   "note": "Make a weekend plan with a friend"
   },
   {
    "group": "flows",
@@ -154,20 +154,20 @@
   },
   {
    "group": "flows",
-   "name": "adam: caught opening Instagram",
+   "name": "Sunday: the week as a film, with an end",
    "status": "pass",
-   "note": "Make a weekend plan with a friend"
-  },
-  {
-   "group": "flows",
-   "name": "letting a worry go ends with the boat and stores nothing",
-   "status": "pass"
+   "note": "5 things"
   },
   {
    "group": "flows",
    "name": "claire: caught opening Instagram",
    "status": "pass",
    "note": "Stretch for 5 minutes"
+  },
+  {
+   "group": "flows",
+   "name": "letting a worry go ends with the boat and stores nothing",
+   "status": "pass"
   },
   {
    "group": "flows",
@@ -197,12 +197,12 @@
   },
   {
    "group": "modules",
-   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -244,7 +244,7 @@
    "group": "modules",
    "name": "moves: lasts as long as the app says",
    "status": "pass",
-   "note": "5: 5.3, 7: 6.7, 3: 3, 10: 10.5, 20: 19.6 minutes"
+   "note": "5: 5.3, 7: 6.7, 3: 3, 10: 10.7, 20: 19.6 minutes"
   },
   {
    "group": "modules",
@@ -289,11 +289,6 @@
   },
   {
    "group": "modules",
-   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "cards: a full round by keyboard",
    "status": "pass"
   },
@@ -304,14 +299,14 @@
   },
   {
    "group": "modules",
-   "name": "every word card has a source",
-   "status": "pass",
-   "note": "272 phrases"
+   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
   },
   {
    "group": "modules",
-   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
-   "status": "pass"
+   "name": "every word card has a source",
+   "status": "pass",
+   "note": "272 phrases"
   },
   {
    "group": "modules",
@@ -320,19 +315,24 @@
   },
   {
    "group": "modules",
-   "name": "the phone test page runs through",
-   "status": "pass",
-   "note": "14 lines"
+   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
+   "status": "pass"
   },
   {
    "group": "modules",
-   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
+   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
    "name": "world: starts, pauses and cleans up in 7 states, with and without motion",
    "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "the phone test page runs through",
+   "status": "pass",
+   "note": "14 lines"
   },
   {
    "group": "offline",
@@ -353,7 +353,7 @@
    "group": "place",
    "name": "a slow phone gets fewer pixels, not fewer things",
    "status": "pass",
-   "note": "simpler after 1 step"
+   "note": "simpler after 2 steps"
   },
   {
    "group": "place",
@@ -363,7 +363,7 @@
   },
   {
    "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
+   "name": "adam: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
   },
@@ -375,13 +375,7 @@
   },
   {
    "group": "screens",
-   "name": "claire: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "48 screens"
-  },
-  {
-   "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "48 screens"
   },
@@ -392,16 +386,22 @@
    "note": "48 screens"
   },
   {
+   "group": "screens",
+   "name": "claire: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "48 screens"
+  },
+  {
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 2021 ms, place after 2077 ms, 1.05 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 2162 ms, place after 2198 ms, 1.13 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.12, moves 0.2, beat 0.03 ms"
+   "note": "breathe 0.07, moves 0.13, beat 0.01 ms"
   },
   {
    "group": "webkit",

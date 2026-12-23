@@ -593,9 +593,12 @@ body.sky-dark[data-view="now"],body.sky-dark[data-view="place"],body.sky-dark[da
 .pl-beach .pl-bottom{position:absolute;inset:auto 0 0}
 .pl-moves.pl-beach .mv-panel{padding-bottom:calc(68px + env(safe-area-inset-bottom,0px))}
 .pl-breathe.pl-beach .btn-quiet{color:#1F2A44;background:rgba(255,255,255,.7);max-width:200px;margin-inline:auto;display:flex}
-.pl-breathe.pl-beach .br-ui,.lab .br:has(.br-world) .br-ui{top:13%;color:var(--on-br,#1F2A44)}
+.pl-breathe.pl-beach .br-ui,.lab .br:has(.br-world) .br-ui{top:31%;color:var(--on-br,#1F2A44)}
 .br:has(.br-world) .br-w{text-shadow:0 0 16px rgba(255,255,255,.55)}
 .br-night:has(.br-world) .br-w{text-shadow:0 1px 14px rgba(16,24,52,.7)}
 .lost .place-canvas{opacity:0!important}
 .br-night:has(.br-world) .br-ui{color:#EDEBFA!important}
 .mv-3d .mv-panel>*{width:100%;max-width:560px;margin-inline:auto}
+.br:has(.br-world) .br-ui{font-size:18px}
+.mv-sound{font-size:14px;min-height:44px;margin:0 auto}
+.br-late:has(.br-world) .br-ui p{text-shadow:0 1px 14px rgba(16,24,52,.65)}
