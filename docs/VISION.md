@@ -22,16 +22,16 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 7 | **Phone-down mode.** The sun in your place sets over exactly the time you chose. Turning the phone over starts it where the device allows | The timer rewards not looking | live |
 | 8 | **The finish.** Press and hold, it lands in your place, then the app says goodbye | The most important moment gets a body and an end | live |
 | 9 | **Goodbye and rest.** After finishing, Now rests instead of suggesting more | No loop | live |
-| 10 | **The catcher.** A feed that loses its pull in five seconds and leaves one good choice | The moment the product exists for | planned |
-| 11 | **Walk into your future.** Scroll along a path from today's step to 5, 10 and 20 years | Makes the goal a place, with today in the foreground | planned |
-| 12 | **The check as a story.** Your own hours drawn to scale as a year of days, then what a part of them could become | Honest and warm instead of bars | planned |
-| 13 | **The lighthouse** for sleepless nights. Its beam breathes with you while the screen goes dark | Helps, then disappears | planned |
-| 14 | **Life satisfaction as a sky.** Raise the sun to answer; the weeks become a ridge you walked | The number the app is about gets a picture | planned |
-| 15 | **Your drawing becomes a sail,** and a worry you wrote down leaves as a paper boat | Things you make live on, things that weigh on you leave | planned |
-| 16 | **Films made in code:** how a feed pulls, what ScrollWell does, setting up the catcher on iPhone and Android | Explains without a wall of text | planned |
-| 17 | **The Sunday film.** Twenty seconds in your place from what you did this week | A real ending to the week | planned |
+| 10 | **The catcher.** A feed that loses its pull in five seconds and leaves one good choice | The moment the product exists for | live |
+| 11 | **Walk into your future.** Scroll along a path from today's step to 5, 10 and 20 years | Makes the goal a place, with today in the foreground | live |
+| 12 | **The check as a story.** Your own day drawn to scale, then what one quarter hour of it becomes. The whole year only on request | Honest and warm instead of bars | live |
+| 13 | **The lighthouse** for sleepless nights. Its beam breathes with you while the screen goes dark | Helps, then disappears | live |
+| 14 | **Life satisfaction as a sky.** Raise the sun to answer; the weeks become a ridge you walked | The number the app is about gets a picture | live |
+| 15 | **Your drawing becomes a sail,** and a worry you wrote down leaves as a paper boat | Things you make live on, things that weigh on you leave | live |
+| 16 | **Films made in code:** how a feed pulls, what ScrollWell does, setting up the catcher on iPhone and Android | Explains without a wall of text | live |
+| 17 | **The Sunday film.** Twenty seconds in your place from what you did this week | A real ending to the week | live |
 | 18 | **Trailer** as a video file | Shows it to others | planned |
-| 19 | **Welcome back** after time away | Being away was good | planned |
+| 19 | **Welcome back** after time away | Being away was good | live |
 | 20 | **Day opens on now,** not on the faded morning | Fix | live |
 | 21 | **Fonts ship with the app,** works offline in full | Keeps the privacy promise | live |
 | 22 | **Desktop layout** that uses the width | Fix | live |

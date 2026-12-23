@@ -3,7 +3,7 @@ export default {
   id:"write", title:"A sheet of paper", about:"One question at a time. Keep what you wrote on this device, or fold it into a paper boat and let it sail away. Letting go stores nothing.",
   states:{ "Three lines":{ lines:["What went well today?", "What would you do differently?", "What are you grateful for?"] }, "On your mind":{ lines:["What's on your mind? Everything. Nobody reads this."], letgo:true, big:true }, "Letting go":{ lines:["What's on your mind?"], letgo:true, big:true, text:["The talk on Thursday. And I still have to call the landlord."], fold:true } },
   create(env, o) {
-    const { host, el, esc } = env, L = o.lines, ans = o.text ? [...o.text] : L.map(() => ""); let i = 0; host.classList.add("wr");
+    const { host, el, esc } = env, L = o.lines, ans = o.text ? [...o.text] : L.map(() => ""); let i = 0; host.classList.add("wr"); if (o.night) host.classList.add("wr-night");
     const box = el("div", "wr-in"); host.append(box);
     function ask() {
       const last = i === L.length - 1;

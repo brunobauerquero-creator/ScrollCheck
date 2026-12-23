@@ -24,7 +24,7 @@ export default {
       host.innerHTML = `<p class="cl-who">${way === "call" ? "You say" : "You write"}${o.who ? ` to ${esc(o.who)}` : ""}</p><blockquote class="cl-line" aria-live="polite"><span>${esc(line)}</span></blockquote>
         <button class="linkbtn cl-other">Another line</button>
         <div class="cl-moods" role="group" aria-label="What it's about">${Object.keys(set).map(m => `<button class="pick" data-m="${m}" aria-pressed="${m === mood}">${NAMES[m]}</button>`).join("")}</div>
-        <div class="cl-btns">${way === "call" ? `<button class="btn btn-primary cl-go">I'm calling now</button><p class="cl-hint">Open your phone app, press call, say the line. That was the hard part.</p>` : `<button class="btn btn-primary cl-share">${share ? "Send it" : "Copy it"}</button><button class="btn btn-ghost cl-go">I sent it</button>`}</div>`;
+        <div class="cl-btns">${way === "call" ? `<button class="btn btn-primary cl-go">I'm calling now</button><p class="cl-hint">Open your phone app, press call, and say the line.</p>` : `<button class="btn btn-primary cl-share">${share ? "Send it" : "Copy it"}</button><button class="btn btn-ghost cl-go">I sent it</button>`}</div>`;
       if (anim && !env.reduced) host.querySelector(".cl-line").animate([{ opacity:0, transform:"translateY(10px) rotate(-1deg)" }, { opacity:1, transform:"none" }], { duration:260, easing:"cubic-bezier(.23,1,.32,1)" });
       env.on(host.querySelector(".cl-other"), "click", () => { i = (i + 1) % set[mood].length; draw(true); host.querySelector(".cl-other").focus(); });
       host.querySelectorAll("[data-m]").forEach(b => env.on(b, "click", () => { mood = b.dataset.m; i = 0; draw(true); }));

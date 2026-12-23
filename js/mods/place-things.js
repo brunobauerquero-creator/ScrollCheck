@@ -101,6 +101,17 @@ export const BUILD = {
     for (let i = 0; i < 7; i++) c.add(box(.9, .08, .3), i % 2 ? "#C98F74" : "#BC8068", { y:.34, z:i * .36 });
     [[0, .1], [0, 2.1]].forEach(([, z]) => { c.add(cyl(.07, .07, 1.3, 7), DARKWOOD, { x:.4, y:0, z }); c.add(cyl(.07, .07, 1.3, 7), DARKWOOD, { x:-.4, y:0, z }); });
   },
+  /* a place of work: the same house shape, told apart by what is on its roof */
+  work(c, l, g, r, ctx) {
+    const e = ctx.emblem || "star", wall = { heart:"#FFFFFF", bolt:"#FFF0C2", school:"#FFE4DC", pencil:"#E4F3FB", star:CREAM }[e], top = { heart:CORAL, bolt:"#3E6FA3", school:CORAL, pencil:"#3E6FA3", star:SUN }[e];
+    c.add(box(2.3, 1.15, 1.4), wall, { y:.57 }).add(box(2.5, .16, 1.6), top, { y:1.22 }).add(box(.5, .8, .06), INK, { y:.4, z:.71 }).add(box(1, .1, .5), "#EADFE8", { y:.05, z:.95 });
+    [-.78, .78].forEach(x => l.add(box(.46, .5, .05), "#fff", { x, y:.66, z:.71 })); c.add(cyl(.05, .05, .5, 6), INK, { y:1.5 });
+    if (e === "heart") c.add(ball(.25, 2), CORAL, { x:-.17, y:2.06 }).add(ball(.25, 2), CORAL, { x:.17, y:2.06 }).add(cone(.37, .46, 14), CORAL, { y:1.8, rx:Math.PI });
+    else if (e === "bolt") c.add(box(.2, .5, .12), SUN, { x:.08, y:2.14, rz:-.42 }).add(box(.42, .15, .12), SUN, { y:1.98, rz:.12 }).add(box(.2, .5, .12), SUN, { x:-.07, y:1.8, rz:-.42 });
+    else if (e === "school") c.add(cyl(.34, .34, .12, 20), "#FFFFFF", { y:1.98, rx:Math.PI / 2 }).add(box(.05, .24, .04), INK, { y:2.06, z:.09 }).add(box(.2, .05, .04), INK, { x:.08, y:1.98, z:.09 });
+    else if (e === "pencil") c.add(cyl(.12, .12, .72, 6), SUN, { y:2.12, rz:-.5 }).add(cone(.12, .24, 6), "#F6D2B0", { x:-.23, y:1.7, rz:Math.PI - .5 }).add(cyl(.12, .12, .12, 6), CORAL, { x:.2, y:2.48, rz:-.5 });
+    else for (let i = 0; i < 5; i++) { const a = i / 5 * Math.PI * 2 + Math.PI / 2; c.add(cone(.13, .4, 4), SUN, { x:Math.cos(a) * .2, y:2.02 + Math.sin(a) * .2, rz:a - Math.PI / 2, sz:.5 }); }
+  },
   rock(c, l, g, r) { c.add(ball(.5 + r() * .3, 1), "#C8BFD2", { y:.05, sy:.6, ry:r() * 6 }); },
   sign(c, l, g, r, ctx) { c.add(cyl(.05, .06, 1.1, 6), WOOD, { y:.55 }).add(box(1, .42, .08), ctx.color || CORAL, { y:1.05 }).add(cone(.21, .3, 4), ctx.color || CORAL, { x:.6, y:1.05, rz:-Math.PI / 2, sz:.2 }); },
 };

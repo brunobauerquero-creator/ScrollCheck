@@ -465,7 +465,7 @@ const ACTIVITIES = [
   { id:"g_angelou", t:"Focus in your one place", d:"Go to the spot you keep for deep work, like Maya Angelou's writing room. 25 minutes, phone in another room.", cat:"focus", min:25, e:2, where:"any", tod:["morning","afternoon"], m:"angelou", v:["focus"] },
   { id:"g_call", t:"Call someone you miss", d:"A real voice beats ten stories. Ten minutes is enough.", cat:"social", min:15, e:2, where:"any", tod:["midday","afternoon","evening"], v:["friends","family"] },
   { id:"g_thanks", t:"Send a thank-you message", d:"To someone who helped you lately. Two sentences.", cat:"social", min:3, e:1, where:"any", tod:["morning","midday","afternoon","evening"], v:["friends","family","helping"] },
-  { id:"g_plan_we", t:"Make a weekend plan with a friend", d:"A fixed time and place. \"We should meet\" doesn't count.", cat:"social", min:5, e:1, where:"any", tod:["midday","afternoon","evening"], v:["friends"] },
+  { id:"g_plan_we", t:"Make a weekend plan with a friend", d:"A day, a time and a place, so it really happens.", cat:"social", min:5, e:1, where:"any", tod:["midday","afternoon","evening"], v:["friends"] },
   { id:"g_cook", t:"Cook something new", d:"A recipe you've never made. Simple is fine.", cat:"create", min:45, e:2, where:"home", tod:["evening"], v:["making","family"] },
   { id:"g_stretch", t:"Stretch for 10 minutes", d:"Neck, back, hips. Slowly.", cat:"move", min:10, e:1, where:"home", tod:["early","morning","afternoon","evening"], v:["sport","calm"] },
   { id:"g_walk", t:"A 20 minute walk, phone in your pocket", d:"No destination needed. Look up instead of down.", cat:"outside", min:20, e:1, where:"out", tod:["morning","midday","afternoon","evening"], v:["outside","calm","sport"] },

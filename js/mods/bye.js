@@ -11,7 +11,7 @@ export default {
     env.on(env.host, "pointerdown", () => { t = Math.min(t, lag * .4); });
     return { start() {
       env.say(`${o.line} ${o.sub} ${o.out}`);
-      env.loop((dt) => { t += dt; const want = Math.min(1, Math.max(0, (t - lag) / len)); d += (want - d) * Math.min(1, dt * 2.4); box.style.setProperty("--d", d.toFixed(3)); stay.style.opacity = String(Math.max(.0, 1 - d * 2.2)); env.emit("dim", { d }); if (t > lag + len + 1.5 && !box.classList.contains("gone")) box.classList.add("gone"); if (t < lag) box.classList.remove("gone"); }, 24);
+      env.loop((dt) => { t += dt; const want = Math.min(1, Math.max(0, (t - lag) / len)); d += (want - d) * Math.min(1, dt * 2.4); box.style.setProperty("--d", d.toFixed(3)); stay.style.opacity = String(Math.max(.0, 1 - d * 1.35)); env.emit("dim", { d }); if (t > lag + len + 1.5 && !box.classList.contains("gone")) box.classList.add("gone"); if (t < lag) box.classList.remove("gone"); }, 24);
     } };
   },
 };

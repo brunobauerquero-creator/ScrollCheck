@@ -55,7 +55,7 @@ function blankState() {
     onboard:{ done:false, step:0 },
     check:{ result:null, plan:null, checkins:[], news:null },
     paths:[], conn:{}, ics:null, added:[], log:[], skips:{}, ls:[], catches:{}, ctx:{ minutes:null, energy:null, where:null },
-    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{} };
+    doing:null, weather:null, catcherSet:false, place:null, rest:null, seen:null, prefs:{}, awake:0, sawFeed:false };
 }
 
 /* People who used the first Scroll Check on this device keep their result and plan. */
@@ -113,7 +113,7 @@ function tidyState(s, b) {
   const x = obj(s.ctx); s.ctx = { minutes:Number.isFinite(x.minutes) ? x.minutes : null, energy:Number.isFinite(x.energy) ? x.energy : null, where:["home", "any", "commute", "out"].includes(x.where) ? x.where : null };
   const d = obj(s.doing); s.doing = Number.isFinite(d.start) && CATS_OK.includes(d.cat) ? { id:str(d.id, 120), t:str(d.t), d:str(d.d, 300), cat:d.cat, min:num(d.min, 10), ic:pic(d.ic), kind:str(d.kind, 20), path:str(d.path, 60) || null, planId:ACT[d.planId] ? d.planId : null, golden:!!d.golden, where:str(d.where, 10) || null, start:d.start, runs:Number.isFinite(d.runs) ? d.runs : null, mod:str(d.mod, 20) || null } : null;
   const w = obj(s.weather); if (Number.isFinite(w.temp) && Number.isFinite(w.code)) { const [label, ic, wet] = WCODE(w.code); s.weather = { temp:w.temp, code:w.code, wind:num(w.wind), live:!!w.live, city:str(w.city, 20), at:num(w.at), label, ic, wet }; } else s.weather = null;
-  const q = obj(s.rest); s.rest = Number.isFinite(q.until) ? { until:q.until, id:str(q.id, 120), night:!!q.night } : null; s.seen = day(s.seen) || null; s.prefs = { sound:!!obj(s.prefs).sound }; s.created = day(s.created, ymd(now())); s.catcherSet = !!s.catcherSet;
+  const q = obj(s.rest); s.rest = Number.isFinite(q.until) ? { until:q.until, id:str(q.id, 120), night:!!q.night } : null; s.seen = day(s.seen) || null; s.prefs = { sound:!!obj(s.prefs).sound }; s.created = day(s.created, ymd(now())); s.catcherSet = !!s.catcherSet; s.awake = num(s.awake); s.sawFeed = !!s.sawFeed;
 }
 const persona = () => APP.mode === "own" ? null : PERSONAS.find(p => p.id === APP.mode);
 
@@ -485,19 +485,19 @@ function bedtime(at, rhythm, evs) {
 const TOD_WORD = { early:"morning", morning:"morning", midday:"day", afternoon:"afternoon", evening:"evening", late:"evening", night:"night" };
 function getContext(at = now(), opts = {}) {
   const st = APP.state, u = st.user, city = CITIES[u.city] || CITIES.other;
-  const evs = calendarFor(at), T = tod(at, bedtime(at, u.rhythm, evs)), mNow = at.getHours() * 60 + at.getMinutes();
+  const evs = calendarFor(at), awake = APP.state.awake > Date.now(), T = awake ? "evening" : tod(at, bedtime(at, u.rhythm, evs)), mNow = at.getHours() * 60 + at.getMinutes();
   const cur = evs.find(e => toMin(e.s) <= mNow && mNow < toMin(e.e));
   const next = evs.find(e => toMin(e.s) > mNow);
   const W = toMin(u.rhythm.wake); let S = toMin(u.rhythm.sleep); if (S <= W) S += 1440;
   const tNow = mNow < W - 60 ? mNow + 1440 : mNow;
   const untilSleep = S - tNow, untilNext = next ? toMin(next.s) - mNow : null;
-  const free = cur ? 0 : Math.max(0, Math.min(untilNext ?? 9999, untilSleep - 20));
+  const free = awake ? 60 : cur ? 0 : Math.max(0, Math.min(untilNext ?? 9999, untilSleep - 20));
   const health = hasKind("health") ? sampleData().health : null;
   const shortSleep = health && parseInt(health.sleep) < 6;
   const baseE = { early:2, morning:3, midday:2, afternoon:2, evening:2, late:1, night:1 }[T];
   const sun = sunLocal(at, city), weather = currentWeather();
   const ctx = {
-    at, T, evs, cur, next, free, untilNext, untilSleep, city, sun, weather, health, shortSleep,
+    at, T, awake, evs, cur, next, free, untilNext, untilSleep, city, sun, weather, health, shortSleep,
     dark:at < sun.rise || at > sun.set,
     minutes:opts.minutes ?? st.ctx.minutes ?? (cur ? 5 : clamp(free, 5, 120)),
     energy:opts.energy ?? st.ctx.energy ?? clamp(baseE - (shortSleep ? 1 : 0), 1, 3),
@@ -574,8 +574,8 @@ function candidates(ctx) {
       if (pl.k === "library") return add({ id:"place:" + i, kind:"place", place:pl, t:`Focus session at ${pl.n}`, d:`About ${pl.walk} minutes away. Phone in your bag, one task, one hour.`, cat:"focus", min:60, e:2, where:"out", ic:"library",
         tod:["morning","afternoon"], src:["maps"], tag:"Google Maps", why:["A quiet place near you"], tools:[`google-maps.places_nearby("library") → ${pl.n}, ${pl.walk} min walk`] });
       const sunset = (pl.k === "view" || pl.k === "water") && minsToSet > pl.walk && minsToSet < 90;
-      add({ id:"place:" + i, kind:"place", place:pl, t:sunset ? `Sunset at ${pl.n}` : `Walk to ${pl.n}`, d:sunset ? `Sunset is at ${hm(ctx.sun.set)}. It's about ${pl.walk} minutes on foot, so you'll make it if you leave now.` : `About ${pl.walk} minutes on foot. Go without a plan, come back calmer.`,
-        cat:"outside", min:pl.walk * 2 + 10, e:sunset ? 1 : 2, where:"out", ic:sunset ? "sunset" : "map-pin", v:["outside","adventure","calm"], tod:["morning","midday","afternoon","evening"], dayOnly:!sunset, golden:sunset,
+      add({ id:"place:" + i, kind:"place", place:pl, t:sunset ? `Sunset at ${pl.n}` : `Walk to ${pl.n}`, d:sunset ? `Sunset is at ${hm(ctx.sun.set)}, and it's about ${pl.walk} minutes on foot. ${minsToSet - pl.walk > 12 ? `Leave by ${fromMin(ctx.sun.set.getHours() * 60 + ctx.sun.set.getMinutes() - pl.walk - 5)} and you have time to sit down.` : "If you go now, you'll just catch it."}` : `About ${pl.walk} minutes on foot. Go without a plan, come back calmer.`,
+        cat:"outside", min:sunset ? clamp(Math.round((minsToSet + 10) / 5) * 5, pl.walk + 10, 100) : pl.walk * 2 + 10, e:sunset ? 1 : 2, where:"out", ic:sunset ? "sunset" : "map-pin", v:["outside","adventure","calm"], tod:["morning","midday","afternoon","evening"], dayOnly:!sunset, golden:sunset,
         src:["maps"], tag:"Google Maps", urg:sunset ? 18 : 0, why:[sunset ? `Golden hour: sunset at ${hm(ctx.sun.set)}` : "A place near you"], tools:[`google-maps.places_nearby("${pl.k}") → ${pl.n}, ${pl.walk} min walk`] });
     });
   }
@@ -612,6 +612,7 @@ function scoreCand(c, ctx) {
   if (c.min > ctx.minutes + 2) return null;
   if (ctx.T === "night" && c.kind !== "sleep" && c.cat !== "rest" && c.cat !== "calm") return null;
   if (c.tod && !c.tod.includes(ctx.T)) return null;
+  if (ctx.awake && (c.cat === "social" || c.where === "out" || c.id === "g_cook")) return null; // awake while others sleep: nothing that needs them, or the street
   if (c.dayOnly && ctx.dark) return null;
   if (ctx.where === "commute" && c.where !== "any") return null;
   if (ctx.where === "out" && c.where === "home") return null;

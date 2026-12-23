@@ -16,6 +16,7 @@ const seg = (opts, cur, act) => `<div class="segc" role="group">${opts.map(([v, 
 const eyebrow = (t) => `<span class="eyebrow">${t}</span>`;
 const firstName = () => APP.state.user.name || "";
 const greet = (ctx) => {
+  if (ctx.awake) return firstName() ? `Hello, ${esc(firstName())}` : "Hello";
   const w = { early:"Good morning", morning:"Good morning", midday:"Hello", afternoon:"Good afternoon", evening:"Good evening", late:"Good evening", night:"Hello" }[ctx.T];
   return firstName() ? `${w}, ${esc(firstName())}` : w;
 };
@@ -77,14 +78,15 @@ function openSheet(html, opts = {}) {
   const el = $("#sheet");
   el.innerHTML = `<div class="backdrop" data-act="close-sheet"></div><div class="sheet ${opts.cls || ""}" role="dialog" aria-modal="true" aria-label="${esc(opts.label || "Details")}">
     <div class="grab" aria-hidden="true"></div><button class="sheet-x" data-act="close-sheet" aria-label="Close">${icon("x", 20)}</button>${html}</div>`;
-  el.hidden = false; document.body.classList.add("sheet-open");
+  el.classList.remove("closing"); clearTimeout(sheetTimer); el.hidden = false; document.body.classList.add("sheet-open"); Stage.sync(el);
   APP.sheet = opts.name || true;
   setTimeout(() => (el.querySelector("[autofocus]") || el.querySelector(".sheet button:not(.sheet-x), .sheet input"))?.focus({ preventScroll:true }), 60);
 }
+let sheetTimer = 0;
 function closeSheet() {
   const el = $("#sheet"); if (el.hidden) return;
-  el.classList.add("closing");
-  setTimeout(() => { el.hidden = true; el.innerHTML = ""; el.classList.remove("closing"); document.body.classList.remove("sheet-open"); APP.sheet = null; }, 180);
+  el.classList.add("closing"); APP.sheet = null;
+  sheetTimer = setTimeout(() => { el.hidden = true; el.innerHTML = ""; Stage.sync(el); el.classList.remove("closing"); document.body.classList.remove("sheet-open"); }, 180);
 }
 let toastTimer = null;
 function toast(msg, undo) {

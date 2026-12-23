@@ -22,7 +22,7 @@ const pathDist = (x, z) => Math.min(...[PATH, PATH2].flatMap(p => p.slice(1).map
 export const KIND = { outside:"tree", social:"house", create:"kite", calm:"boat", rest:"sheep", practical:"garden", learn:"lamp", focus:"cairn", culture:"pavilion", move:"mill" };
 const LIKES = { tree:[[-6, -2.6], [-2, -5.6], [3.2, -5.4], [6.4, -3.4], [-7, .8]], house:[[-4.6, 2.2], [.9, .4], [3.7, 3.2], [-.4, -1.6]], garden:[[.4, 3.7], [2.2, 4.8], [-4, 4]], lamp:[[-1.6, 4], [1.3, 2.7], [3.6, 1.5], [5.2, .2]],
   cairn:[[6, 2.8], [4.8, 4.6], [7, 1]], pavilion:[[3.8, -1.2], [-2.6, -.8]], mill:[[-3.8, -3.4], [3.4, -3.6], [-5.6, -1]], sheep:[[2.6, .2], [4.8, -1.8], [-3, -.6], [.6, 5.4]], kite:[[-1, -3], [5, 0], [-5.6, 1.6]] };
-const ROOM = { tree:.95, house:1.55, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:1.5, sheep:.75, kite:1.9 };
+const ROOM = { tree:.95, house:1.95, garden:1.35, lamp:.75, cairn:.8, pavilion:1.6, mill:1.5, sheep:.75, kite:1.9 };
 function layout(things) {
   const spots = Array.from({ length:640 }, (_, i) => { const r = Math.sqrt((i + .5) / 640) * 15, a = i * 2.39996; return [Math.cos(a) * r, Math.sin(a) * r]; });
   const taken = [[-1.6, 1.3, 1.6], [6.7, -1.7, 1.2], [-3.6, .1, .8], [-6.1, -3.2, .9], [-5.2, -5, .8], [-1.4, -5.8, .8], [4.6, -5.4, .9], [2.6, -5.9, .7]], out = new Map(); let boats = 0;

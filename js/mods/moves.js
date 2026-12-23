@@ -8,12 +8,12 @@ const FOUR = { t:69, h:62, ua:[0, 3], la:[0, 3], ul:[0, 4], ll:[-90, -90] }, CHI
 const LUNGE = { t:2, h:0, ua:[172, 176], la:[176, 178], ul:[80, -54], ll:[-2, -56] }, SQUAT = { t:36, h:20, ua:[78, 74], la:[92, 88], ul:[78, 74], ll:[-24, -22] }, SIT = { t:-4, h:0, ua:[62, 60], la:[78, 76], ul:[90, 88], ll:[90, 88] };
 const SETS = {
   stretch:{ name:"Loosen up", moves:[
-    { n:"Ear to shoulder", c:"Let your head get heavy. No pulling.", s:36, per:7, a:{ ...F, h:-34 }, b:{ ...F, h:34 } },
-    { n:"Reach and lean", c:"Long arms, slow sides.", s:40, per:8, a:{ ...UP, t:-17, h:-15, ua:[156, -184], la:[160, -190] }, b:{ ...UP, t:17, h:15, ua:[184, -156], la:[190, -160] } },
-    { n:"Hang forward", c:"Knees soft. Let your arms dangle.", s:40, per:9, a:{ ...FOLD, t:104, h:130, ua:[-6, -9], la:[-4, -8] }, b:FOLD },
+    { n:"Ear to shoulder", c:"Let your head get heavy. No pulling.", s:40, per:13, a:{ ...F, h:-34 }, b:{ ...F, h:34 } },
+    { n:"Reach and lean", c:"Long arms, slow sides.", s:44, per:12, a:{ ...UP, t:-17, h:-15, ua:[156, -184], la:[160, -190] }, b:{ ...UP, t:17, h:15, ua:[184, -156], la:[190, -160] } },
+    { n:"Hang forward", c:"Knees soft. Let your arms dangle.", s:44, per:12, a:{ ...FOLD, t:104, h:130, ua:[-6, -9], la:[-4, -8] }, b:FOLD },
     { n:"Long lunge", c:"Sink a little lower each time you breathe out.", s:30, per:8, a:{ ...LUNGE, ul:[66, -44], ll:[4, -50] }, b:LUNGE, flip:true },
-    { n:"Round and arch", c:"Push the floor away, then let your belly drop.", s:40, per:7, a:{ ...FOUR, bend:-15, h:104 }, b:{ ...FOUR, bend:11, h:28 } },
-    { n:"Reach for your feet", c:"It doesn't matter how far you get.", s:36, per:8, a:SIT, b:{ ...SIT, t:44, h:56, ua:[74, 72], la:[84, 82] } },
+    { n:"Round and arch", c:"Push the floor away, then let your belly drop.", s:44, per:10, a:{ ...FOUR, bend:-15, h:104 }, b:{ ...FOUR, bend:11, h:28 } },
+    { n:"Reach for your feet", c:"It doesn't matter how far you get.", s:40, per:11, a:SIT, b:{ ...SIT, t:44, h:56, ua:[74, 72], la:[84, 82] } },
     { n:"Rest here", c:"Forehead down, arms long. Breathe into your back.", s:44, per:8, a:CHILD, b:{ ...CHILD, t:98, bend:-7 } } ] },
   strong:{ name:"Three rounds", rounds:3, rest:14, moves:[
     { n:"Squats", c:"Weight in your heels. Chest proud.", s:32, per:2.7, a:ST, b:SQUAT },
@@ -39,7 +39,7 @@ export default {
     const S = SETS[o.set] || SETS.stretch, { host, el } = env, list = []; host.classList.add("mv");
     for (let r = 0; r < (S.rounds || 1); r++) S.moves.forEach(m => { list.push({ ...m, round:r }); if (m.flip) list.push({ ...m, n:"Other side", side:-1, round:r }); if (S.rest && !(r === S.rounds - 1 && m === S.moves.at(-1))) list.push({ n:"Rest", c:"Shake it out. Next in a moment.", s:S.rest, per:4, a:F, b:{ ...F, ua:[18, -18], bend:2 }, rest:true, round:r }); });
     host.innerHTML = `<div class="mv-stage"><svg viewBox="-130 -205 260 235" role="img" aria-label="A figure showing the move"><ellipse class="mv-floor" cx="0" cy="8" rx="118" ry="13"/><g class="mv-fig"></g></svg></div>
-      <div class="mv-t"><h2 aria-live="polite"></h2><p></p></div><div class="mv-bar" aria-hidden="true">${list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
+      <div class="mv-t"><h2 aria-live="polite"></h2><p></p><small class="mv-left"></small></div><div class="mv-bar" aria-hidden="true">${list.map(m => `<i style="flex:${m.s}"><b></b></i>`).join("")}</div>
       <div class="mv-btns"><button class="btn btn-ghost mv-skip">Skip this one</button><button class="btn btn-ghost mv-hold" aria-pressed="false">Pause</button></div>`;
     const fig = host.querySelector(".mv-fig"), h2 = host.querySelector("h2"), p = host.querySelector(".mv-t p"), bars = [...host.querySelectorAll(".mv-bar b")];
     let i = Math.min(o.from || 0, list.length - 1), t = -2.2, clock = 0, held = false, over = false, prev = null, blend = 1;
@@ -62,17 +62,18 @@ export default {
     }
     const mixP = (a, b, k) => { if (!a || a.front !== b.front) return b; const o2 = { ...b }; for (const n of ["t", "h", "ua", "la", "ul", "ll", "bend", "x", "y"]) o2[n] = mix(a[n], b[n], k); return o2; };
     let lastP = null;
+    const left = host.querySelector(".mv-left"), total = () => { const q = list.slice(i).reduce((a, m) => a + m.s, 0) - clock, n = q > 90 ? `${Math.round(q / 60)} minutes left` : q > 45 ? "One minute left" : "Nearly done"; if (left.textContent !== n) left.textContent = n; };
     const label = () => { const m = list[i]; h2.textContent = m.n; p.textContent = m.c; host.querySelector(".mv-skip").textContent = m.rest ? "Skip the rest" : "Skip this one"; };
     function next() {
       bars[i].style.transform = "scaleX(1)"; prev = lastP; blend = 0; i++; clock = 0;
-      if (i >= list.length) { i = list.length - 1; over = true; h2.textContent = "And done."; p.textContent = "Shake it out. Have some water."; host.classList.add("over"); env.sound.soft(); env.buzz([30, 60, 30]); env.after(1800, () => env.done({ set:o.set })); return; }
+      if (i >= list.length) { i = list.length - 1; over = true; h2.textContent = "And done."; p.textContent = "Shake it out. Have some water."; host.classList.add("over"); left.textContent = ""; env.sound.soft(); env.buzz([30, 60, 30]); env.after(1800, () => env.done({ set:o.set })); return; }
       label(); env.buzz(20); env.sound.tone(660, { len:.4, vol:.08 }); env.emit("step", { move:list[i].n });
     }
     function step(dt) {
       if (over) { const P = mixP(prev, pose({ a:F, b:UP, per:4, once:true }, clock += dt), Math.min(1, blend += dt * 2)); draw({}, P); return; }
       if (held) return; t += dt; if (t > 0) clock += dt; const m = list[i]; if (blend < 1) blend = Math.min(1, blend + dt / .7);
       const P = pose(m, clock); lastP = blend < 1 ? mixP(prev, P, blend * blend * (3 - 2 * blend)) : P; draw(m, lastP);
-      bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
+      total(); bars[i].style.transform = `scaleX(${Math.min(1, clock / m.s)})`; if (clock >= m.s) next();
     }
     env.on(host.querySelector(".mv-skip"), "click", () => { if (!over) next(); });
     env.on(host.querySelector(".mv-hold"), "click", (e) => { held = !held; e.target.textContent = held ? "Go on" : "Pause"; e.target.setAttribute("aria-pressed", String(held)); });

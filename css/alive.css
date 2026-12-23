@@ -175,7 +175,7 @@ body.playing .app,body.playing .tabs{visibility:hidden}
 .hold-r{stroke:var(--sun);stroke-dasharray:1;stroke-dashoffset:1}
 .hold-seed{position:absolute;inset:26px;border-radius:50%;background:radial-gradient(circle at 36% 30%,#FFF6D6,var(--sun) 45%,#FF9E4A);box-shadow:0 5px 0 rgba(31,42,68,.18)}
 .hold-glow{position:absolute;inset:-34px;border-radius:50%;background:radial-gradient(circle,rgba(255,226,130,.95),rgba(255,198,80,.35) 45%,rgba(255,198,80,0) 70%);opacity:.25}
-.hold-l{font:600 19px/1.25 var(--f-display);transition:opacity 200ms ease}
+.hold-l{font:600 19px/1.25 var(--f-display);text-align:center;text-wrap:balance;padding:0 24px;transition:opacity 200ms ease}
 .hold.sent .hold-l,.hold.sent svg,.hold.sent .hold-glow{opacity:0;transition:opacity 260ms ease}
 .lab .hold,.lab .bye{--on-sky:#fff;background:linear-gradient(#58BBF0,#4FB2E6)}
 
@@ -224,6 +224,7 @@ body.playing .app,body.playing .tabs{visibility:hidden}
 .wr-fold svg{position:absolute;left:50%;margin-left:-130px;width:260px;height:286px;filter:drop-shadow(0 5px 0 rgba(31,42,68,.12))}
 .wr-note{font-size:14px;color:var(--ink-muted);text-align:center}
 .wr.sailing{background:linear-gradient(#9ED8F5,#FFEBDD 46%,#66C7F4 46%);transition:background 400ms ease}
+.wr-night.sailing{background:linear-gradient(#17213F,#3C4A82 46%,#2C3E75 46%)}.wr-night .wr-w.w1{background:#2C4A86}.wr-night .wr-w.w2{background:#22386E}.wr-night .wr-gone{color:#EDEBFA}.wr-night .wr-boat svg{opacity:.88}
 .wr-sail{position:absolute;inset:0;overflow:hidden;max-width:none!important}
 .wr-boat{position:absolute;left:50%;top:56%;width:170px;z-index:1}
 .wr-boat svg{display:block;width:100%;filter:none}
@@ -477,3 +478,61 @@ body[data-view="future"]::before{display:none}
 .lp-t{position:absolute;inset:9% 24px auto;text-align:center;transition:opacity 1200ms ease}
 .lp-t h2{font-size:32px}
 .lp-t p{margin-top:6px;font-size:17px;font-weight:600;min-height:52px;text-wrap:balance}
+
+/* ---------------------------------------------------------- short films */
+.fl{display:grid;gap:10px;justify-items:center;max-width:420px;margin-inline:auto;width:100%}
+.fl-screen{position:relative;width:min(100%,46dvh);aspect-ratio:390/520;border-radius:var(--r-lg);overflow:hidden;background:var(--blush-deep)}
+.fl-screen canvas{width:100%;height:100%;display:block;cursor:pointer}
+.fl-big{position:absolute;left:50%;top:50%;width:84px;height:84px;margin:-42px 0 0 -42px;border-radius:50%;border:0;background:#fff;color:var(--ink);display:grid;place-items:center;box-shadow:0 5px 0 rgba(31,42,68,.18)}
+.fl-cap{font:600 20px/1.3 var(--f-display);text-align:center;min-height:78px;display:grid;align-items:center;text-wrap:balance;padding:0 6px}
+.fl-bar{display:flex;align-items:center;gap:12px;width:100%}
+.fl-segs{flex:1;display:flex;gap:4px}
+.fl-segs button{border:0;background:none;padding:18px 0;min-width:0}
+.fl-segs i{display:block;height:7px;border-radius:9px;background:var(--blush-deep);overflow:hidden}
+.fl-segs b{display:block;height:100%;background:var(--coral);transform:scaleX(0);transform-origin:left}
+
+/* ---------------------------------------------------------- the Sunday film */
+.wk{position:relative;height:100%;max-width:none!important;background:#58B4E4;overflow:hidden}
+.wk-place{position:absolute;inset:0;max-width:none!important}
+.wk-place::after{content:"";position:absolute;inset:auto 0 0;height:46%;background:linear-gradient(transparent,rgba(23,33,63,.62))}
+.wk-cap{position:absolute;inset:auto 20px calc(9vh + env(safe-area-inset-bottom,0px));text-align:center;color:#FFF8F2;max-width:520px;margin-inline:auto}
+.wk-cap h2{font-size:34px;letter-spacing:-.6px}
+.wk-cap p{font-size:20px;font-weight:700;margin-top:6px;text-wrap:balance}
+.wk-cap.list{inset:0;padding:90px 20px 30px;display:grid;gap:14px;align-content:center;background:#17213F;max-width:none}
+.wk-cap ul{list-style:none;margin:0 auto;padding:0;display:grid;gap:8px;text-align:left}
+.pl-week{background:#58B4E4}.pl-week .pl-host{position:absolute;inset:0}.pl-week .pl-host>*{max-width:none}.pl-week .iconbtn{background:rgba(255,255,255,.88)}
+.sheet .fl-screen{width:min(72%,34dvh)}
+
+/* ---------------------------------------------------------- after review 2 */
+.btn-night{background:#33427A;color:#EDEBFA}
+.wk-cap{width:auto!important}
+.segc{min-height:46px;flex:none}
+.sheet>*{min-width:0}
+.md-n{display:grid;grid-template-columns:repeat(11,1fr);gap:2px}
+.md-n button{border:0;background:none;min-height:44px;padding:0;border-radius:12px;font:600 17px/1 var(--f-display);color:var(--ink-muted)}
+.md-n button[aria-pressed="true"]{background:var(--sun);color:var(--ink)}
+.md .ends{margin-top:-4px}
+.futwords{margin:-4px 0 4px;display:grid;gap:8px}
+.futwords div{display:grid;grid-template-columns:82px 1fr;gap:10px;align-items:baseline}
+.futwords dt{font-weight:800;font-size:14px;color:var(--coral-ink)}
+.futwords dd{margin:0;font:600 17px/1.25 var(--f-display)}
+.fw-text section>.fw-card{opacity:0;transition:opacity 260ms ease}
+.fw-text section.on>.fw-card{opacity:1}
+.mv-left{font-weight:700;color:var(--ink-muted);font-size:14px}
+.mv-t p{min-height:0}
+.cd-deck{height:min(280px,40vh)}
+.tm-soft,.tm-true{font-size:15px}
+.tm-soft{font-size:17px}
+.st p .linkbtn{display:block;margin-top:4px}
+.hero-card.night .linkbtn{color:#9ED8F5}
+.place-window{height:clamp(140px,calc(100dvh - 612px),300px)}
+
+/* late in the evening the players are dark too */
+.player.dark{--blush:#1B2647;--surface:#2C3A66;--ink:#EDEBFA;--ink-muted:#C6CCE6;--blush-deep:#3C4A7A;--sky-ink:#9ED8F5;--coral-ink:#FFB3A6;color:var(--ink)}
+.dark .btn-primary,.dark .btn-sun,.dark .cl-line,.dark .bt-row figure.now,.dark .pick[aria-pressed="true"],.dark .hold-b{color:#1F2A44}
+.dark .wr-paper{background-color:#D8D2E2;background-image:repeating-linear-gradient(transparent 0 33px,#C6BFD4 33px 34px);color:#1F2A44}.dark .wr-paper textarea{color:#1F2A44}.dark .wr-dots i{background:#B9B1CA}.dark .wr-dots i.on{background:#B8432F}
+.dark .iconbtn{color:#1F2A44}.dark.pl-light .tm-before .iconbtn,.dark .bt-ctl .iconbtn{color:#EDEBFA}
+.dark .bt-row figure:not(.now) svg{fill:#EDEBFA;stroke:#EDEBFA}
+.dark .sk-sheet{filter:brightness(.88)}
+.dark .mv-stage{filter:brightness(.72)}
+.pl-write:has(.sailing) .pl-bottom{visibility:hidden}.pl-write:has(.sailing){grid-template-rows:auto minmax(0,1fr) 0}

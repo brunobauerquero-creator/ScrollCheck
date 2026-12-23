@@ -1,7 +1,7 @@
 # Progress
 
 ## Where things stand
-Round 1 is live as version 4.0.0. Round 2 (the pull and the horizon) is next: catcher, future walk, check story, lighthouse, life satisfaction as a sky, welcome back, and the old forms in Paths, Check and You.
+Round 1 is live as 4.0.0, round 2 as 4.1.0. Round 3: the films are built and placed, the trailer is next, then a third review.
 
 ## Decisions, one line each
 - The tag `before-alive` marks the app before this work.
@@ -32,3 +32,18 @@ Round 1 is live as version 4.0.0. Round 2 (the pull and the horizon) is next: ca
 | Head of the figure slides instead of tilting, paper fold looks broken | Neck and real tilt, a fold in three steps |
 | Paths, Check and You still look like the old form | Round 2 |
 | The comparison was not blind: files were identical to the review set and pairs didn't match | Neutral copies with matched pairs next time |
+
+## Fresh-eyes review 2 (blind pairs, old against new)
+The new version won on five of seven moments and overall. The old one won on plain information: goals in words, a scale you can tap, a clear sentence in the catcher.
+
+| Finding | What happened |
+|---|---|
+| "You'll make it if you leave now" is false urgency, "You're out" is puzzling | The sunset says when to leave and lasts until the sun is down. The catcher says what happened: "You opened Instagram. How about this first?" |
+| The check story opens with a yearly total, which shames | It now starts with one quarter hour. The year is behind a link for people who want it. The "Overloaded" label is gone from the screen |
+| Five seconds of fake feed every time is blocking by another name | The full scene runs once, ever. After that about one second. Ideas under five minutes come first |
+| Letting a worry go had a second ending and made a keepsake of it | Ends with the boat, then goodbye. A check makes sure the words are not stored |
+| Goals hidden behind a picture, "Raise the sun" unclear | The words stand under the picture, and numbers from 0 to 10 can be tapped |
+| An electrician's future showed a gazebo | Places of work by field, real words on the signposts, the next steps of the path stand along the way |
+| Stretching changes sides too fast, no time left shown | Twelve second swings, minutes left in words |
+| 02:30 assumes bed | "I'm awake for a reason" gives quiet ideas for five hours |
+| No cue when the phone is locked | Said plainly before the start: "If the phone locks, I can't ring" |

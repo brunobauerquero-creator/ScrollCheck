@@ -7,6 +7,7 @@ function viewPaths() {
   return `<section class="paths">
     <div class="hello"><h1>Who you're becoming</h1></div>
     <button class="futurecard" data-act="${fut ? "nav" : "edit-setup"}" data-v="${fut ? "future" : 4}"><img src="img/future.webp" alt="" width="700" height="420"><span><b>${fut ? "Walk into your future" : "Picture your future"}</b><span>${fut ? "From today's small step to twenty years from now" : "Where would you like to be in 5, 10 and 20 years?"}</span></span></button>
+    ${fut ? `<dl class="futwords">${[["In 5 years", u.future.y5], ["In 10", u.future.y10], ["In 20", u.future.y20]].filter(x => x[1]).map(([k, t]) => `<div><dt>${k}</dt><dd>${esc(t)}</dd></div>`).join("")}</dl>` : ""}
     ${act.map(p => pathCard(p)).join("")}
     ${btn(`${icon("plus", 18)}Add a path`, "sheet-addpath", "btn-ghost")}
     ${plan ? `<button class="card mini" data-act="nav" data-v="check/plan">${tile("heart-pulse", "t-coral")}<span><b>Scroll less, four weeks</b><span>${esc(WEEKS[planWeek()].name)} this week</span></span>${icon("chevron-right", 18)}</button>` : ""}
@@ -35,8 +36,8 @@ function pathCard(p) {
 function viewFuture() {
   const st = APP.state, f = st.user.future, p = st.paths.find(x => !x.paused && x.cur < x.steps.length), m = p && todayMicro(p);
   const stops = [{ k:"Today", t:m ? m.t : "One small good thing", s:m ? `${fmtMin(m.min)}. You are here.` : "You are here." }, ...[["In 5 years", f.y5], ["In 10 years", f.y10], ["In 20 years", f.y20]].filter(x => x[1]).map(([k, t]) => ({ k, t }))];
-  const end = { t:m ? `All of that starts with ${fmtMin(m.min)}.` : "All of that starts with one small thing.", html:`<div class="btn-row">${m ? btn("Do today's step", "micro-do", "btn-primary", `data-p="${esc(p.id)}" data-v="${esc(m.id)}"`) : btn("What to do now", "nav", "btn-primary", 'data-v="now"')}${btn("Change the picture", "edit-setup", "btn-quiet", 'data-v="4"')}</div>` };
-  return `<section class="futurev"><button class="iconbtn fw-x" data-act="nav" data-v="paths" aria-label="Back to your paths">${icon("chevron-left")}</button><div data-mod="future" data-key="future" data-opts="${esc(JSON.stringify({ month:now().getMonth(), stops, end }))}"></div></section>`;
+  const end = { t:m ? `It's a long way, and today's part is ${fmtMin(m.min)}.` : "It's a long way, and today's part is small.", html:`<div class="btn-row">${m ? btn("Do today's step", "micro-do", "btn-primary", `data-p="${esc(p.id)}" data-v="${esc(m.id)}"`) : btn("What to do now", "nav", "btn-primary", 'data-v="now"')}${btn("Change the picture", "edit-setup", "btn-quiet", 'data-v="4"')}</div>` };
+  return `<section class="futurev"><button class="iconbtn fw-x" data-act="nav" data-v="paths" aria-label="Back to your paths">${icon("chevron-left")}</button><div data-mod="future" data-key="future" data-opts="${esc(JSON.stringify({ month:now().getMonth(), stops, between:p ? p.steps.slice(p.cur + 1, p.cur + 4).map(q => q.t) : [], end }))}"></div></section>`;
 }
 function viewPath(id) {
   const st = APP.state, p = st.paths.find(x => x.id === id);
@@ -133,7 +134,7 @@ function viewDay(which) {
     ${gone.length ? `<details class="earlier"><summary>${icon("chevron-right", 18)}Earlier today, ${plural(gone.length, "entry", "entries")}</summary><ol class="timeline">${gone.map(row).join("")}</ol></details>` : ""}
     <ol class="timeline">${rest.map(row).join("")}</ol>
     ${!cal ? `<button class="card mini" data-act="conn" data-v="ics">${tile("upload", "t-sky")}<span><b>Bring your real calendar</b><span>Import a .ics file from any calendar app. It stays on this device.</span></span>${icon("chevron-right", 18)}</button>` : ""}
-    <p class="small muted">${cal ? `The dark bars above are your calendar. Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `Planned around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
+    <p class="small muted">${cal ? `Events from ${cal}${isOn("ics") ? "" : " (sample data)"}.` : `Planned around your wake and sleep times.`} Free time stays yours: I suggest, you decide.</p>
     ${btn(`${icon("calendar-plus", 18)}Put the ideas in my calendar`, "day-ics-all", "btn-ghost")}
   </section>`;
 }
@@ -143,7 +144,6 @@ function dayArc(date, blocks, mNow) {
   const noon = (rise + set) / 2, half = (set - rise) / 2, y = (t) => H - Math.cos((t - noon) / half * Math.PI / 2) * 66, up = (t) => t > rise && t < set, pts = Array.from({ length:41 }, (_, i) => rise + (set - rise) * i / 40).map(t => `${X(t).toFixed(1)} ${y(t).toFixed(1)}`).join(" L");
   const night = mNow != null && !up(mNow);
   return `<div class="arc ${night ? "dark" : ""}"><svg viewBox="0 0 400 128" role="img" aria-label="Sunrise ${hm(sun.rise)}, sunset ${hm(sun.set)}"><path class="arc-day" d="M${X(rise)} ${H} L${pts} L${X(set)} ${H} Z"/><path class="arc-line" d="M${pts}"/><rect class="arc-sea" x="0" y="${H}" width="400" height="32"/>
-    ${blocks.filter(b => b.kind === "cal").map(b => `<rect class="arc-${b.kind}" x="${X(b.m).toFixed(1)}" y="${H - 7}" width="${Math.max(5, b.len / 1440 * 376).toFixed(1)}" height="${b.kind === "cal" ? 7 : 7}" rx="3"/>`).join("")}
     ${mNow != null ? (up(mNow) ? `<circle class="arc-sun" cx="${X(mNow).toFixed(1)}" cy="${y(mNow).toFixed(1)}" r="12"/>` : `<circle class="arc-moon" cx="${X(mNow).toFixed(1)}" cy="${H - 34}" r="9"/>`) + `<path class="arc-now" d="M${X(mNow).toFixed(1)} ${H - 7} v14"/>` : ""}
     <text x="${X(rise)}" y="119" text-anchor="middle">${hm(sun.rise)}</text><text x="${X(set)}" y="119" text-anchor="middle">${hm(sun.set)}</text></svg></div>`;
 }
@@ -172,15 +172,16 @@ function checkProfile() {
     <div class="btn-row">${btn("Start the check", "quiz-start", "btn-primary", 'data-from="check"')}${btn("See an example result", "check-example", "btn-ghost")}</div></div>`;
   const { scores:s, answers:a, date } = R, P = PROFILES[s.profile], concern = s.ls <= 4 || s.pull >= 4.5, path = st.paths.find(p => !p.paused), why = (TRIGGER_LABEL[a.TRIGGER] || "").toLowerCase();
   const support = concern ? `<div class="card support"><h2 class="h3">It might help to talk to someone</h2><p class="muted">Things seem heavy right now. Talking to someone you trust, a support service or a helpline can help.</p>
-      <p class="small">Emergency anywhere in the EU: <span class="num">112</span>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Youth helplines by country</a></p></div>` : "";
+      <p class="small">Emergency anywhere in the EU: <span class="num">112</span>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Helplines by country, for young people</a></p></div>` : "";
   const mark = (v2, lo, hi, label) => `<div class="feel"><p>${label}</p><div class="feel-l" role="img" aria-label="${v2.toFixed(1)} on a scale from 1 to 5"><i style="left:${((v2 - 1) / 4 * 100).toFixed(0)}%"></i></div><div class="ends"><span>${lo}</span><span>${hi}</span></div></div>`;
   return `${R.example ? `<p class="note"><b>Example result.</b> Made-up answers to show how it works. <button class="linkbtn" data-act="quiz-start" data-from="check">Take the real check</button></p>` : ""}
     ${support}
     ${concern ? "" : `<div data-mod="story" data-key="story" class="story-host" data-opts="${esc(JSON.stringify({ min:s.time, goal:path?.label || "", why }))}"></div>`}
     <div class="card"><h2>${esc(PROFILE_SAYS[s.profile])}</h2><p class="muted">${esc(P.lede)}</p>
       ${mark(s.pull, "They let me go", "They keep me", "How strongly the apps hold you")}${mark(s.comp, "It leaves me alone", "It gets to me", "What comparing does to you")}
-      <p class="small muted">From your answers on ${fmtDate(date)}. We call this pattern "${esc(P.short)}". It describes a habit, not you.</p></div>
-    <div class="card agentcard">${agentSays(esc(P.agent))}</div>
+      <p class="small muted">From your answers on ${fmtDate(date)}. They describe a habit, not you.</p></div>
+    <h2 class="sec">Why it pulls, in 37 seconds</h2>
+    <div data-mod="film" data-key="film-pull" data-opts='{"film":"pull"}'></div>
     <div class="btn-row">${btn("What we do about it", "check-sub", "btn-primary", 'data-v="plan"')}${btn("Take the check again", "quiz-start", "btn-ghost", 'data-from="check"')}</div>`;
 }
 const PROFILE_SAYS = { overloaded:"The feed pulls hard, and it doesn't leave you alone.", autopilot:"Your thumb opens it before you decide.", comparer:"It isn't the time. It's what it does to you.", intentional:"You use it more than it uses you." };
@@ -269,6 +270,7 @@ function viewYou() {
       <p class="small muted">Once a week is plenty. ScrollWell is about this, not about your screen time.</p>
       ${thisLS != null && thisLS <= 3 ? `<p class="note calmnote">That sounds like a hard week. Talking to someone you trust can help. Emergency anywhere in the EU: <b>112</b>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Helplines</a></p>` : ""}</div>
     <button class="weekcard" data-act="place-open"><b>${wk.length ? `${plural(wk.length, "good thing")} this week` : "This week is still open"}</b><span>${wk.length ? `${cap(and(cats))}. It's all on your island.` : "Whenever you're ready. Your island doesn't mind."}</span></button>
+    ${weekThings().length ? btn(`${icon("play", 18)}Watch the last seven days, 20 seconds`, "week-film", "btn-ghost") : ""}
 
     <h2 class="sec">Connections and privacy</h2>
     <div class="card"><p class="small muted">Read on this device only. Nothing is sold, nothing is posted. ${connected.length} of ${CONNECTORS.length} connected.</p>${connList()}

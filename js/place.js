@@ -2,7 +2,7 @@
 
 /* what each kind of good thing becomes; always the same, so there is nothing to win or guess */
 const THING = {
-  outside:{ a:"a tree", n:"tree" }, social:{ a:"a house with the light on", n:"house" }, create:{ a:"a kite", n:"kite" }, calm:{ a:"a boat", n:"boat" }, rest:{ a:"a sheep", n:"sheep" },
+  outside:{ a:"a tree", n:"tree" }, social:{ a:"a house", n:"house" }, create:{ a:"a kite", n:"kite" }, calm:{ a:"a boat", n:"boat" }, rest:{ a:"a sheep", n:"sheep" },
   practical:{ a:"a flower bed", n:"flower bed" }, learn:{ a:"a lantern", n:"lantern" }, focus:{ a:"a stack of stones", n:"stack of stones" }, culture:{ a:"a pavilion", n:"pavilion" }, move:{ a:"a windmill", n:"windmill" },
 };
 const KINDWORD = { paperboat:{ a:"a paper boat", n:"paper boat" }, boat:{ a:"a boat with your drawing on its sail", n:"boat" } };

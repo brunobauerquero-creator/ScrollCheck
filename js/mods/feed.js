@@ -2,14 +2,14 @@
    No real posts, no logos: just the shape and the speed of it. A tap ends it at once. */
 const TONES = [["#FF9C8B", "#FF6F59", "#FFD9A8"], ["#7FCDF3", "#3E8FD0", "#FFF1B8"], ["#FEC601", "#F2A93B", "#FF8C6B"], ["#9FA8E8", "#5C6BC0", "#FFB3A6"], ["#8ED9C1", "#3D9A86", "#FEE08A"], ["#FFB3C7", "#E8708F", "#FFE4DC"]];
 export default {
-  id:"feed", title:"The pull runs out", about:"A feed at full speed that slows down, loses its colour and stops. Five seconds the first time in a day, shorter after that.",
-  states:{ "First time today":{ sec:4.8 }, "Later the same day":{ sec:2.4 }, "Almost stopped":{ sec:4.8, from:3.6 } },
+  id:"feed", title:"The pull runs out", about:"A feed at full speed that slows down, loses its colour and stops. Five seconds the very first time, about one second after that.",
+  states:{ "The first time":{ sec:4.8 }, "Every time after":{ sec:1.3, from:.35 }, "Almost stopped":{ sec:4.8, from:3.6 } },
   create(env, o) {
     const { host, el } = env, cv = el("canvas", "fd-c"), word = el("p", "fd-w"), len = o.sec || 4.8; cv.setAttribute("aria-hidden", "true"); host.classList.add("fd"); host.append(cv, word);
     const x = cv.getContext("2d"); let W = 1, H = 1, k = 1, t = o.from || 0, over = false; const GAP = 22;
     const far = () => (H * .62 + GAP) * 15.5;                                        // how far it travels in all: always ends with one post in the middle
     const pos = (q) => { q = Math.min(1, q); return far() * (1 - Math.pow(1 - q, 3.1)); };
-    const say = [[0, "This is the pull."], [.36, "Give it a second."], [.72, "There. It lets go."]];
+    const say = [[0, "This is the feed."], [.36, "Slowing it down."], [.74, "Stopped."]];
     env.onResize(({ w, h }) => { W = w; H = h; k = Math.min(devicePixelRatio || 1, 2); cv.width = w * k; cv.height = h * k; draw(0); });
     const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
     const drain = (hex, d) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], g = 226 + (c[0] * .3 + c[1] * .59 + c[2] * .11 - 160) * .16; return `rgb(${c.map((v, i) => Math.round(v + ([g + 6, g - 4, g + 4][i] - v) * d)).join()})`; };

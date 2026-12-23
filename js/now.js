@@ -3,7 +3,7 @@
 
 /* one quiet line about this moment; tapping it tunes the suggestions */
 function ctxLine(ctx) {
-  const w = ctx.weather, free = ctx.T === "night" ? "Quiet hours" : ctx.cur ? `${esc(ctx.cur.t)} until ${esc(ctx.cur.e)}` : `Free until ${ctx.next && ctx.untilNext < 600 ? esc(ctx.next.s) : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
+  const w = ctx.weather, free = ctx.awake ? "Awake for a reason" : ctx.T === "night" ? "Quiet hours" : ctx.cur ? `${esc(ctx.cur.t)} until ${esc(ctx.cur.e)}` : `Free until ${ctx.next && ctx.untilNext < 600 ? esc(ctx.next.s) : fromMin(toMin(APP.state.user.rhythm.sleep) - 30)}`;
   return `<p class="ctxline">${free}<span>${w.temp}°${w.live ? "" : ` <small>(sample)</small>`}</span><span>${ctx.at < ctx.sun.rise ? `Sunrise ${hm(ctx.sun.rise)}` : `Sunset ${hm(ctx.sun.set)}`}</span></p>`;
 }
 
@@ -45,8 +45,11 @@ function nightCard(ctx) {
     <h2 class="hc-title">Your next good thing is sleep.</h2>
     <p class="hc-d">${first ? `At ${esc(st.user.rhythm.wake)}: ${esc(first.t)}. Until then, nothing needs you.` : "Nothing needs you until tomorrow."} Phone on the charger, outside the bedroom if you can.</p>
     <div class="hc-btns">${btn("Good night", "good-night", "btn-sun")}${btn("I can't sleep", "cant-sleep", "btn-ghost-dark")}</div>
+    <div class="hc-links"><button class="linkbtn" data-act="awake">I'm awake for a reason</button></div>
   </article>`;
 }
+
+ACTS.awake = () => { APP.state.awake = Date.now() + 5 * 36e5; save(); refresh(); toast("Got it. Ideas for being awake, for the next five hours."); };
 
 /* you are in the middle of something (after a reload, or when you came back early) */
 function doingCard(d) {
@@ -112,7 +115,8 @@ function viewNow() {
   </section>`;
 }
 function todayCards() {
-  const st = APP.state, out = [], news = todaysNews(), seen = new Set(st.check.news?.date === ymd(now()) ? st.check.news.seen : []);
+  const st = APP.state, out = [], d = now(), sunday = d.getDay() === 0 && d.getHours() >= 15 || d.getDay() === 1 && d.getHours() < 12, news = todaysNews(), seen = new Set(st.check.news?.date === ymd(now()) ? st.check.news.seen : []);
+  if (sunday && weekThings().length) out.push(`<button class="weekcard" data-act="week-film"><b>Your week, twenty seconds</b><span>A short film of what you did. Then it ends.</span></button>`);
   if (!news.every(n => seen.has(n.id))) out.push(`<button class="card mini sunny" data-act="nav" data-v="check/news">${tile("newspaper", "t-white")}<span><b>Five good news stories</b><span>True ones, then it ends.</span></span>${icon("chevron-right", 18)}</button>`);
   if (!st.catcherSet) out.push(`<button class="card mini skyc" data-act="sheet-catcher">${tile("zap", "t-white")}<span><b>Catch me before I scroll</b><span>When you open Instagram or TikTok, I show up first. 2 minutes to set up.</span></span>${icon("chevron-right", 18)}</button>`);
   return out.length ? `<div class="minis">${out.join("")}</div>` : "";
@@ -159,10 +163,10 @@ ACTS.why = (el) => {
       <p class="small muted">In this prototype the agent is rule-based and most sources are sample data. In the real app these are calls to connectors you approved (MCP), and nothing leaves your phone without asking.</p></details>
     <div class="btn-row two">${btn(`${icon("calendar-plus", 18)}To my calendar`, "ics-one", "btn-ghost", `data-v="${esc(c.id)}"`)}${btn("Got it", "close-sheet", "btn-primary")}</div>`, { label:"Why this suggestion" });
 };
-ACTS["cant-sleep"] = () => openSheet(`<h2>Can't sleep?</h2><p class="muted">Nothing here is bright, and nothing goes on for long.</p>
-  <div class="btn-row">${btn("Breathe with the lighthouse", "night-lamp", "btn-sun")}${btn("Put down what's on your mind", "night-write", "btn-ghost-dark")}</div>
+ACTS["cant-sleep"] = () => openSheet(`<h2>Can't sleep?</h2><p class="muted">Two quiet things. Both end by themselves.</p>
+  <div class="btn-row">${btn("Breathe with the lighthouse, 5 min", "night-lamp", "btn-night")}${btn("Put down what's on your mind", "night-write", "btn-ghost-dark")}</div>
   <p class="small">Or leave the phone: a few pages of a paper book in dim light, a glass of water, back to bed.</p>
-  <p class="small">If you have felt low or can't sleep for a while, talk to someone you trust. In an emergency anywhere in the EU, call <b>112</b>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Youth helplines by country</a></p>`, { label:"Can't sleep", cls:"darksheet" });
+  <p class="small">If you have felt low or can't sleep for a while, talk to someone you trust. In an emergency anywhere in the EU, call <b>112</b>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Helplines by country, for young people</a></p>`, { label:"Can't sleep", cls:"darksheet" });
 ACTS["night-lamp"] = () => { closeSheet(); Player.lamp(); };
 ACTS["night-write"] = () => { closeSheet(); Player.start({ id:"g_mind", t:"Write down what's on your mind", d:"", cat:"calm", min:5, kind:"act" }); };
 
@@ -187,20 +191,20 @@ ACTS["tune-min"] = tuneSet("minutes", Number); ACTS["tune-energy"] = tuneSet("en
 function viewCatch(appName) {
   const st = APP.state, raw = (appName || "Instagram").replace(/[^a-z0-9 ]/gi, "").slice(0, 20);
   const appLabel = APPS.find(a => a.toLowerCase() === raw.toLowerCase()) || cap(raw) || "Instagram";
-  if (!APP.catch) { const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); APP.catch = { app:appLabel, first:st.catches[k] === 1, phase:"pull", i:0 }; }
+  if (!APP.catch) { const k = ymd(now()); st.catches[k] = (st.catches[k] || 0) + 1; save(); APP.catch = { app:appLabel, first:!st.sawFeed, phase:"pull", i:0 }; st.sawFeed = true; save(); }
   const C = APP.catch, anyway = `<button class="linkbtn catch-any" data-act="catch-skip" data-v="${esc(appLabel)}">Open ${esc(appLabel)} anyway</button>`;
-  if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='{"sec":${C.first ? 4.8 : 2.4}}'></div><div class="catch-foot">${anyway}</div></section>`;
+  if (C.phase === "pull") return `<section class="catch pull"><div class="catch-feed" data-mod="feed" data-key="feed" data-opts='${C.first ? '{"sec":4.8}' : '{"sec":1.3,"from":0.35}'}'></div><div class="catch-foot">${anyway}</div></section>`;
   const list = APP.catchList = catchIdeas(), c = list[C.i % Math.max(1, list.length)];
-  if (!st.onboard.done) return `<section class="catch still"><div class="place-window" data-place data-place-window></div><article class="hero-card"><h1 class="hc-title">There. That was the pull.</h1><p class="hc-d">Next time, I'll have something here that is better than the feed. It takes a few minutes to get to know you.</p>${btn("Make it mine", "catch-setup", "btn-primary")}<div class="hc-links center">${anyway}</div></article></section>`;
+  if (!st.onboard.done) return `<section class="catch still"><div class="place-window" data-place data-place-window></div><article class="hero-card"><h1 class="hc-title">You opened ${esc(appLabel)}, and I got here first.</h1><p class="hc-d">Next time, I'll have something here that is better than the feed. It takes a few minutes to get to know you.</p>${btn("Make it mine", "catch-setup", "btn-primary")}<div class="hc-links center">${anyway}</div></article></section>`;
   const night = ["night", "late"].includes(getContext().T);
-  return `<section class="catch still"><p class="catch-hi">${night ? "It's late." : "You're out."} What about this instead?</p><div class="place-window" data-place data-place-window></div>
+  return `<section class="catch still"><p class="catch-hi">You opened ${esc(appLabel)}. ${night ? "It's late. Maybe this first?" : "How about this first?"}</p><div class="place-window" data-place data-place-window></div>
     ${c ? `<article class="hero-card" data-key="catch:${esc(c.id)}"><h1 class="hc-title">${esc(c.t)}</h1><p class="hc-d">${esc(c.d || "")}</p><div class="hc-btns one">${btn(`Yes, ${fmtMin(c.min)}`, "catch-choose", "btn-primary", `data-v="${esc(c.id)}"`)}</div><div class="hc-links center">${list.length > 1 && C.i < list.length - 1 ? `<button class="linkbtn" data-act="catch-other">Something else</button>` : ""}${anyway}</div></article>` : `<article class="hero-card"><h1 class="hc-title">Look up for a minute.</h1><p class="hc-d">What's outside the window?</p><div class="hc-links center">${anyway}</div></article>`}
   </section>`;
 }
 /* one good choice: short, easy, and closest to why this person opens a feed. Homework comes last. */
 function catchIdeas() {
   const ctx = getContext(now(), { minutes:15, energy:1 }), T = ctx.T; APP.ctx = ctx;
-  const ease = (c) => (c.min <= 5 ? 14 : c.min <= 10 ? 8 : 0) + (["calm", "move", "social", "create", "outside", "rest"].includes(c.cat) ? 16 : 0) - (c.kind === "path" && ["learn", "focus"].includes(c.cat) ? 14 : 0) - (["practical", "focus"].includes(c.cat) ? 12 : 0) - (c.kind === "plan" ? 30 : 0);
+  const ease = (c) => (c.min <= 5 ? 26 : c.min <= 10 ? 10 : 0) + (["calm", "move", "social", "create", "outside", "rest"].includes(c.cat) ? 16 : 0) - (c.kind === "path" && ["learn", "focus"].includes(c.cat) ? 14 : 0) - (["practical", "focus"].includes(c.cat) ? 12 : 0) - (c.kind === "plan" || /calendar|\bplan\b|\blog\b|\blist\b|^find|^pack|^track/i.test(c.t) && c.kind === "path" ? 30 : 0);
   if (T === "night") return ACTIVITIES.filter(a => ["g_breathe", "g_mind", "g_water"].includes(a.id)).map(a => ({ ...a, kind:"act", ic:CAT_IC[a.cat] }));
   const seen = new Set();
   return candidates(ctx).map(c => scoreCand(c, ctx)).filter(c => c && c.kind !== "event" && c.kind !== "sleep" && !c.link).map(c => ({ ...c, score:c.score + ease(c) })).sort((a, z) => z.score - a.score).filter(c => !seen.has(c.cat) && seen.add(c.cat)).slice(0, 3);
@@ -219,18 +223,16 @@ ACTS["catch-close"] = () => { APP.catch = null; closeSheet(); history.replaceSta
 ACTS["catch-demo"] = () => { closeSheet(); APP.catch = null; go("catch/Instagram"); };
 ACTS["sheet-catcher"] = () => {
   const url = `${location.origin}${location.pathname}?from=instagram`;
-  openSheet(`<h2>Catch me before I scroll</h2><p class="muted">When you open your most-used app, your phone opens this page first, with three better things for the next 15 minutes. No blocking: you can always continue.</p>
-    <div class="card"><b>${icon("smartphone", 18)} iPhone (Shortcuts app)</b><ol class="steps-ol">
-      <li>Open <b>Shortcuts</b>, go to <b>Automation</b> and tap <b>New Automation</b>.</li>
-      <li>Choose <b>App</b>, pick Instagram (or TikTok), tick <b>Is Opened</b>, and set it to <b>Run Immediately</b>.</li>
-      <li>Add the action <b>Open URLs</b> and paste the link below.</li></ol></div>
-    <div class="card"><b>${icon("smartphone", 18)} Android</b><ol class="steps-ol">
-      <li>Set a time limit in <b>Digital Wellbeing</b> for the app.</li>
-      <li>Or use an automation app such as MacroDroid: trigger <b>App launched</b>, action <b>Open website</b> with the link below.</li></ol></div>
+  const os = APP.catchOS ||= /android/i.test(navigator.userAgent) ? "android" : "iphone", STEPS = { iphone:["Open <b>Shortcuts</b>, go to <b>Automation</b> and tap <b>New Automation</b>.", "Choose <b>App</b>, pick Instagram or TikTok, tick <b>Is Opened</b>, and set it to <b>Run Immediately</b>.", "Add the action <b>Open URLs</b> and paste the link below."], android:["Install an automation app such as <b>MacroDroid</b> and add a macro.", "Trigger: <b>App launched</b>, then pick Instagram or TikTok.", "Action: <b>Open website</b>, and paste the link below."] };
+  openSheet(`<h2>Catch me before I scroll</h2><p class="muted">When you open Instagram or TikTok, your phone opens this page first, with one better idea. No blocking, no judgement: you can always go on.</p>
+    ${seg([["iphone", "iPhone"], ["android", "Android"]], os, "catch-os")}
+    <div data-mod="film" data-key="film-${os}" data-opts='{"film":"${os}"}'></div>
+    <details class="card rules"><summary>The steps as text</summary><ol class="steps-ol">${STEPS[os].map(s => `<li>${s}</li>`).join("")}</ol></details>
     <label class="lbl" for="in-cl">Your catcher link</label>
     <div class="addrow"><input id="in-cl" class="field" readonly value="${esc(url)}"><button class="btn btn-ink" data-act="copy-catcher" data-v="${esc(url)}">${icon("copy", 18)}Copy</button></div>
-    <p class="small muted">Prototype note: iOS shows this every time the app opens. The native app would let you through for a few minutes after you choose.</p>
+    <p class="small muted">Good to know: the phone does this every time the app opens. A native app could let you through for a few minutes after you choose.</p>
     <div class="btn-row">${btn("I've set it up", "catcher-done")}${btn("Try it now", "catch-demo", "btn-ghost")}</div>`, { label:"Scroll catcher setup" });
 };
+ACTS["catch-os"] = (el) => { APP.catchOS = el.dataset.v; ACTS["sheet-catcher"](); };
 ACTS["copy-catcher"] = async (el) => { try { await navigator.clipboard.writeText(el.dataset.v); toast("Link copied."); } catch { $("#in-cl")?.select(); toast("Select the link and copy it."); } };
 ACTS["catcher-done"] = () => { APP.state.catcherSet = true; save(); closeSheet(); refresh(); toast("Great. Next time the feed calls, I'll be there first."); };
