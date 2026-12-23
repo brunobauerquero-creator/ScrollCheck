@@ -33,7 +33,12 @@ function morphNode(have, want) {
     if (want.hasAttribute(a.name) || (isDetails && a.name === "open") || (live && ["style", "data-state", "class"].includes(a.name))) continue;
     have.removeAttribute(a.name);
   }
-  for (const a of want.attributes) if (have.getAttribute(a.name) !== a.value && !(isDetails && a.name === "open")) have.setAttribute(a.name, a.value);
+  for (const a of want.attributes) {
+    if (isDetails && a.name === "open") continue;
+    // a module puts its own classes on its host: the page may add to them, never replace them
+    if (live && a.name === "class") { have.classList.add(...want.classList); continue; }
+    if (have.getAttribute(a.name) !== a.value) have.setAttribute(a.name, a.value);
+  }
   if (live) return;
   if (have.nodeName === "INPUT" || have.nodeName === "TEXTAREA") {
     const v = have.nodeName === "INPUT" ? want.getAttribute("value") ?? "" : want.value;

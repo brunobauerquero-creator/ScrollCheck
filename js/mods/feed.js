@@ -9,7 +9,7 @@ export default {
     const x = cv.getContext("2d"); let W = 1, H = 1, k = 1, t = o.from || 0, over = false; const GAP = 22;
     const far = () => (H * .62 + GAP) * 15.5;                                        // how far it travels in all: always ends with one post in the middle
     const pos = (q) => { q = Math.min(1, q); return far() * (1 - Math.pow(1 - q, 3.1)); };
-    const say = [[0, "This is the feed."], [.36, "Slowing it down."]];
+    const say = [[0, "This is the feed."], [.36, "Slowing it down."]]; word.textContent = say[0][1];
     env.onResize(({ w, h }) => { W = w; H = h; k = Math.min(devicePixelRatio || 1, 2); cv.width = w * k; cv.height = h * k; draw(0); });
     const rr = (a, b, w, h, r) => { x.beginPath(); x.roundRect(a, b, w, h, r); };
     const drain = (hex, d) => { const n = parseInt(hex.slice(1), 16), c = [n >> 16, n >> 8 & 255, n & 255], g = 226 + (c[0] * .3 + c[1] * .59 + c[2] * .11 - 160) * .16; return `rgb(${c.map((v, i) => Math.round(v + ([g + 6, g - 4, g + 4][i] - v) * d)).join()})`; };
