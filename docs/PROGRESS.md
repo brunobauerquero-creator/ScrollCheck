@@ -158,6 +158,7 @@ The yardstick for all of it was the owner's sentence: the app should never lose 
 - Portraits only of people who are no longer alive. Living celebrities would look like supporters of the app.
 
 ## Still weak
+- 4.7.1, a new score. One theme of five notes starts at the fire, breaks off when everyone has their own light, comes back with the companion and is only finished at the last fire. The low notes play in less than half of the film and enter on the lines that matter. The music sits as far behind the voice as in the film it was measured against, and a speech test understands as many words as before. Picture, voices and captions are unchanged.
 - The companion the film promises does not exist yet. It needs an AI service, real connections and a server. Until then the film is ahead of the app.
 - Subjects, bank and bookings need real connections, which need accounts and a server. That is a decision for the owner.
 - Speaking was tested with a stand-in for the browser's recognition and with a generated tone, not with a real voice. On the simulated iPhone only up to the choice, because the next step would open the Mac's own microphone.

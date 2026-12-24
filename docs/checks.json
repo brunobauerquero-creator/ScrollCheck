@@ -1,7 +1,7 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-24T13:16",
- "seconds": 81,
+ "when": "2026-12-24T17:08",
+ "seconds": 84,
  "passed": 113,
  "failed": 0,
  "budgets": {
@@ -106,14 +106,14 @@
   },
   {
    "group": "flows",
-   "name": "a sunset is not followed by a sunset",
-   "status": "pass",
-   "note": "next is \"Stretch for 5 minutes\""
+   "name": "sofia: do it, finish it, goodbye, rest",
+   "status": "pass"
   },
   {
    "group": "flows",
-   "name": "sofia: do it, finish it, goodbye, rest",
-   "status": "pass"
+   "name": "a sunset is not followed by a sunset",
+   "status": "pass",
+   "note": "next is \"Stretch for 5 minutes\""
   },
   {
    "group": "flows",
@@ -198,15 +198,15 @@
   },
   {
    "group": "flows",
-   "name": "Sunday: the week as a film, with an end",
-   "status": "pass",
-   "note": "5 things"
-  },
-  {
-   "group": "flows",
    "name": "adam: caught opening Instagram",
    "status": "pass",
    "note": "Make a weekend plan with a friend"
+  },
+  {
+   "group": "flows",
+   "name": "Sunday: the week as a film, with an end",
+   "status": "pass",
+   "note": "5 things"
   },
   {
    "group": "flows",
@@ -299,12 +299,12 @@
   },
   {
    "group": "modules",
-   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
+   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
-   "name": "bye: starts, pauses and cleans up in 2 states, with and without motion",
+   "name": "call: starts, pauses and cleans up in 3 states, with and without motion",
    "status": "pass"
   },
   {
@@ -426,6 +426,11 @@
   },
   {
    "group": "modules",
+   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
    "name": "with reduced motion the clock still runs true",
    "status": "pass"
   },
@@ -439,11 +444,6 @@
    "name": "every word card has a source",
    "status": "pass",
    "note": "272 phrases"
-  },
-  {
-   "group": "modules",
-   "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
-   "status": "pass"
   },
   {
    "group": "modules",
@@ -479,14 +479,14 @@
   },
   {
    "group": "phones",
-   "name": "Safari's bars get the colour at the edge, and nobody else's dark mode",
-   "status": "pass"
-  },
-  {
-   "group": "phones",
    "name": "a phone on its side: every activity can be seen and used",
    "status": "pass",
    "note": "474 px for the figure"
+  },
+  {
+   "group": "phones",
+   "name": "Safari's bars get the colour at the edge, and nobody else's dark mode",
+   "status": "pass"
   },
   {
    "group": "place",
@@ -532,19 +532,13 @@
   },
   {
    "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "63 screens"
   },
   {
    "group": "screens",
    "name": "jonas: every screen at 360, 390 and desktop width",
-   "status": "pass",
-   "note": "63 screens"
-  },
-  {
-   "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "63 screens"
   },
@@ -561,16 +555,22 @@
    "note": "63 screens"
   },
   {
+   "group": "screens",
+   "name": "adam: every screen at 360, 390 and desktop width",
+   "status": "pass",
+   "note": "63 screens"
+  },
+  {
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 924 ms, place after 1284 ms, 0.61 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 916 ms, place after 1280 ms, 0.65 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.04, moves 0.05, beat 0.01 ms"
+   "note": "breathe 0.04, moves 0.12, beat 0 ms"
   },
   {
    "group": "study",

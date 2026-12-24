@@ -9,7 +9,7 @@ Cave of Hands photos: Hiroki Ogawa, CC BY 3.0 (creativecommons.org/licenses/by/3
 Archive film: "A Date With Your Family" (1950) and "Radio and Television" (1940), Prelinger Archives, public domain.
 Portraits: Wikimedia Commons, public domain and CC0. Footage: Coverr. The people shown did not take part in the survey and do not endorse the app.
 The companion scenes show what is being built, with example data. Names of other apps only show what could be connected.
-Voices, music and sound effects generated with ElevenLabs.
+Score composed for this film and played with recordings from VSCO 2 Community Edition and the Versilian Community Sample Library (CC0). Voices, sound effects and parts of the music generated with ElevenLabs.
 ```
 
 ## Footage

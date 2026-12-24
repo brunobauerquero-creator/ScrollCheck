@@ -1,6 +1,6 @@
 /* ScrollWell offline support: the whole app is stored on the first visit, so everything works without a connection.
    Weather comes from the network when it is there. Raise VERSION with every release. */
-const VERSION = "scrollwell-v4.7.0";
+const VERSION = "scrollwell-v4.7.1";
 const SHELL = ["./", "./index.html", "./app.css", "./css/alive.css", "./fonts/fonts.css", "./fonts/fredoka-latin.woff2", "./fonts/fredoka-latin-ext.woff2", "./fonts/nunito-latin.woff2", "./fonts/nunito-latin-ext.woff2",
   "./manifest.webmanifest", "./icons/icon-192.png", "./icons/icon-512.png", "./icons/apple-touch-icon.png", "./img/place-day.webp", "./img/place-evening.webp", "./img/place-night.webp", "./img/future.webp", "./img/film.webp",
   "./js/icons.js", "./js/content.js", "./js/engine.js", "./js/morph.js", "./js/stage.js", "./js/modules.js", "./js/ui.js", "./js/place.js", "./js/edges.js", "./js/setup.js", "./js/shelf.js", "./js/study.js", "./js/post.js", "./js/goals.js", "./js/memory.js", "./js/pitch.js", "./js/voice.js", "./js/now.js", "./js/do.js", "./js/views.js", "./js/opening.js", "./js/boot.js",
