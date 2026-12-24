@@ -1,8 +1,8 @@
 {
  "about": "Written by npm run check. Speed is measured in a headless browser with a software renderer; real phones are still to be tested.",
- "when": "2026-12-23T19:49",
- "seconds": 241,
- "passed": 111,
+ "when": "2026-12-24T13:16",
+ "seconds": 81,
+ "passed": 113,
  "failed": 0,
  "budgets": {
   "firstLoadKB": 330,
@@ -22,24 +22,19 @@
    "group": "deck",
    "name": "lena: five cards, closed at first, each with its reasons, and an end",
    "status": "pass",
-   "note": "Being outside, Time with friends, Statistics II, Guitar, Switching off"
-  },
-  {
-   "group": "deck",
-   "name": "jonas: five cards, closed at first, each with its reasons, and an end",
-   "status": "pass",
-   "note": "Sport and movement, Your 4-week plan, Time with friends, Switching off"
+   "note": "Time with friends, Calm, Switching off"
   },
   {
    "group": "deck",
    "name": "sofia: five cards, closed at first, each with its reasons, and an end",
    "status": "pass",
-   "note": "Better sleep, Time with friends, Making things, Sleep"
+   "note": "Time with friends, Calm, Sleep"
   },
   {
    "group": "deck",
-   "name": "every action has its own reasons, and none of them promises too much",
-   "status": "pass"
+   "name": "jonas: five cards, closed at first, each with its reasons, and an end",
+   "status": "pass",
+   "note": "Running, Trail finder app, Being outside, Spanish, Switching off"
   },
   {
    "group": "deck",
@@ -48,9 +43,14 @@
   },
   {
    "group": "deck",
+   "name": "every action has its own reasons, and none of them promises too much",
+   "status": "pass"
+  },
+  {
+   "group": "deck",
    "name": "adam: five cards, closed at first, each with its reasons, and an end",
    "status": "pass",
-   "note": "Gym and strength, DJ-ing, Time with friends, English, Sleep"
+   "note": "DJ-ing, Gym and strength, Time with friends, English, Sleep"
   },
   {
    "group": "deck",
@@ -82,7 +82,17 @@
    "group": "files",
    "name": "load size budgets",
    "status": "pass",
-   "note": "first screen 259 KB, place 160 KB, compressed"
+   "note": "first screen 263 KB, place 160 KB, compressed"
+  },
+  {
+   "group": "film",
+   "name": "never in the way: feed just opened, sample profile, no film, less motion",
+   "status": "pass"
+  },
+  {
+   "group": "film",
+   "name": "first opening: starts silent, can be skipped, comes once, waits in You",
+   "status": "pass"
   },
   {
    "group": "flows",
@@ -96,23 +106,23 @@
   },
   {
    "group": "flows",
+   "name": "a sunset is not followed by a sunset",
+   "status": "pass",
+   "note": "next is \"Stretch for 5 minutes\""
+  },
+  {
+   "group": "flows",
    "name": "sofia: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "adam: do it, finish it, goodbye, rest",
+   "name": "typing survives an update of the page",
    "status": "pass"
   },
   {
    "group": "flows",
-   "name": "a sunset is not followed by a sunset",
-   "status": "pass",
-   "note": "next is \"Call someone you miss\""
-  },
-  {
-   "group": "flows",
-   "name": "typing survives an update of the page",
+   "name": "phone-down time survives a reload and ends by the clock",
    "status": "pass"
   },
   {
@@ -123,7 +133,7 @@
   },
   {
    "group": "flows",
-   "name": "phone-down time survives a reload and ends by the clock",
+   "name": "adam: do it, finish it, goodbye, rest",
    "status": "pass"
   },
   {
@@ -143,14 +153,36 @@
   },
   {
    "group": "flows",
-   "name": "lena: caught opening Instagram",
-   "status": "pass",
-   "note": "Make a weekend plan with a friend"
+   "name": "back after three weeks: welcomed, everything still there and bigger",
+   "status": "pass"
   },
   {
    "group": "flows",
-   "name": "back after three weeks: welcomed, everything still there and bigger",
+   "name": "a heavy check result shows help first and no story",
    "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "the check story adds up",
+   "status": "pass",
+   "note": "4 hours a day is 61 days a year"
+  },
+  {
+   "group": "flows",
+   "name": "a sleepless night: the lighthouse, then darkness",
+   "status": "pass"
+  },
+  {
+   "group": "flows",
+   "name": "awake for a reason at 02:30: quiet ideas, nobody woken up",
+   "status": "pass",
+   "note": "calm:any, rest:home, create:home, learn:any, rest:any"
+  },
+  {
+   "group": "flows",
+   "name": "lena: caught opening Instagram",
+   "status": "pass",
+   "note": "Make a weekend plan with a friend"
   },
   {
    "group": "flows",
@@ -162,41 +194,19 @@
    "group": "flows",
    "name": "sofia: caught opening Instagram",
    "status": "pass",
-   "note": "Write down what's on your mind"
-  },
-  {
-   "group": "flows",
-   "name": "the check story adds up",
-   "status": "pass",
-   "note": "4 hours a day is 61 days a year"
-  },
-  {
-   "group": "flows",
-   "name": "a heavy check result shows help first and no story",
-   "status": "pass"
-  },
-  {
-   "group": "flows",
-   "name": "awake for a reason at 02:30: quiet ideas, nobody woken up",
-   "status": "pass",
-   "note": "calm:any, rest:home, learn:any, create:home, rest:any"
-  },
-  {
-   "group": "flows",
-   "name": "adam: caught opening Instagram",
-   "status": "pass",
    "note": "Make a weekend plan with a friend"
-  },
-  {
-   "group": "flows",
-   "name": "a sleepless night: the lighthouse, then darkness",
-   "status": "pass"
   },
   {
    "group": "flows",
    "name": "Sunday: the week as a film, with an end",
    "status": "pass",
    "note": "5 things"
+  },
+  {
+   "group": "flows",
+   "name": "adam: caught opening Instagram",
+   "status": "pass",
+   "note": "Make a weekend plan with a friend"
   },
   {
    "group": "flows",
@@ -211,14 +221,14 @@
   },
   {
    "group": "flows",
-   "name": "a good thing within a minute, without any questions",
-   "status": "pass",
-   "note": "\"Write down what's on your mind\""
+   "name": "the home screen app can bring a setup over from Safari",
+   "status": "pass"
   },
   {
    "group": "flows",
-   "name": "the home screen app can bring a setup over from Safari",
-   "status": "pass"
+   "name": "a good thing within a minute, without any questions",
+   "status": "pass",
+   "note": "\"One song, dance it out\""
   },
   {
    "group": "flows",
@@ -400,7 +410,7 @@
   },
   {
    "group": "modules",
-   "name": "cards: a full round by keyboard",
+   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
    "status": "pass"
   },
   {
@@ -411,7 +421,7 @@
   },
   {
    "group": "modules",
-   "name": "world: starts, pauses and cleans up in 7 states, with and without motion",
+   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
@@ -421,7 +431,7 @@
   },
   {
    "group": "modules",
-   "name": "breathe: starts, pauses and cleans up in 4 states, with and without motion",
+   "name": "cards: a full round by keyboard",
    "status": "pass"
   },
   {
@@ -432,22 +442,22 @@
   },
   {
    "group": "modules",
-   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
-   "name": "future: starts, pauses and cleans up in 2 states, with and without motion",
-   "status": "pass"
-  },
-  {
-   "group": "modules",
    "name": "week: starts, pauses and cleans up in 2 states, with and without motion",
    "status": "pass"
   },
   {
    "group": "modules",
+   "name": "moves: starts, pauses and cleans up in 6 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
    "name": "look: starts, pauses and cleans up in 3 states, with and without motion",
+   "status": "pass"
+  },
+  {
+   "group": "modules",
+   "name": "world: starts, pauses and cleans up in 7 states, with and without motion",
    "status": "pass"
   },
   {
@@ -469,14 +479,14 @@
   },
   {
    "group": "phones",
-   "name": "a phone on its side: every activity can be seen and used",
-   "status": "pass",
-   "note": "474 px for the figure"
+   "name": "Safari's bars get the colour at the edge, and nobody else's dark mode",
+   "status": "pass"
   },
   {
    "group": "phones",
-   "name": "Safari's bars get the colour at the edge, and nobody else's dark mode",
-   "status": "pass"
+   "name": "a phone on its side: every activity can be seen and used",
+   "status": "pass",
+   "note": "474 px for the figure"
   },
   {
    "group": "place",
@@ -507,11 +517,6 @@
   },
   {
    "group": "remember",
-   "name": "a thing on the island: a note, a place and a photo, kept, exported, and gone when deleted",
-   "status": "pass"
-  },
-  {
-   "group": "remember",
    "name": "house, lighthouse, jetty and post office answer too, and every goal has its island",
    "status": "pass"
   },
@@ -521,8 +526,13 @@
    "status": "pass"
   },
   {
+   "group": "remember",
+   "name": "a thing on the island: a note, a place and a photo, kept, exported, and gone when deleted",
+   "status": "pass"
+  },
+  {
    "group": "screens",
-   "name": "sofia: every screen at 360, 390 and desktop width",
+   "name": "adam: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "63 screens"
   },
@@ -534,7 +544,7 @@
   },
   {
    "group": "screens",
-   "name": "adam: every screen at 360, 390 and desktop width",
+   "name": "sofia: every screen at 360, 390 and desktop width",
    "status": "pass",
    "note": "63 screens"
   },
@@ -554,13 +564,13 @@
    "group": "speed",
    "name": "first screen on a slowed-down processor",
    "status": "pass",
-   "note": "card after 1013 ms, place after 2118 ms, 2 ms script per frame at a quarter of the speed, headless"
+   "note": "card after 924 ms, place after 1284 ms, 0.61 ms script per frame at a quarter of the speed, headless"
   },
   {
    "group": "speed",
    "name": "script time per frame of the moving players, at a quarter of the speed",
    "status": "pass",
-   "note": "breathe 0.27, moves 0.73, beat 0.23 ms"
+   "note": "breathe 0.04, moves 0.05, beat 0.01 ms"
   },
   {
    "group": "study",
@@ -575,12 +585,12 @@
   },
   {
    "group": "voice",
-   "name": "speech into words: asks first, listens only after a tap, ends, and is saved",
+   "name": "a yes to this device is not a yes to anyone else: per language, not by a switch, not from a file",
    "status": "pass"
   },
   {
    "group": "voice",
-   "name": "a yes to this device is not a yes to anyone else: per language, not by a switch, not from a file",
+   "name": "speech into words: asks first, listens only after a tap, ends, and is saved",
    "status": "pass"
   },
   {

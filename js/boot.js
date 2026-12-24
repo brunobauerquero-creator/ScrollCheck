@@ -19,12 +19,12 @@
 
   window.addEventListener("hashchange", () => { closeSheet(); if (Player.open()) Player.close(); render(true); });
   window.addEventListener("resize", () => Place.frame());
-  render(true);
-  refreshWeather().then(ok => { if (ok) refresh(); });
+  const begin = () => { render(true); refreshWeather().then(ok => { if (ok) refresh(); }); };
+  if (Opening.due(q)) Opening.show(true, begin); else begin();
 
   // the Now screen follows the clock, unless you're typing, reading a sheet or doing something
   setInterval(() => {
-    if (route().view === "now" && !APP.sheet && !Player.open() && document.activeElement?.tagName !== "INPUT") refresh();
+    if (route().view === "now" && !Opening.on && !APP.sheet && !Player.open() && document.activeElement?.tagName !== "INPUT") refresh();
   }, 60000);
 
   const edge = () => document.body.classList.toggle("scrolled", window.scrollY > 4);

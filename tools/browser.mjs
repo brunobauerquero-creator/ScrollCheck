@@ -17,3 +17,5 @@ function findChrome() {
 }
 export const launch = (opts = {}) => chromium.launch({ executablePath:findChrome(), ...opts });
 export const PHONE = { viewport:{ width:390, height:844 }, deviceScaleFactor:2, hasTouch:true, isMobile:true };
+/* the film plays on the first opening; whoever checks or photographs something else has already seen it */
+export const FILM_SEEN = () => { try { localStorage.getItem("scrollwell.film") || localStorage.setItem("scrollwell.film", "1"); } catch { /* a page without storage */ } };

@@ -50,6 +50,8 @@ Status: `planned`, `live`, or `dropped` with the reason.
 | 35 | **Study.** What to do next in each subject, a time that is free, and a companion that reads quietly beside you | The hardest part is knowing where to begin | live |
 | 36 | **The post office.** What has a date, one letter at a time, also for your own projects | A pile makes you look away, one letter doesn't | live |
 | 37 | **Travel without a date, money as a road** | Goals that take years need a picture too | live |
+| 38 | **The film.** From the campfire to the feed, and to a companion that knows your life. Plays once at the first opening, can always be skipped | Says why this exists before it asks for anything | live |
+| 39 | **The companion of the film.** You choose what it may see (calendar, notes, mail, music, sport, people, saved posts), show it who you look up to, tell it a dream. It knows the hour and the place and has one good next step, or a game made from your own notes | What this app is meant to become | planned |
 
 ## Ideas weighed and not chosen
 | Idea | Why not |

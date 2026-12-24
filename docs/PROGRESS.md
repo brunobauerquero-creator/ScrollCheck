@@ -147,7 +147,18 @@ The yardstick for all of it was the owner's sentence: the app should never lose 
 - A security review of 4.6.0 found that a manipulated import file could put its own attributes on a button in the trip screen. Closed in 4.6.1 at both ends: attributes are no longer written by text replacement, and the id of a path is only accepted if it is plain. A check tries five such files.
 - Bugs found on the way: a comment had swallowed the line that dims the glitter of the sea at night, and house, lighthouse and jetty never answered a tap.
 
+## The film (4.7.0)
+- It plays once, for everyone who has not seen it yet, also for people who already use the app. Then never again by itself. It waits in You and on the welcome screen.
+- It starts silent with captions, because sound is off until someone turns it on, and browsers allow nothing else. Whoever taps for sound in the first 20 seconds hears it from the beginning.
+- Never in the way: not when the feed was just opened, not in a sample profile, not without a connection. With reduced motion or data saving it waits for a tap. If it can't be played, the app opens as if there were none, and it doesn't count as seen.
+- The app behind it rests and is drawn only when the film is about to end.
+- The film is not stored for offline use: 27 MB would be too much to keep without asking.
+- Its companion scenes show the goal. The film says so on screen, and "About ScrollWell" says it too.
+- Found on the simulated iPhone: Safari laid its own captions over ours, and the first tap on Skip was lost when it also brought the controls back. Both fixed.
+- Portraits only of people who are no longer alive. Living celebrities would look like supporters of the app.
+
 ## Still weak
+- The companion the film promises does not exist yet. It needs an AI service, real connections and a server. Until then the film is ahead of the app.
 - Subjects, bank and bookings need real connections, which need accounts and a server. That is a decision for the owner.
 - Speaking was tested with a stand-in for the browser's recognition and with a generated tone, not with a real voice. On the simulated iPhone only up to the choice, because the next step would open the Mac's own microphone.
 - A simulator runs on a Mac. Speed, warmth, battery, vibration and turning the phone over still need a real phone.

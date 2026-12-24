@@ -19,6 +19,8 @@ function viewWelcome() {
     <div class="shore">
       <h2 class="sec">This small island becomes yours</h2>
       <p class="muted">Each good thing you do puts something on it that stays: a tree for a walk, a house with the light on for a call. It grows with time, not with visits. So the best thing you can do for it is put the phone down.</p>
+      <h2 class="sec">The film</h2>
+      ${Opening.card()}
       <h2 class="sec">The idea in 38 seconds</h2>
       ${filmHost("instead")}
       <h2 class="sec">Or look through someone else's eyes</h2>

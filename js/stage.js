@@ -16,7 +16,7 @@
 const Stage = (() => {
   const LOADERS = {}, LIVE = new Map();
   const motion = matchMedia("(prefers-reduced-motion: reduce)");
-  let forceReduced = null;
+  let forceReduced = null, held = false;
   const reduced = () => forceReduced ?? motion.matches;
   const define = (id, load) => { LOADERS[id] = load; };
 
@@ -37,7 +37,7 @@ const Stage = (() => {
     return env;
   }
   const setState = (inst, s) => { inst.state = s; inst.host.dataset.state = s; };
-  const running = (i) => !i.paused && i.onScreen && !document.hidden && i.state !== "gone";
+  const running = (i) => !held && !i.paused && i.onScreen && !document.hidden && i.state !== "gone";
   const arm = (i, tm) => { tm.at = performance.now(); tm.h = setTimeout(() => { i.timers.delete(tm); tm.fn(); }, tm.left); };
   function wake(i) {
     if (!running(i)) return;
@@ -92,6 +92,8 @@ const Stage = (() => {
   const pause = (host) => { const i = LIVE.get(host); if (i && !i.paused) { i.paused = true; i.api.pause?.(); rest(i); host.dataset.state = "paused"; } };
   const resume = (host) => { const i = LIVE.get(host); if (i?.paused) { i.paused = false; i.api.resume?.(); host.dataset.state = i.state; settle(i); } };
   const api = (host) => LIVE.get(host)?.api || null;
+  /* everything rests while the film is on top */
+  const hold = (v) => { held = v; LIVE.forEach(settle); };
 
   /* after the page changed: start modules that appeared, update those that stayed, remove those that left */
   function sync(root = document) {
@@ -131,5 +133,5 @@ const Stage = (() => {
   let lock = null;
   const awake = async (v) => { try { if (v && "wakeLock" in navigator) lock = await navigator.wakeLock.request("screen"); else { await lock?.release(); lock = null; } } catch { lock = null; } };
 
-  return { define, mount, unmount, pause, resume, api, sync, stats, Sound, buzz, say, awake, el, get reduced() { return reduced(); }, setReduced(v) { forceReduced = v; }, ids:() => Object.keys(LOADERS), load:(id) => LOADERS[id]() };
+  return { define, mount, unmount, pause, resume, hold, api, sync, stats, Sound, buzz, say, awake, el, get reduced() { return reduced(); }, setReduced(v) { forceReduced = v; }, ids:() => Object.keys(LOADERS), load:(id) => LOADERS[id]() };
 })();

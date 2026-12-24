@@ -3,7 +3,7 @@
 import { mkdirSync, readFileSync } from "node:fs";
 import { execFileSync } from "node:child_process";
 import { serve } from "./serve.mjs";
-import { launch } from "./browser.mjs";
+import { launch, FILM_SEEN } from "./browser.mjs";
 
 const [out, specFile] = process.argv.slice(2);
 if (!out || !specFile) throw new Error("Usage: node tools/shots.mjs <out-dir> <spec.json>");
@@ -13,7 +13,7 @@ const SIZES = { phone:[390, 844], small:[360, 640], desk:[1280, 860] };
 
 async function run(s) {
   const [width, height] = SIZES[s.size || "phone"];
-  const ctx = await browser.newContext({ viewport:{ width, height }, deviceScaleFactor:s.size === "desk" ? 1 : 2, hasTouch:s.size !== "desk", isMobile:s.size !== "desk", reducedMotion:s.reduced ? "reduce" : "no-preference" });
+  const ctx = await browser.newContext({ viewport:{ width, height }, deviceScaleFactor:s.size === "desk" ? 1 : 2, hasTouch:s.size !== "desk", isMobile:s.size !== "desk", reducedMotion:s.reduced ? "reduce" : "no-preference" }); await ctx.addInitScript(FILM_SEEN);
   const page = await ctx.newPage(), errors = [];
   page.on("pageerror", e => errors.push(e.message)); page.on("console", m => m.type() === "error" && errors.push(m.text()));
   await page.goto(url + s.url); await page.waitForTimeout(s.wait ?? 900);

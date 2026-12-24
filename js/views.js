@@ -319,12 +319,15 @@ function viewYou() {
       <p class="lbl">Pretend it's</p>${seg([["", "Real time"], ["07:40", "07:40"], ["12:40", "12:40"], ["16:20", "16:20"], ["19:30", "19:30"], ["23:15", "23:15"], ["02:30", "02:30"]], APP.demoTime || "", "demo-time")}
       <div class="btn-row two">${btn(`${icon("users", 18)}Sample profiles`, "sheet-personas", "btn-ghost")}${btn(`${icon("smartphone", 18)}Open Instagram`, "catch-demo", "btn-ghost")}</div></div>
 
+    <h2 class="sec">The film</h2>
+    ${Opening.card()}
+
     <details class="card rules"><summary>About ScrollWell</summary><div class="prose">
       <p>ScrollWell helps you scroll less by giving you something better to do, at the moment the feed calls. It is a working prototype. <a href="media/trailer.mp4" target="_blank" rel="noopener">Watch the trailer, 35 seconds, no sound</a>.</p>
       <p><b>Real in this prototype:</b> the Scroll Check and its profiles (built on our 2026 survey of 51 young Europeans), the 4-week plan, paths for any goal, sunrise and sunset, live weather, calendar file import and export, the scroll catcher link, and everything you do and the island it builds.</p>
-      <p><b>Simulated:</b> the AI agent is rule-based, and app connections use realistic sample data. The real app would connect through approved connectors (MCP) and keep processing on your phone.</p>
+      <p><b>Simulated:</b> the AI agent is rule-based, and app connections use realistic sample data. The real app would connect through approved connectors (MCP) and keep processing on your phone. The film shows where this is going: its companion is the goal, not this prototype.</p>
       <p><b>Not a diagnosis.</b> Scores describe patterns, not conditions. If you are struggling, talk to someone you trust. Emergency anywhere in the EU: <span class="num">112</span>. <a href="https://www.mentalhealtheurope.org/library/youth-helplines/" target="_blank" rel="noopener">Youth helplines by country</a>.</p>
-      <p class="small muted">3D by three.js (MIT). Icons by Lucide (ISC). Weather by Open-Meteo. Daylight after SunCalc. The first Scroll Check is kept at <a href="./v1/">/v1</a>.</p></div></details>
+      <p class="small muted">3D by three.js (MIT). Icons by Lucide (ISC). Weather by Open-Meteo. Daylight after SunCalc. The first Scroll Check is kept at <a href="./v1/">/v1</a>. In the film: footage by Coverr, archive film from the Prelinger Archives, portraits from Wikimedia Commons (public domain and CC0), Cueva de las Manos by Hiroki Ogawa (<a href="https://creativecommons.org/licenses/by/3.0/" target="_blank" rel="noopener">CC BY 3.0</a>, cropped and graded), voices, music and sounds made with ElevenLabs.</p></div></details>
   </section>`;
 }
 document.addEventListener("mod:answer", (ev) => { const st = APP.state, wk = isoWeek(now()), v = +ev.detail.v, e = st.ls.find(x => x.wk === wk); if (e) e.v = v; else st.ls.push({ wk, v }); st.ls = st.ls.slice(-26); save(); refresh(); });

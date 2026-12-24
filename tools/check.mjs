@@ -5,7 +5,7 @@ import { existsSync, readFileSync, readdirSync, statSync, writeFileSync } from "
 import { AsyncLocalStorage } from "node:async_hooks";
 import { gzipSync } from "node:zlib";
 import { serve } from "./serve.mjs";
-import { launch, PHONE } from "./browser.mjs";
+import { launch, PHONE, FILM_SEEN } from "./browser.mjs";
 
 const EXTRA = ["future", "look", "journey", "study", "post", "money"], only = process.argv[2], results = [], t0 = Date.now();
 const BUDGET = { firstLoadKB:330, placeKB:175, moduleKB:20, firstScreenMs:2500, placeWorkMs:6, moduleWorkMs:5 };
@@ -25,9 +25,10 @@ const must = (v, msg) => { if (!v) throw new Error(msg); };
 const seats = { free:+process.env.SEATS || 3, line:[] }, sit = async () => { if (seats.free > 0) seats.free--; else await new Promise(ok => seats.line.push(ok)); }, leave = () => { const n = seats.line.shift(); if (n) n(); else seats.free++; };
 /* a page that remembers everything that went wrong on it */
 async function open(browser, path, opts = {}) {
-  const { init, clock, ...ctxOpts } = opts, heavy = browser === full; if (heavy) await sit(); let up = heavy; const ctx = await browser.newContext({ ...PHONE, deviceScaleFactor:1, ...ctxOpts }), page = await ctx.newPage(), bad = [], hosts = new Set();
+  const { init, clock, film, ...ctxOpts } = opts, heavy = browser === full; if (heavy) await sit(); let up = heavy; const ctx = await browser.newContext({ ...PHONE, deviceScaleFactor:1, ...ctxOpts }), page = await ctx.newPage(), bad = [], hosts = new Set();
   await ctx.route(/open-meteo/, r => r.fulfill({ json:{ current:{ temperature_2m:14.2, weather_code:1, wind_speed_10m:9 } } }));
   page.on("pageerror", e => bad.push(e.message)); page.on("console", m => m.type() === "error" && bad.push(m.text().slice(0, 200))); page.on("request", r => hosts.add(new URL(r.url()).hostname)); page.on("response", r => r.status() >= 400 && bad.push(`${r.status()} ${r.url()}`));
+  if (!film) await ctx.addInitScript(FILM_SEEN); // the film has checks of its own
   if (init) await ctx.addInitScript(init); if (clock) await page.clock.install({ time:new Date(clock) });
   await page.goto(url + path); page.setDefaultTimeout(8000);
   const out = { page, ctx, bad, hosts, clean:() => must(!bad.length, `page errors: ${bad.slice(0, 2).join(" | ")}`), close:async () => { await ctx.close(); if (up) { up = false; leave(); } } };
@@ -337,6 +338,20 @@ jobs.push(() => check("place", "growing with time only: older things are bigger,
 jobs.push(() => check("offline", "everything works without a connection after the first visit", async () => {
   const p = await open(full, "?profile=lena&time=16:20&sw=1"), { page, ctx } = p; await page.evaluate(() => navigator.serviceWorker.ready); await page.waitForFunction(async () => (await (await caches.open((await caches.keys())[0])).keys()).length > 30, null, { timeout:20000 }); await ctx.setOffline(true); p.bad.length = 0; await page.goto(url + "?profile=lena&time=16:20"); await page.waitForSelector(".hero-card"); await page.waitForFunction(() => Place.api, null, { timeout:20000 });
   must(await page.evaluate(() => document.fonts.load("600 20px Fredoka").then(f => f.length > 0)), "the font is missing offline"); await page.evaluate(() => Player.start({ id:"g_breathe", t:"Breathe", cat:"calm", min:2, kind:"act" })); await page.waitForSelector(".mod-breathe[data-state=running]"); const bad = p.bad.filter(b => !/open-meteo|ERR_INTERNET|Failed to load/.test(b)); must(!bad.length, bad.join(" | ")); await p.close();
+}));
+/* ------------------------------------------------------------ the film */
+const FILM = async (path = "", opts = {}) => { const p = await open(flat, "lab/lab.css", { film:true, ...opts }); await p.ctx.route(/film\.mp4/, r => opts.broken ? r.abort() : r.fulfill({ path:"tools/fixtures/film.webm", contentType:"video/webm" })); await p.page.goto(url + path); return p; }, SHOWN = ".opening:not(.out)", V = (page, k) => page.evaluate(k => document.querySelector(".opening video")[k], k);
+jobs.push(() => check("film", "first opening: starts silent, can be skipped, comes once, waits in You", async () => {
+  const p = await FILM(), { page } = p; await page.waitForSelector(SHOWN); await page.waitForFunction(() => document.querySelector(".opening video").currentTime > .2); must(await V(page, "muted"), "it started with sound"); must(await page.evaluate(() => document.querySelector(".app").inert), "the app behind it can be reached"); must((await page.locator(".op-skip").boundingBox()).height >= 44, "Skip is too small"); await page.waitForFunction(() => document.querySelector(".op-cap").textContent.startsWith("For most"));
+  await page.click(".op-sound"); must(!(await V(page, "muted")), "no sound after the tap"); await page.click(".op-skip"); await page.waitForSelector(".welcome"); await page.waitForSelector(".opening", { state:"detached" }); must(!(await page.evaluate(() => document.querySelector(".app").inert)), "the app stayed locked");
+  await page.reload(); await page.waitForSelector(".welcome"); must(!(await page.locator(".opening").count()), "it came back"); await page.click(".filmcard"); await page.waitForSelector(SHOWN); await page.keyboard.press("Escape"); await page.waitForSelector(".opening", { state:"detached" }); must(await page.evaluate(() => document.activeElement.className === "filmcard"), "focus was lost");
+  await page.evaluate(() => { APP.state.onboard.done = true; save(); go("you"); }); await page.click(".filmcard"); await page.waitForSelector(SHOWN); await page.waitForSelector(".opening", { state:"detached", timeout:12000 }); must(await page.locator(".you").count(), "it did not end where it began"); p.clean();
+}));
+jobs.push(() => check("film", "never in the way: feed just opened, sample profile, no film, less motion", async () => {
+  for (const path of ["?from=instagram", "?profile=lena"]) { const p = await FILM(path); await p.page.waitForSelector("#main > *"); must(!(await p.page.locator(".opening").count()), `shown at ${path}`); must(!(await p.page.evaluate(() => localStorage.getItem("scrollwell.film"))), "it counts as seen"); await p.close(); }
+  const b = await FILM("", { broken:true }); await b.page.waitForSelector(".welcome"); must(await b.page.evaluate(() => localStorage.getItem("scrollwell.film") === "0"), "a film that never played counts as seen"); await b.close();
+  const q = await FILM("", { reducedMotion:"reduce" }); await q.page.waitForSelector(SHOWN); await q.page.waitForTimeout(500); must(await V(q.page, "paused"), "it moves although less motion is wanted"); await q.page.keyboard.press("Escape"); await q.page.waitForSelector(".welcome"); q.clean();
+  const old = await FILM("", { init:() => { if (!localStorage.getItem("scrollwell.app.v3")) localStorage.setItem("scrollwell.app.v3", JSON.stringify({ onboard:{ done:true, step:0 } })); } }); await old.page.waitForSelector(SHOWN); await old.page.click(".op-skip"); await old.page.waitForSelector(".now"); old.clean();
 }));
 jobs.push(() => check("webkit", "the main way through in the engine iPhones use, with the 3D place", async () => {
   const { webkit, devices } = await import("playwright"); if (!existsSync(webkit.executablePath())) return "skipped, not installed (npx playwright install webkit)";

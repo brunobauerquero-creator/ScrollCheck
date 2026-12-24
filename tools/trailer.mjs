@@ -1,6 +1,6 @@
 /* Renders media/trailer.mp4 from the running app, frame by frame with a stepped clock, so it looks the same on every machine.
    node tools/trailer.mjs   (needs ffmpeg, takes a few minutes) */
-import { execFileSync, spawn } from "node:child_process"; import { mkdirSync, rmSync } from "node:fs"; import { serve } from "./serve.mjs"; import { launch } from "./browser.mjs";
+import { execFileSync, spawn } from "node:child_process"; import { mkdirSync, rmSync } from "node:fs"; import { serve } from "./serve.mjs"; import { launch, FILM_SEEN } from "./browser.mjs";
 const FPS = 30, W = 720, H = 1280, TMP = ".shots/trailer"; rmSync(TMP, { recursive:true, force:true }); mkdirSync(TMP, { recursive:true }); mkdirSync("media", { recursive:true });
 const { server, url } = await serve(0), browser = await launch();
 const ease = (k) => k < .5 ? 2 * k * k : 1 - (-2 * k + 2) ** 2 / 2;
@@ -14,7 +14,7 @@ const SHOTS = [
   { q:"?profile=lena&time=10:20", pre:3, begin:`APP.state.rest=null;$(".app").style.display="none";$("#tabs").style.display="none";Place.api.view("full",10)`, wait:.6, s:4.2, title:true, say:[] },
 ];
 async function shoot(shot, n) {
-  const ctx = await browser.newContext({ viewport:{ width:390, height:693 }, deviceScaleFactor:W / 390, hasTouch:true, isMobile:true }), page = await ctx.newPage(); await page.route(/open-meteo/, r => r.abort());
+  const ctx = await browser.newContext({ viewport:{ width:390, height:693 }, deviceScaleFactor:W / 390, hasTouch:true, isMobile:true }), page = await ctx.newPage(); await ctx.addInitScript(FILM_SEEN); await page.route(/open-meteo/, r => r.abort());
   await page.clock.install({ time:new Date("2026-06-10T10:00:00") }); await page.goto(url + shot.q); await page.clock.pauseAt(new Date("2026-06-10T10:00:02")); const run = async (s) => { for (let i = 0; i < Math.round(s * 20); i++) await page.clock.runFor(50); };
   await page.waitForTimeout(400); await run(shot.pre); if (shot.pre > 1) await page.waitForFunction(() => Place.api, null, { timeout:30000, polling:200 }).catch(() => {}); if (shot.begin) { await page.evaluate(shot.begin); await page.waitForTimeout(700); await run(shot.wait || .3); await page.waitForTimeout(300); }
   await page.evaluate(({ hide, title }) => { const st = document.createElement("style"); st.textContent = `*{outline:none!important}${hide ? hide + "{opacity:0!important}" : ""}#cap{position:fixed;inset:auto 0 0;padding:120px 26px 58px;z-index:99;text-align:center;font:600 33px/1.16 Fredoka;letter-spacing:-.5px;color:#fff;text-wrap:balance;background:linear-gradient(transparent,rgba(20,28,56,.72) 60%);opacity:0;pointer-events:none}#tt{position:fixed;inset:0;z-index:99;display:grid;align-content:start;justify-items:center;padding-top:74px;text-align:center;color:#1F2A44}#tt .wm{font-size:50px}#tt .wm span{border-radius:14px;padding:0 9px}#tt svg{width:104px}#tt p{font:600 25px/1.2 Fredoka;margin-top:14px}#tt small{position:fixed;bottom:26px;left:0;right:0;font:800 17px Nunito;color:#fff;text-shadow:0 1px 8px rgba(20,28,56,.6)}`; document.head.append(st);

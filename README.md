@@ -4,7 +4,7 @@
 
 ScrollWell starts with the Scroll Check, a 3-minute self-check on how social media treats you. Then it becomes a personal agent: tell it who you want to become, and whenever you reach for your phone it has the next good thing ready. It does not block apps. It gives you something better to do.
 
-**Trailer:** [35 seconds, no sound](https://brunobauerquero-creator.github.io/ScrollCheck/media/trailer.mp4). **Gallery of every living part:** [/lab/](https://brunobauerquero-creator.github.io/ScrollCheck/lab/).
+**The film:** [3 min 46, with sound](https://brunobauerquero-creator.github.io/ScrollCheck/media/film.mp4). It plays once when the app is opened for the first time, can be skipped, and waits in You. **Trailer:** [35 seconds, no sound](https://brunobauerquero-creator.github.io/ScrollCheck/media/trailer.mp4). **Gallery of every living part:** [/lab/](https://brunobauerquero-creator.github.io/ScrollCheck/lab/).
 
 The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-creator.github.io/ScrollCheck/v1/).
 
@@ -30,6 +30,7 @@ The first Scroll Check prototype is kept at [`/v1/`](https://brunobauerquero-cre
 | Scroll Check | 16 questions from our 2026 survey (n = 51), four patterns and a 4-week plan of small actions. Your day is drawn to scale, and so is what one quarter hour of it becomes |
 | Good news | Five true, sourced stories a day, then it ends |
 | Nights | A lighthouse that breathes with you until the screen is dark, and quiet ideas for people who are awake for a reason |
+| The film | Where we come from, what the feed does to an evening, and the companion this is meant to become. Shown once at the first opening, silent until you tap for sound, with captions and a Skip button. Its companion scenes show the goal, not this prototype, and say so |
 | Films | Four short explainers drawn in code, with captions, and a twenty second film of your own week |
 | You | Weekly life satisfaction, connections, data export and delete |
 | Sample people | Five different lives (student, engineer, nurse on shifts, apprentice, parent) to explore without touching your own data |
@@ -83,10 +84,11 @@ js/study.js           subjects, topics, what comes next, and the studies behind 
 js/post.js            letters with a date, and your projects
 js/goals.js           trips and money
 js/do.js              which player helps with what, the finish, the goodbye
+js/opening.js         the film at the first opening
 js/ui.js, now.js, setup.js, views.js, boot.js   screens and navigation
 lab/                  the gallery
 vendor/, fonts/, img/ shipped libraries, fonts and still pictures
-media/                the trailer (rendered by tools/trailer.mjs)
+media/                the film with its captions, and the trailer (rendered by tools/trailer.mjs)
 sw.js                 offline support
 tools/                local server, checks, screenshots (not needed by the site)
 docs/                 vision, progress, check results
@@ -104,4 +106,8 @@ The site has no build step. For development: `npm install`, then `npm start` (ap
 
 ## Credits
 
-3D: [three.js](https://threejs.org) (MIT). Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources. All scenes, figures and sounds are made in code for this app. Word cards were checked against [Wikivoyage](https://en.wikivoyage.org) phrasebooks and [Tatoeba](https://tatoeba.org) sentences, see `docs/WORDS.md`.
+3D: [three.js](https://threejs.org) (MIT). Icons: [Lucide](https://lucide.dev) (ISC). Weather: [Open-Meteo](https://open-meteo.com). Daylight: after SunCalc by Vladimir Agafonkin (BSD). Fonts: Fredoka and Nunito (SIL Open Font License). Good news stories link to their sources. All scenes, figures and sounds in the app are made in code for it.
+
+The film: footage by [Coverr](https://coverr.co); archive film "A Date With Your Family" (1950) and "Radio and Television" (1940) from the Prelinger Archives, public domain; portraits from Wikimedia Commons, public domain and CC0, only of people who are no longer alive; Cueva de las Manos photos by Hiroki Ogawa, [CC BY 3.0](https://creativecommons.org/licenses/by/3.0/), cropped and colour graded; voices, music and sound effects made with ElevenLabs. The people shown did not take part in the survey and do not endorse the app. Every source is listed in [docs/FILM.md](docs/FILM.md).
+
+Word cards were checked against [Wikivoyage](https://en.wikivoyage.org) phrasebooks and [Tatoeba](https://tatoeba.org) sentences, see `docs/WORDS.md`.

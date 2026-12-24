@@ -805,3 +805,44 @@ body[data-view="look"] main{padding:0}body[data-view="look"] .app{padding-bottom
   .lab .lk{grid-template:minmax(0,1fr) auto/none}
   .placev-card{max-width:270px;justify-self:end}
 }
+
+/* ---------------------------------------------------------- the film */
+body.film-on{overflow:hidden}
+.opening{position:fixed;inset:0;z-index:35;background:#05070B;color:#F4EFEA;display:flex;flex-direction:column;outline:none;transition:opacity 650ms ease}
+.opening.out{opacity:0;pointer-events:none}
+.op-top{display:flex;justify-content:flex-end;padding:calc(12px + env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) 0 16px;position:relative;z-index:2}
+.op-skip{border:0;border-radius:99px;min-height:44px;padding:0 20px;background:rgba(255,255,255,.14);color:#fff;font-weight:800;font-size:16px;-webkit-backdrop-filter:blur(12px);backdrop-filter:blur(12px)}
+.op-mid{flex:1;min-height:0;display:grid;align-content:center;gap:22px}
+.op-pic video{display:block;width:100%;aspect-ratio:16/9;object-fit:contain;background:#05070B}
+.op-cap{min-height:5.2em;padding:0 24px;text-align:center;font-size:19px;line-height:1.4;font-weight:600;text-wrap:balance;color:#F4EFEA}
+.op-cap.wait{color:#B9BCC8}
+.op-turn{display:none}
+@media (orientation:portrait) and (max-width:600px) and (display-mode:browser){.op-turn{display:flex;justify-content:center;align-items:center;gap:8px;font-size:15px;color:#B9BCC8}.op-turn .ic{transform:rotate(90deg)}}
+.op-foot{display:grid;gap:14px;justify-items:center;padding:0 max(16px,env(safe-area-inset-right,0px)) calc(18px + env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px));transition:opacity 300ms ease}
+.op-sound{width:auto;padding-inline:28px}
+.opening:not(.silent) .op-sound{visibility:hidden}
+.op-bar{width:100%;max-width:560px;display:flex;align-items:center;gap:8px}
+.op-ic{width:44px;height:44px;border:0;border-radius:50%;background:none;color:#F4EFEA;display:grid;place-items:center;flex:none}
+.op-left{font-size:14px;font-weight:700;min-width:38px;text-align:right;font-variant-numeric:tabular-nums;color:#C9CBD6}
+.opening input.op-seek{flex:1;min-width:0;height:44px;margin:0;-webkit-appearance:none;appearance:none;background:none;cursor:pointer;--p:0%}
+.opening input.op-seek::-webkit-slider-runnable-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--coral) var(--p),rgba(255,255,255,.24) var(--p))}
+.opening input.op-seek::-moz-range-track{height:4px;border-radius:4px;background:linear-gradient(to right,var(--coral) var(--p),rgba(255,255,255,.24) var(--p))}
+.opening input.op-seek::-webkit-slider-thumb{-webkit-appearance:none;width:16px;height:16px;margin-top:-6px;border-radius:50%;background:#fff;border:0}
+.opening input.op-seek::-moz-range-thumb{width:16px;height:16px;border-radius:50%;background:#fff;border:0}
+.opening :focus-visible{outline-color:#9ED8F5}
+@media (min-aspect-ratio:5/4){
+  .op-top{position:absolute;inset:0 0 auto}
+  .op-mid{position:absolute;inset:0;display:block}
+  .op-pic,.op-pic video{width:100%;height:100%;aspect-ratio:auto}
+  .op-cap{position:absolute;inset:auto 0 calc(70px + env(safe-area-inset-bottom,0px));min-height:0;font-size:clamp(17px,2.1vw,26px);text-shadow:0 0 6px #000,0 1px 14px #000;pointer-events:none;transition:bottom 300ms ease}
+  .opening.silent .op-cap{bottom:calc(132px + env(safe-area-inset-bottom,0px))}
+  .op-cap.twice{visibility:hidden}
+  .opening.quiet .op-cap{bottom:calc(22px + env(safe-area-inset-bottom,0px))}
+  .op-foot{position:absolute;inset:auto 0 0;gap:4px;padding-top:40px;padding-bottom:calc(10px + env(safe-area-inset-bottom,0px));background:linear-gradient(transparent,rgba(5,7,11,.8))}
+  .opening:not(.silent) .op-sound{display:none}
+  .opening.quiet .op-foot{opacity:0}
+}
+.filmcard{position:relative;display:flex;align-items:flex-end;gap:14px;width:100%;aspect-ratio:16/9;padding:16px;border:0;border-radius:var(--r-md);text-align:left;color:#fff;background:linear-gradient(transparent 35%,rgba(5,7,11,.82)),center/cover url(../img/film.webp) #05070B;box-shadow:var(--pop)}
+.fc-i{width:52px;height:52px;border-radius:50%;background:var(--coral);color:var(--ink);display:grid;place-items:center;flex:none}
+.fc-t b{display:block;font:600 21px/1.2 var(--f-display)}.fc-t span{font-size:15px}
+@media (prefers-reduced-motion:reduce){.opening,.op-foot,.op-cap{transition:none}}
